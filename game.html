@@ -14,7 +14,7 @@
    注入時會在新版 <head> 最前面塞入 __ZOMBIE_HOT_APPLIED__ 標記，
    被注入的新版開機時看到標記就不再重複注入，避免無限迴圈；
    下次冷啟動標記不存在，會再次套用已下載的熱更新。 */
-window.__ZOMBIE_BUILTIN_CODE__=7;
+window.__ZOMBIE_BUILTIN_CODE__=8;
 window.__ZOMBIE_HOT_KEY__="zombie-hot-update";
 window.__zombieHotValid=function(html){
   return typeof html==="string"&&html.length>20000&&
@@ -723,7 +723,7 @@ if(window.__ZOMBIE_HOT_APPLIED__){
           <p class="nameHint" id="nameHint" role="status"></p>
           <p class="fine" style="text-align:left;margin-top:6px">聯機支援 2–4 人合作打殭屍：開房後把邀請碼給朋友，對方在其他裝置輸入邀請碼即可加入同一房間。開遊戲會自動檢查 GitHub 上的新版本，有新版可在遊戲內直接下載套用，不用重裝。</p>
           <div class="versionRow">
-            <span id="versionTag">v2.2.1</span>
+            <span id="versionTag">v2.3.0</span>
             <button id="checkUpdateBtn" type="button">檢查更新</button>
             <span id="updateStatus" role="status"></span>
           </div>
@@ -948,15 +948,15 @@ window.__ZOMBIE_MAIN_RAN__=true;
       發版時 versionCode +1，並同步改三處：<head> 的 __ZOMBIE_BUILTIN_CODE__、
       這裡的 UPDATE.version / UPDATE.versionCode、主菜單 versionTag 預設字串。
    2. 更新 repo 根目錄的 version.json，格式：
-      {"version":"2.2.1","versionCode":7,
+      {"version":"2.3.0","versionCode":8,
        "htmlUrl":"https://raw.githubusercontent.com/dtygywf/zombie-shooter/main/game.html",
-       "apkUrl":"https://github.com/dtygywf/zombie-shooter/releases/download/v2.2.1/zombie-shooter.apk",
+       "apkUrl":"https://github.com/dtygywf/zombie-shooter/releases/download/v2.3.0/zombie-shooter.apk",
        "notes":"更新說明，一行一項"}
    3. 玩家開遊戲會自動讀 checkUrl 的 version.json；versionCode 比本機大就跳
       更新視窗，按「立即下載更新」下載 game.html 存入 localStorage 並重新
       載入套用（熱更新，不用重裝 APK）。沒有 htmlUrl 時改開 apkUrl 外部下載。
    版本比較用 versionCode 數字，不要只改 version 字串。 */
-var UPDATE={version:"2.2.1",versionCode:7,
+var UPDATE={version:"2.3.0",versionCode:8,
   checkUrl:"https://raw.githubusercontent.com/dtygywf/zombie-shooter/main/version.json",
   downloadUrl:"https://github.com/dtygywf/zombie-shooter/releases"};
 /* ================= 資料 ================= */
@@ -1561,7 +1561,7 @@ function project(x,y){
 }
 
 /* ================= 繪製 ================= */
-var depthBuf=[],stripW=4,lastMmDraw=0;
+var depthBuf=[],stripW=4,lastMmDraw=0,sortedZ=[];
 var stars=[];
 for(var si=0;si<140;si++)stars.push({a:Math.random()*Math.PI*2,y:Math.random()*0.42,r:Math.random()*1.4+0.4});
 var WALL_COLORS={1:[108,122,114],2:[138,84,66],3:[90,116,84]};
@@ -1641,11 +1641,14 @@ function render(now){
     // 霧
     if(fog>0.03){ctx.fillStyle="rgba(16,34,28,"+(fog*0.55)+")";ctx.fillRect(x,top,stripW+1,wallH);}
   }
-  // 殭屍（遠→近）
-  var sorted=G.zombies.slice().sort(function(a,b){
-    return Math.hypot(b.x-G.px,b.y-G.py)-Math.hypot(a.x-G.px,a.y-G.py);
+  // 殭屍（遠→近）：重用陣列＋平方距離排序，避免每幀配置新陣列
+  sortedZ.length=0;
+  for(var szi=0;szi<G.zombies.length;szi++)sortedZ.push(G.zombies[szi]);
+  sortedZ.sort(function(a,b){
+    var adx=a.x-G.px,ady=a.y-G.py,bdx=b.x-G.px,bdy=b.y-G.py;
+    return (bdx*bdx+bdy*bdy)-(adx*adx+ady*ady);
   });
-  sorted.forEach(function(z){drawZombie(z,now);});
+  for(var szj=0;szj<sortedZ.length;szj++)drawZombie(sortedZ[szj],now);
   if(typeof NET!=="undefined"&&NET&&NET.mode!=="solo")drawRemotePlayers(now);
   drawTracers();
   drawParticles();
@@ -2209,14 +2212,18 @@ function drawGun(now){
   drawMuzzleFlash(G.muzzleScreen.x,G.muzzleScreen.y,flashScale);
   drawCasings();
 }
-var mm=document.getElementById("minimap"),mmCtx=mm.getContext("2d");
+var mm=document.getElementById("minimap"),mmCtx=mm.getContext("2d"),mmWall=null;
 function drawMinimap(){
   if(G.state==="menu"||G.state==="over")return;
   var s=mm.width/MW;
-  mmCtx.clearRect(0,0,mm.width,mm.height);
-  mmCtx.fillStyle="rgba(10,20,16,.9)";mmCtx.fillRect(0,0,mm.width,mm.height);
-  mmCtx.fillStyle="rgba(150,200,170,.5)";
-  for(var y=0;y<MH;y++)for(var x=0;x<MW;x++)if(map[y][x])mmCtx.fillRect(x*s,y*s,s-0.5,s-0.5);
+  if(!mmWall){ // 靜態牆面只畫一次，之後貼圖即可
+    mmWall=document.createElement("canvas");mmWall.width=mm.width;mmWall.height=mm.height;
+    var wc=mmWall.getContext("2d");
+    wc.fillStyle="rgba(10,20,16,.9)";wc.fillRect(0,0,mm.width,mm.height);
+    wc.fillStyle="rgba(150,200,170,.5)";
+    for(var y=0;y<MH;y++)for(var x=0;x<MW;x++)if(map[y][x])wc.fillRect(x*s,y*s,s-0.5,s-0.5);
+  }
+  mmCtx.drawImage(mmWall,0,0);
   G.zombies.forEach(function(z){
     if(z.dying>0)return;
     mmCtx.fillStyle=z.type==="boss"?"#ff2213":(z.type==="tank"?"#ff7a2e":"#ff5340");
@@ -2359,16 +2366,19 @@ function update(dt,now){
 
   var isGuest=(typeof NET!=="undefined"&&NET&&NET.mode==="guest");
   if(isGuest){
-    // guest：殭屍位置由 host 快照插值，不本地模擬 AI
-    var gk=Math.min(1,dt*11);
-    G.zombies.forEach(function(z){
-      z.flash=Math.max(0,z.flash-dt*7);
-      if(z.dying>0){z.dying-=dt;return;}
-      var ox=z.x,oy=z.y;
-      z.x+=(z.tx-z.x)*gk;z.y+=(z.ty-z.y)*gk;
-      var mv=Math.hypot(z.x-ox,z.y-oy);
-      z.walk+=dt*(4+(z.speed||1)*3.4)*(mv>0.0004?1:0.25);
-    });
+    /* guest：殭屍位置用 snapshot 緩衝插值（延遲 120ms 渲染，換取平滑），
+       snapshot 遲到時有限外推（上限 250ms 後減速停下），追趕速度有上限：
+       網路延遲/掉包後殭屍只能快速追上，絕不閃現到玩家面前。不本地模擬 AI。 */
+    var rt=now-NET_INTERP_DELAY;
+    for(var gzi=0;gzi<G.zombies.length;gzi++){
+      var gz=G.zombies[gzi];
+      gz.flash=Math.max(0,gz.flash-dt*7);
+      if(gz.dying>0){gz.dying-=dt;continue;}
+      var gsp=gz.speed||1,gmoved=0;
+      if(gz.buf&&gz.buf.length&&sampleInterp(gz.buf,rt,gsp*1.7,interpOut))
+        gmoved=chaseInterp(gz,interpOut.x,interpOut.y,Math.max(2.4,gsp*3.4),dt);
+      gz.walk+=dt*(4+gsp*3.4)*(gmoved>0.0004?1:0.25);
+    }
     resolvePlayerZombieCollision();
     var gw=0;
     for(var gi=0;gi<G.zombies.length;gi++){if(!(G.zombies[gi].dying<=0&&G.zombies[gi].hp<=0))G.zombies[gw++]=G.zombies[gi];}
@@ -2759,7 +2769,12 @@ function startMultiplayerGame(order){
   G.px=10.5+o[0];G.py=13.6+o[1];G.angle=-Math.PI/2;
   shopOpen=false;pauseOpen=false;
   NET.started=true;
-  NET.roster().forEach(function(pl){pl.kills=0;pl.downed=false;pl.hp=100;pl.maxHp=100;});
+  NET.roster().forEach(function(pl){
+    pl.kills=0;pl.downed=false;pl.hp=100;pl.maxHp=100;
+    var oo=offs[Math.max(0,(order||[]).indexOf(pl.id))%4];
+    pl.x=pl.tx=10.5+oo[0];pl.y=pl.ty=13.6+oo[1];
+    pl.angle=pl.tangle=-Math.PI/2;pl.buf=[];
+  });
   if(NET.players[NET.myId])NET.players[NET.myId].kills=0;
   show("menu",false);show("over",false);show("pause",false);show("shop",false);
   show("lobby",false);show("join",false);
@@ -3806,7 +3821,7 @@ function sendQuickChat(text){
   tone(1046,0.07,"sine",0.09);tone(1396,0.1,"sine",0.09,null,0.06);
   vibrate(10);
   if(typeof NET!=="undefined"&&NET&&NET.mode!=="solo"&&NET.inRoom)
-    NET.send({t:"chat",text:text,name:myName(),vip:amVip(),vipProof:myVipProof()},1);
+    NET.send({t:"chat",text:text,name:myName(),vip:amVip(),vipProof:myVipProof(),vc:UPDATE.versionCode},1);
   return true;
 }
 function receiveQuickChat(msg){
@@ -4032,11 +4047,76 @@ function checkForUpdate(manual){
   });
 })();
 
+/* ================= 聯機位置插值（guest 殭屍＋隊友平滑） =================
+   每個遠端實體保存最近幾個 snapshot 位置與收到時間，渲染時取
+   「現在-120ms」在前後兩點之間插值；snapshot 遲到/掉包時用最後速度
+   有限外推（等效上限 250ms、指數減速），之後停下不亂衝。
+   渲染位置朝目標移動的速度有上限（chaseInterp），所以卡頓恢復後
+   也只是快速追趕、不會閃現；只有距離 >6 格（重生/重連）才直接定位。
+   訊息格式只加欄位（snap.seq、state/join/chat 的 vc），新舊版可同房：
+   舊房主沒有 seq 照常接受；舊 guest 忽略 seq/vc。 */
+var NET_INTERP_DELAY=120;  // ms：插值緩衝延遲
+var NET_EXTRAP_MS=250;     // ms：外推等效上限
+var NET_SNAP_DIST=6;       // 格：超過才直接定位
+var interpOut={x:0,y:0,a:0};
+function pushInterpPoint(buf,t,x,y,a){
+  var n=buf.length;
+  if(n&&t<=buf[n-1].t)return; // 亂序/重複點丟棄
+  buf.push({t:t,x:x,y:y,a:a||0});
+  while(buf.length>12)buf.shift();
+  var cutoff=t-NET_INTERP_DELAY-400;
+  while(buf.length>2&&buf[1].t<cutoff)buf.shift();
+}
+function sampleInterp(buf,rt,maxVel,out){
+  var n=buf.length;
+  if(!n)return false;
+  var last=buf[n-1];
+  if(rt<=buf[0].t){out.x=buf[0].x;out.y=buf[0].y;out.a=buf[0].a;return true;}
+  if(rt>=last.t){
+    /* 外推：最後一段速度（有上限）× 指數減速的等效時間，
+       最多前進 250ms 的距離，snapshot 一直不來就慢慢停下。 */
+    out.x=last.x;out.y=last.y;out.a=last.a;
+    if(n>=2){
+      var p=buf[n-2],span=(last.t-p.t)/1000;
+      if(span>0.005){
+        var vx=(last.x-p.x)/span,vy=(last.y-p.y)/span;
+        var sp=Math.hypot(vx,vy);
+        if(sp>maxVel){vx*=maxVel/sp;vy*=maxVel/sp;}
+        var cap=NET_EXTRAP_MS/1000;
+        var eff=cap*(1-Math.exp(-((rt-last.t)/1000)/cap));
+        out.x=last.x+vx*eff;out.y=last.y+vy*eff;
+      }
+    }
+    return true;
+  }
+  for(var i=n-1;i>0;i--){
+    if(buf[i-1].t<=rt){
+      var A=buf[i-1],B=buf[i],span2=B.t-A.t;
+      var f=span2>0?(rt-A.t)/span2:1;
+      out.x=A.x+(B.x-A.x)*f;out.y=A.y+(B.y-A.y)*f;
+      out.a=A.a+angleDiff(B.a,A.a)*f;
+      return true;
+    }
+  }
+  out.x=last.x;out.y=last.y;out.a=last.a;return true;
+}
+/* 渲染位置朝插值目標移動，速度上限 maxSpeed（格/秒）：單幀位移有上限，
+   貼近玩家時也不會穿過玩家閃現。回傳本幀移動距離。 */
+function chaseInterp(ent,desX,desY,maxSpeed,dt){
+  var dx=desX-ent.x,dy=desY-ent.y,dist=Math.hypot(dx,dy);
+  if(dist>NET_SNAP_DIST){ent.x=desX;ent.y=desY;return dist;}
+  if(dist<1e-6)return 0;
+  var step=Math.min(dist,maxSpeed*dt);
+  ent.x+=dx/dist*step;ent.y+=dy/dist*step;
+  return step;
+}
+
 var NET={
   mode:"solo",client:null,code:"",base:"",myId:"p"+Math.random().toString(36).slice(2,9),
   players:{},order:[],hostId:null,started:false,inRoom:false,connecting:false,
   brokerIdx:0,everConnected:false,intentionalLeave:false,joinDeadline:0,
   lastStateAt:0,lastSnapAt:0,lastRosterAt:0,lastCheckAt:0,lastHudAt:0,reconnectToastAt:0,
+  _snapSeq:0,_lastSnapSeq:0,_snapHudAt:0,_snapSeen:{},_snapById:{},
 
   playerCount:function(){
     if(this.mode==="solo")return 1;
@@ -4048,20 +4128,29 @@ var NET={
     this.order.forEach(function(id){if(self.players[id])out.push(self.players[id]);});
     return out;
   },
-  ensurePlayer:function(id,name,isHost,vip,proof){
+  ensurePlayer:function(id,name,isHost,vip,proof,vc){
     if(!this.players[id]){
-      this.players[id]={id:id,name:name||"玩家",host:!!isHost,vip:false,vipProof:"",x:10.5,y:13.6,tx:10.5,ty:13.6,
+      this.players[id]={id:id,name:name||"玩家",host:!!isHost,vip:false,vipProof:"",vc:0,buf:[],
+        x:10.5,y:13.6,tx:10.5,ty:13.6,
         angle:-Math.PI/2,tangle:-Math.PI/2,hp:100,maxHp:100,gun:"pistol",kills:0,
         downed:false,offline:false,lastSeen:performance.now(),muzzleT:0,walkPh:Math.random()*6};
       if(this.order.indexOf(id)<0)this.order.push(id);
     }
-    if(name)this.players[id].name=name;
-    if(isHost)this.players[id].host=true;
-    if(vip!==undefined){
-      this.players[id].vip=!!vip;
-      this.players[id].vipProof=proof||"";
+    var pl=this.players[id];
+    if(vc!==undefined&&vc!==null)pl.vc=+vc||0;
+    if(name){
+      /* 非本人暱稱統一過專屬暱稱檢查：舊版客戶端（沒有 vip/vc 欄位、輸入端
+         不擋字）冒用專屬字樣時，在 roster/聊天/結算/頭頂顯示前就改名為
+         「倖存者」，且 isVipIdentity 不成立、不給金色。合法綁定者
+         （vip+proof 通過）不受影響。 */
+      pl.name=(id===this.myId)?name:sanitizeRemoteName(name,vip,proof);
     }
-    return this.players[id];
+    if(isHost)pl.host=true;
+    if(vip!==undefined){
+      pl.vip=!!vip;
+      pl.vipProof=proof||"";
+    }
+    return pl;
   },
   send:function(obj,qos){
     if(!this.client||!this.client.connected)return;
@@ -4070,11 +4159,11 @@ var NET={
   },
   sendState:function(force){
     if(this.mode==="solo"||!this.inRoom)return;
-    var me=this.ensurePlayer(this.myId,myName(),this.mode==="host",amVip(),myVipProof());
+    var me=this.ensurePlayer(this.myId,myName(),this.mode==="host",amVip(),myVipProof(),UPDATE.versionCode);
     me.x=G.px;me.y=G.py;me.tx=G.px;me.ty=G.py;me.angle=G.angle;me.tangle=G.angle;
     me.hp=Math.ceil(G.hp);me.maxHp=G.maxHp;me.gun=G.cur;me.kills=G.kills;
     me.downed=!!G.downed;me.lastSeen=performance.now();me.offline=false;
-    this.send({t:"state",name:me.name,vip:amVip(),vipProof:myVipProof(),host:this.mode==="host",started:this.started,
+    this.send({t:"state",name:me.name,vip:amVip(),vipProof:myVipProof(),vc:UPDATE.versionCode,host:this.mode==="host",started:this.started,
       x:+G.px.toFixed(2),y:+G.py.toFixed(2),a:+G.angle.toFixed(3),
       hp:me.hp,maxHp:me.maxHp,gun:G.cur,kills:G.kills,downed:me.downed});
     this.lastStateAt=performance.now();
@@ -4083,7 +4172,7 @@ var NET={
     if(this.mode!=="host")return;
     this.send({t:"roster",started:this.started,
       players:this.roster().map(function(p){
-        return {id:p.id,name:p.name,host:!!p.host,vip:!!p.vip,vipProof:p.vipProof||""};
+        return {id:p.id,name:p.name,host:!!p.host,vip:!!p.vip,vipProof:p.vipProof||"",vc:p.vc||0};
       })},1);
     this.lastRosterAt=performance.now();
   },
@@ -4097,7 +4186,7 @@ var NET={
     });
     var stats={};
     this.roster().forEach(function(p){stats[p.id]=[p.kills||0,Math.round(p.hp||0),p.maxHp||100,p.downed?1:0];});
-    this.send({t:"snap",wave:Math.max(1,G.wave),state:G.state,
+    this.send({t:"snap",seq:++this._snapSeq,wave:Math.max(1,G.wave),state:G.state,
       inter:+Math.max(0,G.interTimer).toFixed(1),remain:remain,zombies:zs,stats:stats});
     this.lastSnapAt=performance.now();
   },
@@ -4176,13 +4265,14 @@ var NET={
     this.mode=role;this.code=code;this.base="muse-zombie/"+code;
     this.intentionalLeave=false;this.everConnected=false;this.connecting=true;
     this.players={};this.order=[];this.started=false;this.inRoom=false;
+    this._snapSeq=0;this._lastSnapSeq=0;
     this.hostId=(role==="host")?this.myId:null;
     var attempt=function(idx){
       self.brokerIdx=idx;
       var will=(role==="host")
         ?{topic:self.base+"/host",payload:"",qos:1,retain:true}
         :{topic:self.base+"/msg",qos:1,retain:false,
-          payload:JSON.stringify({t:"leave",from:self.myId,name:myName(),vip:amVip(),vipProof:myVipProof()})};
+          payload:JSON.stringify({t:"leave",from:self.myId,name:myName(),vip:amVip(),vipProof:myVipProof(),vc:UPDATE.versionCode})};
       var client;
       try{
         client=mqtt.connect(BROKERS[idx],{
@@ -4210,12 +4300,12 @@ var NET={
         client.subscribe(self.base+"/#",{qos:1},function(){
           if(role==="host"){
             client.publish(self.base+"/host",
-              JSON.stringify({id:self.myId,name:myName(),vip:amVip(),vipProof:myVipProof(),ts:Date.now()}),{qos:1,retain:true});
+              JSON.stringify({id:self.myId,name:myName(),vip:amVip(),vipProof:myVipProof(),vc:UPDATE.versionCode,ts:Date.now()}),{qos:1,retain:true});
             self.inRoom=true;
-            self.ensurePlayer(self.myId,myName(),true,amVip(),myVipProof());
+            self.ensurePlayer(self.myId,myName(),true,amVip(),myVipProof(),UPDATE.versionCode);
             self.sendRoster();self.sendState(true);
           }else if(first||!self.inRoom){
-            self.send({t:"join",name:myName(),vip:amVip(),vipProof:myVipProof()},1);
+            self.send({t:"join",name:myName(),vip:amVip(),vipProof:myVipProof(),vc:UPDATE.versionCode},1);
           }else{
             self.sendState(true);
           }
@@ -4232,7 +4322,7 @@ var NET={
           }
           try{
             var h=JSON.parse(text);
-            if(self.mode==="guest"){self.hostId=h.id;self.ensurePlayer(h.id,sanitizeRemoteName(h.name,h.vip,h.vipProof),true,h.vip,h.vipProof).lastSeen=performance.now();}
+            if(self.mode==="guest"){self.hostId=h.id;self.ensurePlayer(h.id,sanitizeRemoteName(h.name,h.vip,h.vipProof),true,h.vip,h.vipProof,h.vc).lastSeen=performance.now();}
           }catch(e){}
           return;
         }
@@ -4374,11 +4464,11 @@ var NET={
           this.send({t:"reject",to:msg.from,reason:"房間已滿（最多 4 人）"},1);
           return;
         }
-        var jp=this.ensurePlayer(msg.from,sanitizeRemoteName(msg.name,msg.vip,msg.vipProof),false,msg.vip,msg.vipProof);
+        var jp=this.ensurePlayer(msg.from,sanitizeRemoteName(msg.name,msg.vip,msg.vipProof),false,msg.vip,msg.vipProof,msg.vc);
         jp.lastSeen=now;jp.offline=false;
         this.send({t:"welcome",to:msg.from,started:this.started,
           players:this.roster().map(function(p){
-            return {id:p.id,name:p.name,host:!!p.host,vip:!!p.vip,vipProof:p.vipProof||""};
+            return {id:p.id,name:p.name,host:!!p.host,vip:!!p.vip,vipProof:p.vipProof||"",vc:p.vc||0};
           })},1);
         this.sendRoster();this.renderLobby();
         toast((isVipIdentity(jp.name,jp.vip,jp.vipProof)?"♛ ":"")+jp.name+" 加入了房間");
@@ -4390,12 +4480,12 @@ var NET={
         this.players={};this.order=[];
         (msg.players||[]).forEach(function(p){
           var pl=(p.id===self.myId)
-            ?self.ensurePlayer(p.id,myName(),p.host,amVip(),myVipProof())
-            :self.ensurePlayer(p.id,sanitizeRemoteName(p.name,p.vip,p.vipProof),p.host,p.vip,p.vipProof);
+            ?self.ensurePlayer(p.id,myName(),p.host,amVip(),myVipProof(),UPDATE.versionCode)
+            :self.ensurePlayer(p.id,sanitizeRemoteName(p.name,p.vip,p.vipProof),p.host,p.vip,p.vipProof,p.vc);
           pl.lastSeen=now;
           if(p.host)self.hostId=p.id;
         });
-        this.ensurePlayer(this.myId,myName(),false,amVip(),myVipProof()).lastSeen=now;
+        this.ensurePlayer(this.myId,myName(),false,amVip(),myVipProof(),UPDATE.versionCode).lastSeen=now;
         var btn=$("joinGoBtn");btn.disabled=false;btn.textContent="加入房間";
         show("join",false);show("menu",false);
         if(msg.started){ // 斷線重連回進行中的遊戲
@@ -4416,8 +4506,8 @@ var NET={
         (msg.players||[]).forEach(function(p){
           seen[p.id]=true;
           var pl=(p.id===self.myId)
-            ?self.ensurePlayer(p.id,myName(),p.host,amVip(),myVipProof())
-            :self.ensurePlayer(p.id,sanitizeRemoteName(p.name,p.vip,p.vipProof),p.host,p.vip,p.vipProof);
+            ?self.ensurePlayer(p.id,myName(),p.host,amVip(),myVipProof(),UPDATE.versionCode)
+            :self.ensurePlayer(p.id,sanitizeRemoteName(p.name,p.vip,p.vipProof),p.host,p.vip,p.vipProof,p.vc);
           if(p.host)self.hostId=p.id;
         });
         this.order=(msg.players||[]).map(function(p){return p.id;});
@@ -4428,10 +4518,12 @@ var NET={
         if(!this.started)this.renderLobby();
         break;
       case "state":{
-        var pl2=this.ensurePlayer(msg.from,sanitizeRemoteName(msg.name,msg.vip,msg.vipProof),msg.host,msg.vip,msg.vipProof);
+        var pl2=this.ensurePlayer(msg.from,sanitizeRemoteName(msg.name,msg.vip,msg.vipProof),msg.host,msg.vip,msg.vipProof,msg.vc);
         var wasDown=pl2.downed;
         pl2.tx=msg.x;pl2.ty=msg.y;pl2.tangle=msg.a;
-        if(Math.hypot(pl2.x-msg.x,pl2.y-msg.y)>4){pl2.x=msg.x;pl2.y=msg.y;pl2.angle=msg.a;}
+        if(!pl2.buf)pl2.buf=[];
+        if(!pl2.buf.length){pl2.x=msg.x;pl2.y=msg.y;pl2.angle=msg.a;}
+        pushInterpPoint(pl2.buf,now,msg.x,msg.y,msg.a);
         pl2.hp=msg.hp;pl2.maxHp=msg.maxHp;pl2.gun=msg.gun;
         pl2.kills=msg.kills||0;pl2.downed=!!msg.downed;
         pl2.lastSeen=now;pl2.offline=false;
@@ -4563,13 +4655,20 @@ var NET={
   },
   applySnapshot:function(msg){
     if(G.state==="over"||G.state==="menu")return;
+    if(typeof msg.seq==="number"){
+      if(msg.seq<=this._lastSnapSeq)return; // 重複/亂序快照丟棄（舊版房主無 seq 照常接受）
+      this._lastSnapSeq=msg.seq;
+    }
     if(msg.state==="playing"&&(G.state==="intermission"||msg.wave>G.wave))
       this.guestStartWave(msg.wave);
     else if(msg.state==="intermission"&&G.state==="playing")
       this.guestWaveClear(msg.wave);
     if(msg.state==="intermission")G.interTimer=msg.inter||G.interTimer;
     G.guestRemain=msg.remain||0;
-    var seen={},byId={};
+    var now=performance.now();
+    var seen=this._snapSeen,byId=this._snapById,sid;
+    for(sid in seen)delete seen[sid];
+    for(sid in byId)delete byId[sid];
     G.zombies.forEach(function(z){byId[z.id]=z;});
     (msg.zombies||[]).forEach(function(a){
       var id=a[0],type=a[1],base=ZTYPES[type]||ZTYPES.normal;
@@ -4577,11 +4676,13 @@ var NET={
       var z=byId[id];
       if(!z){
         z={id:id,type:type,x:a[2],y:a[3],tx:a[2],ty:a[3],hp:a[4],maxHp:a[5],
-          speed:base.speed,scale:base.scale,radius:base.radius,
+          speed:base.speed,scale:base.scale,radius:base.radius,buf:[],
           walk:Math.random()*6.28,flash:0,dying:0,attackCd:0,groan:9,sepX:0,sepY:0,los:true,losTimer:0,path:[],pathTimer:0};
         G.zombies.push(z);
       }
       z.tx=a[2];z.ty=a[3];z.hp=a[4];z.maxHp=a[5];
+      if(!z.buf)z.buf=[];
+      pushInterpPoint(z.buf,now,a[2],a[3],0);
       if(a[6]&&z.dying<=0)z.dying=0.5;
     });
     G.zombies.forEach(function(z){
@@ -4597,18 +4698,20 @@ var NET={
         }
       });
     }
-    updateHUD();
+    // HUD 不必每包 snapshot 都重繪 DOM：節流約 5Hz，資料層仍即時更新
+    if(now-this._snapHudAt>=200){this._snapHudAt=now;updateHUD();}
   },
   tick:function(dt,now){
     if(this.mode==="solo")return;
-    // 隊友插值平滑
-    var k=Math.min(1,dt*12);
+    // 隊友插值平滑：同殭屍的 snapshot 緩衝插值＋有限外推＋追趕上限，不一跳一跳
+    var rt=now-NET_INTERP_DELAY;
     this.roster().forEach(function(p){
       if(p.id===NET.myId)return;
-      var ox=p.x,oy=p.y;
-      p.x+=(p.tx-p.x)*k;p.y+=(p.ty-p.y)*k;
-      p.angle+=angleDiff(p.tangle,p.angle)*k;
-      var mv=Math.hypot(p.x-ox,p.y-oy);
+      var mv=0;
+      if(p.buf&&p.buf.length&&sampleInterp(p.buf,rt,5.2,interpOut)){
+        mv=chaseInterp(p,interpOut.x,interpOut.y,7,dt);
+        p.angle+=angleDiff(interpOut.a,p.angle)*Math.min(1,dt*14);
+      }
       if(mv>0.0005)p.walkPh+=dt*9;
       p.muzzleT=Math.max(0,(p.muzzleT||0)-dt);
     });
@@ -4624,7 +4727,10 @@ var NET={
     }
     var stateInterval=this.started?67:900; // 遊戲中約 15Hz，大廳心跳約 1Hz
     if(this.inRoom&&now-this.lastStateAt>=stateInterval)this.sendState();
-    if(this.mode==="host"&&this.started&&now-this.lastSnapAt>=80)this.sendSnapshot(); // 約 12Hz
+    if(this.mode==="host"&&this.started){
+      var snapInterval=G.zombies.length<=8?50:(G.zombies.length<=12?59:67); // 約 20/17/15Hz
+      if(now-this.lastSnapAt>=snapInterval)this.sendSnapshot();
+    }
     if(this.mode==="host"&&!this.started&&this.inRoom&&now-this.lastRosterAt>=2500)this.sendRoster();
     if(now-this.lastCheckAt<500)return;
     this.lastCheckAt=now;

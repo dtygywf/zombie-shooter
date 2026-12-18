@@ -1,7 +1,7 @@
 {
-  "version": "2.2.1",
-  "versionCode": 7,
+  "version": "2.3.0",
+  "versionCode": 8,
   "htmlUrl": "https://raw.githubusercontent.com/dtygywf/zombie-shooter/main/game.html",
-  "apkUrl": "https://github.com/dtygywf/zombie-shooter/releases/download/v2.2.1/zombie-shooter.apk",
-  "notes": "修正專屬暱稱綁定後按鈕未在所有客戶端消失的問題。"
+  "apkUrl": "https://github.com/dtygywf/zombie-shooter/releases/download/v2.3.0/zombie-shooter.apk",
+  "notes": "聯機優化：非房主殭屍平滑插值，不再閃現到玩家面前；舊版冒用專屬暱稱會被改名顯示。"
 }
