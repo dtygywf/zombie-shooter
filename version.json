@@ -2,6 +2,6 @@
   "version": "2.1.0",
   "versionCode": 5,
   "htmlUrl": "https://raw.githubusercontent.com/dtygywf/zombie-shooter/main/game.html",
-  "apkUrl": "",
+  "apkUrl": "https://github.com/dtygywf/zombie-shooter/releases/download/v2.1.0/zombie-shooter.apk",
   "notes": "新增局內快捷對話（我去買東西／需要掩護／你去買東西／謝謝／小心／幹得不錯）與版本更新系統，之後的新版可以在遊戲內直接下載更新，不用重裝 APK。"
 }
