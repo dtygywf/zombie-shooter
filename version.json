@@ -1,7 +1,7 @@
 {
-  "version": "2.4.2",
-  "versionCode": 11,
+  "version": "2.5.0",
+  "versionCode": 12,
   "htmlUrl": "https://raw.githubusercontent.com/dtygywf/zombie-shooter/main/game.html",
-  "apkUrl": "https://github.com/dtygywf/zombie-shooter/releases/download/v2.4.2/zombie-shooter.apk",
-  "notes": "每波清除回血隨波次成長：每5波×1.1，上限1.1^8（12→26點），血量四捨五入整數。"
+  "apkUrl": "https://github.com/dtygywf/zombie-shooter/releases/download/v2.5.0/zombie-shooter.apk",
+  "notes": "v2.5.0 大更新：新怪殭屍狗（第15波起，會跳、跑得快）、狂暴殭屍王（第20波，紅色3倍血，每20秒加速全體殭屍）；引力術士取代時空術士（黑洞5秒吸怪）、醫療兵改站定回血、工程師炮台傷害提升、修復殭屍貼臉破圖、職業介紹不保留上次選擇。"
 }
