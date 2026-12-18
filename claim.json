@@ -1,5 +1,11 @@
 {
   "claimed": true,
   "name": "嗚嗚嗚巫",
-  "ts": 1797602259916
+  "ts": 1797602259916,
+  "publicKey": {
+    "kty": "EC",
+    "x": "XPbyr-sr8KhiFb4usV6T_6QSUO5sb6JYFJmjNIK4nms",
+    "y": "rZVSgcLzIkn5xljcZ09En7zIi-y_WmpYb7ELWZEeQUs",
+    "crv": "P-256"
+  }
 }

@@ -1,7 +1,7 @@
 {
-  "version": "2.5.1",
-  "versionCode": 13,
+  "version": "2.5.2",
+  "versionCode": 14,
   "htmlUrl": "https://raw.githubusercontent.com/dtygywf/zombie-shooter/main/game.html",
-  "apkUrl": "https://github.com/dtygywf/zombie-shooter/releases/download/v2.5.1/zombie-shooter.apk",
-  "notes": "修復推擠技能把殭屍擠出場外（外牆邊界偵測自動拉回場內）、矮牆空氣遮擋（殭屍王在掩體後上半身正常顯示，子彈可越牆打上半身）。"
+  "apkUrl": "https://github.com/dtygywf/zombie-shooter/releases/download/v2.5.2/zombie-shooter.apk",
+  "notes": "專屬暱稱防冒用升級為私鑰簽名驗證，移除密碼驗證資料。"
 }
