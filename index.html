@@ -14,7 +14,7 @@
    注入時會在新版 <head> 最前面塞入 __ZOMBIE_HOT_APPLIED__ 標記，
    被注入的新版開機時看到標記就不再重複注入，避免無限迴圈；
    下次冷啟動標記不存在，會再次套用已下載的熱更新。 */
-window.__ZOMBIE_BUILTIN_CODE__=12;
+window.__ZOMBIE_BUILTIN_CODE__=13;
 window.__ZOMBIE_HOT_KEY__="zombie-hot-update";
 window.__zombieHotValid=function(html){
   return typeof html==="string"&&html.length>20000&&
@@ -847,7 +847,7 @@ if(window.__ZOMBIE_HOT_APPLIED__){
           <p class="nameHint" id="nameHint" role="status"></p>
           <p class="fine" style="text-align:left;margin-top:6px">聯機支援 2–4 人合作打殭屍：開房後把邀請碼給朋友，對方在其他裝置輸入邀請碼即可加入同一房間。開遊戲會自動檢查 GitHub 上的新版本，有新版可在遊戲內直接下載套用，不用重裝。</p>
           <div class="versionRow">
-            <span id="versionTag">v2.5.0</span>
+            <span id="versionTag">v2.5.1</span>
             <button id="checkUpdateBtn" type="button">檢查更新</button>
             <span id="updateStatus" role="status"></span>
           </div>
@@ -1122,15 +1122,15 @@ window.__ZOMBIE_MAIN_RAN__=true;
       發版時 versionCode +1，並同步改三處：<head> 的 __ZOMBIE_BUILTIN_CODE__、
       這裡的 UPDATE.version / UPDATE.versionCode、主菜單 versionTag 預設字串。
    2. 更新 repo 根目錄的 version.json，格式：
-      {"version":"2.5.0","versionCode":12,
+      {"version":"2.5.1","versionCode":13,
        "htmlUrl":"https://raw.githubusercontent.com/dtygywf/zombie-shooter/main/game.html",
-       "apkUrl":"https://github.com/dtygywf/zombie-shooter/releases/download/v2.5.0/zombie-shooter.apk",
+       "apkUrl":"https://github.com/dtygywf/zombie-shooter/releases/download/v2.5.1/zombie-shooter.apk",
        "notes":"更新說明，一行一項"}
    3. 玩家開遊戲會自動讀 checkUrl 的 version.json；versionCode 比本機大就跳
       更新視窗，按「立即下載更新」下載 game.html 存入 localStorage 並重新
       載入套用（熱更新，不用重裝 APK）。沒有 htmlUrl 時改開 apkUrl 外部下載。
    版本比較用 versionCode 數字，不要只改 version 字串。 */
-var UPDATE={version:"2.5.0",versionCode:12,
+var UPDATE={version:"2.5.1",versionCode:13,
   checkUrl:"https://raw.githubusercontent.com/dtygywf/zombie-shooter/main/version.json",
   downloadUrl:"https://github.com/dtygywf/zombie-shooter/releases"};
 /* ================= 資料 ================= */
@@ -1258,6 +1258,12 @@ function isWall(x,y){
   if(ix<0||iy<0||ix>=MW||iy>=MH)return 1;
   return map[iy][ix];
 }
+/* 牆高（世界單位，玩家眼高 0.5、普通殭屍高 1.0、殭屍王 1.75/2.05）：
+   1=外圍牆、2=場內柱子：全高 1.0；3=場內掩體牆：矮牆 0.62。
+   牆面渲染高度與遮擋高度共用這張表：矮牆只擋到牆頂，
+   高個子殭屍/隊友高於牆頂的部分必須畫得出來，不再有空氣牆。 */
+var WALL_HEIGHT={1:1.0,2:1.0,3:0.62};
+function wallHeight(t){return WALL_HEIGHT[t]||1.0;}
 var SPAWNS=[[1.6,1.6],[19.4,1.6],[1.6,15.4],[19.4,15.4],[10.5,1.6],[10.5,15.4],[1.6,8.5],[19.4,8.5]];
 
 /* ================= 狀態 ================= */
@@ -1731,20 +1737,125 @@ function lineOfSight(x1,y1,x2,y2){
   return true;
 }
 function collideCircle(x,y,r){
-  // 回傳修正後座標（圓 vs 牆格）
-  for(var iter=0;iter<2;iter++){
-    var ix=Math.floor(x),iy=Math.floor(y);
+  // 回傳修正後座標（圓 vs 牆格）。先夾回場內（外牆內側），中心若已陷進
+  // 牆格深處，沿穿透最淺的那面推出去——舊版一律往西推、且場外座標
+  // 完全不處理，推擠技能把殭屍擠到牆角/場外就再也回不來。
+  if(!isFinite(x))x=MW/2;
+  if(!isFinite(y))y=MH/2;
+  for(var iter=0;iter<10;iter++){ /* 凹角/大半徑 Boss 需要多迭代幾次才收斂 */
+    x=Math.max(1+r,Math.min(MW-1-r,x));
+    y=Math.max(1+r,Math.min(MH-1-r,y));
+    var ix=Math.floor(x),iy=Math.floor(y),moved=false;
     for(var gy=iy-1;gy<=iy+1;gy++)for(var gx=ix-1;gx<=ix+1;gx++){
       if(gx<0||gy<0||gx>=MW||gy>=MH||!map[gy][gx])continue;
       var nx=Math.max(gx,Math.min(x,gx+1)),ny=Math.max(gy,Math.min(y,gy+1));
       var dx=x-nx,dy=y-ny,d2=dx*dx+dy*dy;
-      if(d2<r*r){
-        if(d2<1e-6){x=gx- r;continue;}
+      if(d2>=r*r)continue;
+      moved=true;
+      if(d2>1e-9){
         var d=Math.sqrt(d2);x=nx+dx/d*r;y=ny+dy/d*r;
+      }else{
+        /* 中心在牆格內：找離哪一面最近，從那面推出（+半徑） */
+        var dl=x-gx,dr=gx+1-x,du=y-gy,dd=gy+1-y;
+        var m=Math.min(dl,dr,du,dd);
+        if(m===dl)x=gx-r;else if(m===dr)x=gx+1+r;
+        else if(m===du)y=gy-r;else y=gy+1+r;
       }
     }
+    if(!moved)break;
   }
+  x=Math.max(1+r,Math.min(MW-1-r,x));
+  y=Math.max(1+r,Math.min(MH-1-r,y));
   return [x,y];
+}
+/* 分段位移：把一次大位移（火環擊退 1.15 格、黑洞吸力、分離推擠…）
+   切成 ≤0.07 格的小步逐步做碰撞解算，沿牆滑動、不穿牆、不跳出場外。
+   所有會位移殭屍/玩家的的效果都必須走這裡，不要直接改座標。 */
+function moveCircle(x,y,dx,dy,r){
+  var dist=Math.hypot(dx,dy);
+  if(!(dist>0))return collideCircle(x,y,r);
+  var steps=Math.min(48,Math.max(1,Math.ceil(dist/0.07)));
+  var sx=dx/steps,sy=dy/steps,p=[x,y];
+  for(var i=0;i<steps;i++)p=collideCircle(p[0]+sx,p[1]+sy,r);
+  return p;
+}
+function displaceZombie(z,dx,dy){
+  var p=moveCircle(z.x,z.y,dx,dy,z.radius*0.82);
+  z.x=p[0];z.y=p[1];
+}
+/* ---- 外牆邊界偵測保險 ----
+   每幀檢查：殭屍/玩家若超出外牆、卡在牆格內或圓體明顯嵌進牆，
+   自動傳回場內距離最近的合法空地（半徑不重疊牆），清路徑快取重新
+   尋路，不卡住；最近點若貼在玩家臉上，改選往場內退開的次近點。
+   殭屍由房主/單機判定，位置經 snapshot 同步給 guest（guest 不自行傳送）；
+   玩家各自守護自己的角色。 */
+function posOverlapDepth(x,y,r){
+  /* 圓與牆格的最大重疊深度（0=合法）；中心在牆內回傳大值 */
+  var depth=0,ix=Math.floor(x),iy=Math.floor(y);
+  for(var gy=iy-1;gy<=iy+1;gy++)for(var gx=ix-1;gx<=ix+1;gx++){
+    if(gx<0||gy<0||gx>=MW||gy>=MH||!map[gy][gx])continue;
+    var nx=Math.max(gx,Math.min(x,gx+1)),ny=Math.max(gy,Math.min(y,gy+1));
+    var d=Math.hypot(x-nx,y-ny);
+    if(d<1e-9)depth=Math.max(depth,r+0.5);
+    else if(d<r)depth=Math.max(depth,r-d);
+  }
+  return depth;
+}
+function isLegalPos(x,y,r){
+  return isFinite(x)&&isFinite(y)&&
+    x>=1+r-1e-6&&x<=MW-1-r+1e-6&&y>=1+r-1e-6&&y<=MH-1-r+1e-6&&
+    posOverlapDepth(x,y,r)<=1e-6;
+}
+function nearestLegalPos(x,y,r,avoidX,avoidY){
+  if(!isFinite(x))x=MW/2;
+  if(!isFinite(y))y=MH/2;
+  var best=null,bestScore=Infinity;
+  function consider(cx,cy){
+    var p=collideCircle(cx,cy,r);
+    if(!isLegalPos(p[0],p[1],r))return;
+    var score=Math.hypot(p[0]-x,p[1]-y);
+    if(avoidX!==undefined&&avoidX!==null){
+      var pd=Math.hypot(p[0]-avoidX,p[1]-avoidY);
+      if(pd<1.8)score+=(1.8-pd)*4; /* 不要傳到玩家臉上，往場內退 */
+    }
+    if(score<bestScore){bestScore=score;best=p;}
+  }
+  consider(x,y); /* 先試原地夾回/推出，通常就是最近點 */
+  for(var gy=1;gy<MH-1;gy++)for(var gx=1;gx<MW-1;gx++){
+    if(map[gy][gx])continue;
+    consider(Math.max(gx+0.08,Math.min(gx+0.92,x)),
+             Math.max(gy+0.08,Math.min(gy+0.92,y)));
+  }
+  return best||collideCircle(MW/2,MH/2,r);
+}
+function guardBounds(){
+  if(!G||(G.state!=="playing"&&G.state!=="intermission"))return;
+  var isGuest=(typeof NET!=="undefined"&&NET&&NET.mode==="guest");
+  if(!isGuest){
+    for(var i=0;i<G.zombies.length;i++){
+      var z=G.zombies[i],r=z.radius*0.82;
+      if(isLegalPos(z.x,z.y,r))continue;
+      if(isFinite(z.x)&&isFinite(z.y)&&
+         z.x>1&&z.x<MW-1&&z.y>1&&z.y<MH-1&&!isWall(z.x,z.y)&&
+         posOverlapDepth(z.x,z.y,r)<=0.06){
+        var p=collideCircle(z.x,z.y,r);z.x=p[0];z.y=p[1]; /* 輕微嵌牆：就地推出 */
+        continue;
+      }
+      var np=nearestLegalPos(z.x,z.y,r,G.px,G.py);
+      z.x=np[0];z.y=np[1];
+      z.path=[];z.pathTimer=0;z.los=false;z.sepX=0;z.sepY=0; /* 清快取重新尋路 */
+    }
+  }
+  if(!isLegalPos(G.px,G.py,0.32)){
+    if(isFinite(G.px)&&isFinite(G.py)&&
+       G.px>1&&G.px<MW-1&&G.py>1&&G.py<MH-1&&!isWall(G.px,G.py)&&
+       posOverlapDepth(G.px,G.py,0.32)<=0.06){
+      var pp=collideCircle(G.px,G.py,0.32);G.px=pp[0];G.py=pp[1];
+    }else{
+      var np2=nearestLegalPos(G.px,G.py,0.32,null,null);
+      G.px=np2[0];G.py=np2[1];
+    }
+  }
 }
 
 /* ================= 戰鬥 ================= */
@@ -1802,7 +1913,16 @@ function pelletHit(w){
   var spreadA=(Math.random()*2-1)*spread;
   var spreadY=(Math.random()*2-1)*spread*focal; // 垂直散佈與水平同角度
   var aimAngle=viewAngle()+spreadA;
-  var wallDist=castRay(Math.cos(aimAngle),Math.sin(aimAngle)).perp;
+  /* 彈道高度判定：子彈飛越矮牆牆頂（0.62）就能打到後方高個子殭屍的
+     上半身；彈道低於牆頂才被掩體擋下，與畫面遮擋一致。 */
+  var bulletSlope=Math.tan(viewPitch()-spreadY/focal);
+  var wallHits=castRayAll(Math.cos(aimAngle),Math.sin(aimAngle));
+  var wallDist=wallHits[wallHits.length-1].perp;
+  for(var wh=0;wh<wallHits.length;wh++){
+    if(0.5+bulletSlope*wallHits[wh].perp<=wallHeight(wallHits[wh].wall)){
+      wallDist=wallHits[wh].perp;break;
+    }
+  }
   var end={x:G.px+Math.cos(aimAngle)*wallDist,y:G.py+Math.sin(aimAngle)*wallDist,
            z:Math.max(0.04,Math.min(0.96,0.5-(spreadY/focal)*wallDist+Math.tan(viewPitch())*wallDist))};
   // 依距離排序，狙擊可貫穿
@@ -2016,24 +2136,33 @@ function angleDiff(a,b){
   while(d<-Math.PI)d+=Math.PI*2;
   return d;
 }
-function castRay(rdx,rdy){
+/* 多段射線：穿過矮牆（掩體 0.62 高）繼續找後方的牆，直到全高牆為止。
+   回傳由近到遠的命中列表，渲染時由遠到近畫，矮牆上方看得到後方牆面
+   與高個子殭屍的上半身，不再整欄被「空氣」擋住。 */
+function castRayAll(rdx,rdy){
   var mapX=Math.floor(G.px),mapY=Math.floor(G.py);
   var ddx=Math.abs(1/(rdx||1e-9)),ddy=Math.abs(1/(rdy||1e-9));
   var stepX,stepY,sdx,sdy;
   if(rdx<0){stepX=-1;sdx=(G.px-mapX)*ddx;}else{stepX=1;sdx=(mapX+1-G.px)*ddx;}
   if(rdy<0){stepY=-1;sdy=(G.py-mapY)*ddy;}else{stepY=1;sdy=(mapY+1-G.py)*ddy;}
-  var side=0,wall=1,guard=0;
-  while(guard++<64){
+  var side=0,guard=0,hits=[];
+  while(guard++<96){
     if(sdx<sdy){sdx+=ddx;mapX+=stepX;side=0;}
     else{sdy+=ddy;mapY+=stepY;side=1;}
-    if(mapX<0||mapY<0||mapX>=MW||mapY>=MH){wall=1;break;}
-    if(map[mapY][mapX]){wall=map[mapY][mapX];break;}
+    var wall;
+    if(mapX<0||mapY<0||mapX>=MW||mapY>=MH)wall=1;
+    else wall=map[mapY][mapX];
+    if(!wall)continue;
+    var perp=side===0?(sdx-ddx):(sdy-ddy);
+    var wallX=side===0?(G.py+perp*rdy):(G.px+perp*rdx);
+    wallX-=Math.floor(wallX);
+    hits.push({perp:Math.max(0.05,perp),side:side,wall:wall,wallX:wallX});
+    if(wallHeight(wall)>=1)break; /* 全高牆擋住後方，矮牆則穿過去繼續找 */
   }
-  var perp=side===0?(sdx-ddx):(sdy-ddy);
-  var wallX=side===0?(G.py+perp*rdy):(G.px+perp*rdx);
-  wallX-=Math.floor(wallX);
-  return {perp:Math.max(0.05,perp),side:side,wall:wall,wallX:wallX};
+  if(!hits.length)hits.push({perp:32,side:0,wall:1,wallX:0});
+  return hits;
 }
+function castRay(rdx,rdy){return castRayAll(rdx,rdy)[0];}
 function camBasis(){
   var a=viewAngle(),dirX=Math.cos(a),dirY=Math.sin(a);
   var plane=(W/2)/focal; // 水平半 FOV 的 tan；focal 變大 → 視野變窄、物體放大
@@ -2104,6 +2233,19 @@ function drawGroundRing(cx,cy,R,color,alpha){
 
 /* ================= 繪製 ================= */
 var depthBuf=[],stripW=4,lastMmDraw=0,sortedZ=[];
+/* 每欄遮擋資訊：depthBuf=最近牆面距離（地面陰影/技能圈用）；
+   low*=最近矮牆（距離+牆頂螢幕 y）、full*=最近全高牆（距離+牆頂 y）。
+   同高度牆以最近者牆頂最高（螢幕 y 最小），兩組就足以正確裁切 sprite。 */
+var lowDepthBuf=[],lowTopBuf=[],fullDepthBuf=[],fullTopBuf=[];
+/* 實體在某欄、深度 depth 處，可見範圍的下界 y：牆頂以下被擋。
+   回傳 Infinity 表示該欄沒有牆擋在實體前面。 */
+function wallClipY(col,depth){
+  if(col<0||col>=depthBuf.length)return Infinity;
+  var y=Infinity;
+  if(lowDepthBuf[col]<depth-0.28)y=Math.min(y,lowTopBuf[col]);
+  if(fullDepthBuf[col]<depth-0.28)y=Math.min(y,fullTopBuf[col]);
+  return y;
+}
 var stars=[];
 for(var si=0;si<140;si++)stars.push({a:Math.random()*Math.PI*2,y:Math.random()*0.42,r:Math.random()*1.4+0.4});
 var WALL_COLORS={1:[108,122,114],2:[138,84,66],3:[90,116,84]};
@@ -2155,33 +2297,48 @@ function render(now){
   stripW=Math.max(4,Math.round(W/240));
   var cols=Math.ceil(W/stripW);
   depthBuf=new Array(cols);
+  lowDepthBuf=new Array(cols);lowTopBuf=new Array(cols);
+  fullDepthBuf=new Array(cols);fullTopBuf=new Array(cols);
   for(var i=0;i<cols;i++){
     var x=i*stripW,cameraX=2*(x+stripW/2)/W-1;
     var rdx=c.dirX+c.planeX*cameraX,rdy=c.dirY+c.planeY*cameraX;
-    var hit=castRay(rdx,rdy);
-    depthBuf[i]=hit.perp;
-    var wallH=focal/hit.perp;
-    var top=horizon-wallH/2;
-    var base=WALL_COLORS[hit.wall]||WALL_COLORS[1];
-    var fog=Math.min(0.72,hit.perp/21);
-    var shade=(hit.side?0.72:1)*(1-fog);
-    // 磚牆：橫向分段 + 砂漿線
-    var rows=6,rowH=wallH/rows;
-    for(var r=0;r<rows;r++){
-      var brickHash=((r*7+Math.floor(hit.wallX*4+(r%2)*0.5)*13+hit.wall*31)%10)/10;
-      var v=shade*(0.88+brickHash*0.24);
-      ctx.fillStyle="rgb("+Math.round(base[0]*v+10*fog)+","+Math.round(base[1]*v+22*fog)+","+Math.round(base[2]*v+18*fog)+")";
-      ctx.fillRect(x,top+r*rowH,stripW+1,rowH+1);
+    var hits=castRayAll(rdx,rdy);
+    depthBuf[i]=hits[0].perp;
+    lowDepthBuf[i]=Infinity;lowTopBuf[i]=Infinity;
+    fullDepthBuf[i]=Infinity;fullTopBuf[i]=Infinity;
+    /* 由遠到近畫：矮牆上方露出後方牆面，矮牆只蓋住牆頂以下 */
+    for(var hi=hits.length-1;hi>=0;hi--){
+      var hit=hits[hi];
+      var hh=wallHeight(hit.wall);
+      var wallH=focal*hh/hit.perp;
+      var bottom=horizon+(focal*0.5)/hit.perp;
+      var top=bottom-wallH;
+      if(hh<1){
+        if(hit.perp<lowDepthBuf[i]){lowDepthBuf[i]=hit.perp;lowTopBuf[i]=top;}
+      }else if(hit.perp<fullDepthBuf[i]){
+        fullDepthBuf[i]=hit.perp;fullTopBuf[i]=top;
+      }
+      var base=WALL_COLORS[hit.wall]||WALL_COLORS[1];
+      var fog=Math.min(0.72,hit.perp/21);
+      var shade=(hit.side?0.72:1)*(1-fog);
+      // 磚牆：橫向分段 + 砂漿線（矮牆磚列較少，磚塊大小一致）
+      var rows=Math.max(2,Math.round(6*hh)),rowH=wallH/rows;
+      for(var r=0;r<rows;r++){
+        var brickHash=((r*7+Math.floor(hit.wallX*4+(r%2)*0.5)*13+hit.wall*31)%10)/10;
+        var v=shade*(0.88+brickHash*0.24);
+        ctx.fillStyle="rgb("+Math.round(base[0]*v+10*fog)+","+Math.round(base[1]*v+22*fog)+","+Math.round(base[2]*v+18*fog)+")";
+        ctx.fillRect(x,top+r*rowH,stripW+1,rowH+1);
+      }
+      ctx.fillStyle="rgba(0,0,0,"+(0.35*shade+0.1)+")";
+      for(var r2=1;r2<rows;r2++)ctx.fillRect(x,top+r2*rowH-1,stripW+1,2);
+      var mortar=((hit.wallX*4)%1);
+      if(mortar<0.045)ctx.fillRect(x,top,2,wallH);
+      // 牆頂亮邊
+      ctx.fillStyle="rgba(190,240,205,"+(0.30*shade)+")";
+      ctx.fillRect(x,top,stripW+1,Math.max(2,wallH*0.02));
+      // 霧
+      if(fog>0.03){ctx.fillStyle="rgba(16,34,28,"+(fog*0.55)+")";ctx.fillRect(x,top,stripW+1,wallH);}
     }
-    ctx.fillStyle="rgba(0,0,0,"+(0.35*shade+0.1)+")";
-    for(var r2=1;r2<rows;r2++)ctx.fillRect(x,top+r2*rowH-1,stripW+1,2);
-    var mortar=((hit.wallX*4)%1);
-    if(mortar<0.045)ctx.fillRect(x,top,2,wallH);
-    // 牆頂亮邊
-    ctx.fillStyle="rgba(190,240,205,"+(0.30*shade)+")";
-    ctx.fillRect(x,top,stripW+1,Math.max(2,wallH*0.02));
-    // 霧
-    if(fog>0.03){ctx.fillStyle="rgba(16,34,28,"+(fog*0.55)+")";ctx.fillRect(x,top,stripW+1,wallH);}
   }
   // 殭屍（遠→近）：重用陣列＋平方距離排序，避免每幀配置新陣列
   sortedZ.length=0;
@@ -2274,19 +2431,20 @@ function drawBlackHoles(now){
     }
     /* 邊界光環（逐段遮擋、近邊淡出） */
     drawGroundRing(bh.x,bh.y,BH_RADIUS*grow,"#9d6bff",0.55*grow);
-    /* 漩渦核心：中心欄被牆擋住就不畫（不透牆）；尺寸封頂、貼近淡出 */
+    /* 漩渦核心：裁到牆頂以上（矮牆後只露上半部，全高牆後不透牆） */
     var proj=project(bh.x,bh.y);
     if(!proj)return;
-    var cc=Math.floor(proj.sx/stripW);
-    if(cc>=0&&cc<depthBuf.length&&depthBuf[cc]<proj.depth-0.28)return;
+    var bhClipY=wallClipY(Math.floor(proj.sx/stripW),proj.depth);
     var maxCore=Math.max(24,H*0.30);
     var effDepth=Math.max(proj.depth,focal*0.40/maxCore);
     var coreR=Math.max(6,focal*0.40/effDepth)*grow;
     var cy=proj.horizon+focal*0.08/effDepth;
     if(cy+coreR*2.6<0||cy-coreR*2.6>H||proj.sx+coreR*2.6<0||proj.sx-coreR*2.6>W)return;
+    if(cy-coreR*2.6>=bhClipY)return; /* 整顆核心都在牆頂以下 */
     var vis=grow*nearFade(proj.depth);
     var spin=now*0.011+(bh.spin||0);
     ctx.save();
+    if(isFinite(bhClipY)){ctx.beginPath();ctx.rect(0,0,W,bhClipY);ctx.clip();}
     /* 外層紫色光暈 */
     var glow=ctx.createRadialGradient(proj.sx,cy,coreR*0.2,proj.sx,cy,coreR*2.6);
     glow.addColorStop(0,"rgba(140,80,255,"+(0.50*vis)+")");
@@ -2326,10 +2484,13 @@ function drawTurrets(now){
     var w=size,h=size,bottom=box.bottom,sx=proj.sx-w/2;
     if(sx>W||sx+w<0||bottom<0||bottom-h>H)return;
     drawGroundShadow(proj.sx,bottom,w*0.46,Math.max(2,size*0.05),proj.depth,0.42);
-    var col=Math.floor(proj.sx/stripW);
-    if(col>=0&&col<depthBuf.length&&depthBuf[col]<proj.depth-0.28)return; /* 被牆擋住 */
+    /* 炮台高 0.52、矮於掩體牆：牆後只露牆頂以上的部分（通常全擋） */
+    var clipY=wallClipY(Math.floor(proj.sx/stripW),proj.depth);
+    if(bottom-h>=clipY)return;
     var u=size/100;
-    ctx.save();ctx.globalAlpha=box.alpha;ctx.translate(proj.sx,bottom);ctx.scale(u,u);
+    ctx.save();
+    if(isFinite(clipY)){ctx.beginPath();ctx.rect(0,0,W,clipY);ctx.clip();}
+    ctx.globalAlpha=box.alpha;ctx.translate(proj.sx,bottom);ctx.scale(u,u);
     ctx.fillStyle="#2c333a"; /* 三腳架 */
     ctx.strokeStyle="#23282c";ctx.lineWidth=7;ctx.lineCap="round";
     ctx.beginPath();ctx.moveTo(0,-34);ctx.lineTo(-30,0);ctx.stroke();
@@ -2430,21 +2591,24 @@ function drawZombie(z,now){
     s.globalCompositeOperation="source-over";
   }
   s.restore();
-  // 只繪製畫面內可見欄位，欄數封頂，逐欄做牆壁遮擋
+  // 只繪製畫面內可見欄位，欄數封頂，逐欄做牆壁遮擋：
+  // 該欄有牆擋在殭屍前面時，只裁掉牆頂以下的部分——殭屍王比掩體牆高，
+  // 頭、手臂、上半身在牆頂以上必須畫出來，不被「空氣」整欄吃掉。
   var x0=Math.max(0,Math.floor(sx)),x1=Math.min(W,Math.ceil(sx+w));
   var y0=Math.max(0,bottom-h),y1=Math.min(H,bottom);
   if(x1<=x0||y1<=y0)return;
   var step=Math.max(stripW,Math.ceil((x1-x0)/140));
-  var srcY=(y0-(bottom-h))/h*ch,srcH=(y1-y0)/h*ch;
+  var srcY=(y0-(bottom-h))/h*ch;
   for(var screenX=x0;screenX<x1;screenX+=step){
     var col=Math.floor((screenX+step/2)/stripW);
-    if(col<0||col>=depthBuf.length)continue;
-    if(depthBuf[col]<proj.depth-0.28)continue;
-    ctx.drawImage(spriteCv,(screenX-sx)/w*cw,srcY,step/w*cw,srcH,screenX,y0,step+1,y1-y0);
+    var clipY=Math.min(y1,wallClipY(col,proj.depth));
+    if(clipY<=y0)continue;
+    ctx.drawImage(spriteCv,(screenX-sx)/w*cw,srcY,step/w*cw,(clipY-y0)/h*ch,
+      screenX,y0,step+1,clipY-y0);
   }
-  // 血條（中心欄被牆擋住時不顯示，避免隔牆看到血條）
+  // 血條/名字：血條位置在牆頂以上（頭露出來）才顯示，全身被擋時不隔牆顯示
   var centerCol=Math.floor(proj.sx/stripW);
-  var centerVisible=centerCol<0||centerCol>=depthBuf.length||depthBuf[centerCol]>=proj.depth-0.28;
+  var centerVisible=(bottom-h-12)<wallClipY(centerCol,proj.depth);
   if(z.dying<=0&&(z.hp<z.maxHp||isBossType(z.type))&&proj.depth<13&&centerVisible){
     /* 血條跟著封頂後的 sprite 走，貼臉時夾在畫面內、不與身體脫節；Boss 血條常駐 */
     var bw=Math.min(z.type==="rageBoss"?130:90,Math.max(w*0.9,isBossType(z.type)?70:0));
@@ -2638,8 +2802,6 @@ function drawRemotePlayers(now){
     if(size<8)return;
     var w=box.w,h=box.h,sx=proj.sx-w/2,bottom=box.bottom;
     if(sx>W||sx+w<0||bottom<0||bottom-h>H)return;
-    var col=Math.floor(proj.sx/stripW);
-    if(col>=0&&col<depthBuf.length&&depthBuf[col]<proj.depth-0.3)return; // 被牆擋住
     var down=!!pl.downed;
     var cw=Math.max(8,Math.min(160,Math.ceil(w))),ch=Math.max(8,Math.min(240,Math.ceil(h)));
     if(spriteCv.width!==200){spriteCv.width=200;spriteCv.height=300;}
@@ -2685,20 +2847,23 @@ function drawRemotePlayers(now){
     c.restore();
     drawGroundShadow(proj.sx,bottom,Math.min(w*0.4,W*0.5),
       Math.max(2,Math.min(size*0.04,22)),proj.depth,0.4);
-    /* 隊友本體逐欄深度遮擋（牆邊半遮擋正確，不透牆） */
+    /* 隊友本體逐欄深度遮擋：牆頂以上畫出來、牆頂以下裁掉（矮牆後露上半身） */
     var rx0=Math.max(0,Math.floor(sx)),rx1=Math.min(W,Math.ceil(sx+w));
     var ry0=Math.max(0,bottom-h),ry1=Math.min(H,bottom);
     if(rx1>rx0&&ry1>ry0){
       var rstep=Math.max(stripW,Math.ceil((rx1-rx0)/120));
-      var rsrcY=(ry0-(bottom-h))/h*ch,rsrcH=(ry1-ry0)/h*ch;
+      var rsrcY=(ry0-(bottom-h))/h*ch;
       for(var rsx=rx0;rsx<rx1;rsx+=rstep){
         var rcol=Math.floor((rsx+rstep/2)/stripW);
-        if(rcol<0||rcol>=depthBuf.length)continue;
-        if(depthBuf[rcol]<proj.depth-0.28)continue;
-        ctx.drawImage(spriteCv,(rsx-sx)/w*cw,rsrcY,rstep/w*cw,rsrcH,rsx,ry0,rstep+1,ry1-ry0);
+        var rclipY=Math.min(ry1,wallClipY(rcol,proj.depth));
+        if(rclipY<=ry0)continue;
+        ctx.drawImage(spriteCv,(rsx-sx)/w*cw,rsrcY,rstep/w*cw,(rclipY-ry0)/h*ch,
+          rsx,ry0,rstep+1,rclipY-ry0);
       }
     }
-    // 暱稱＋血條（跟著封頂後 sprite，夾在畫面內不脫節；專屬暱稱金色漸層＋描邊）
+    // 暱稱＋血條：頭在牆頂以上才顯示，全身被牆擋住時不隔牆顯示
+    var nameRawY=bottom-h-(down?-h*0.55:26);
+    if(nameRawY>=wallClipY(Math.floor(proj.sx/stripW),proj.depth))return;
     var bw=Math.max(44,Math.min(96,w*1.05));
     var bx=clampNum(proj.sx-bw/2,4,Math.max(4,W-bw-4));
     var by=clampNum(bottom-h-(down?-h*0.55:26),24,Math.max(24,H-18));
@@ -2772,9 +2937,9 @@ function drawParticles(){
   G.particles.forEach(function(p){
     var proj=project(p.x,p.y);
     if(!proj)return;
-    var col=Math.floor(proj.sx/stripW);
-    if(col>=0&&col<depthBuf.length&&depthBuf[col]<proj.depth-0.2)return;
     var sy=horizonY()+focal*(0.5-p.z)/Math.max(proj.depth,0.4);
+    /* 粒子高度在牆頂以上才看得到（矮牆後高處火花可見、地面火花被擋） */
+    if(sy>=wallClipY(Math.floor(proj.sx/stripW),proj.depth))return;
     if(sy<-20||sy>H+20||proj.sx<-20||proj.sx>W+20)return;
     var r=clampNum(p.size*focal/Math.max(proj.depth,0.4),1.5,16); /* 近距離不變巨大色塊 */
     ctx.globalAlpha=Math.min(1,p.life*2.2)*nearFade(proj.depth);
@@ -2789,6 +2954,7 @@ function drawFloaters(){
     var proj=project(f.x,f.y);
     if(!proj)return;
     var sy=horizonY()+focal*(0.5-f.z)/Math.max(proj.depth,0.5)-(0.95-f.life)*46;
+    if(sy>=wallClipY(Math.floor(proj.sx/stripW),proj.depth))return; /* 牆頂以下不隔牆顯示 */
     sy=clampNum(sy,26,Math.max(26,H-26));
     var fx=clampNum(proj.sx,70,Math.max(70,W-70));
     var scale=Math.max(0.65,Math.min(1.25,3.2/proj.depth));
@@ -3121,10 +3287,10 @@ function resolvePlayerZombieCollision(){
       else{nx=dx/d;ny=dy/d;}
       var overlap=(minD-d)*0.75;
       var playerShare=z.type==="rageBoss"?0.95:(z.type==="boss"?0.92:(z.type==="tank"?0.75:(z.type==="brute"?0.65:(z.type==="dog"?0.45:0.55))));
-      G.px+=nx*overlap*playerShare;G.py+=ny*overlap*playerShare;
+      var ppush=moveCircle(G.px,G.py,nx*overlap*playerShare,ny*overlap*playerShare,0.32);
+      G.px=ppush[0];G.py=ppush[1];
       if(!(typeof NET!=="undefined"&&NET&&NET.mode==="guest")){
-        z.x-=nx*overlap*(1-playerShare);z.y-=ny*overlap*(1-playerShare);
-        var zp=collideCircle(z.x,z.y,z.radius*0.82);z.x=zp[0];z.y=zp[1];
+        displaceZombie(z,-nx*overlap*(1-playerShare),-ny*overlap*(1-playerShare));
       }
     }
     var pp=collideCircle(G.px,G.py,0.32);G.px=pp[0];G.py=pp[1];
@@ -3213,7 +3379,7 @@ function update(dt,now){
   if(G.invisT>0)speed*=1.15;
   var dirX=Math.cos(G.angle),dirY=Math.sin(G.angle);
   var vx=(dirX*fwd-dirY*str)*speed,vy=(dirY*fwd+dirX*str)*speed;
-  var np=collideCircle(G.px+vx*dt,G.py+vy*dt,0.32);
+  var np=moveCircle(G.px,G.py,vx*dt,vy*dt,0.32);
   G.px=np[0];G.py=np[1];
   resolvePlayerZombieCollision();
   G.moving+=((mag>0.08?mag:0)-G.moving)*Math.min(1,dt*9);
@@ -3393,9 +3559,7 @@ function update(dt,now){
     if(isCls("assassin")&&dist>4)spd*=0.92;
     z.face=Math.atan2(dy,dx);
     if(dist>z.radius+0.42){
-      var nx=z.x+(mx/md*spd+sepX*2.2)*dt;
-      var ny=z.y+(my/md*spd+sepY*2.2)*dt;
-      var cp=collideCircle(nx,ny,z.radius*0.82);
+      var cp=moveCircle(z.x,z.y,(mx/md*spd+sepX*2.2)*dt,(my/md*spd+sepY*2.2)*dt,z.radius*0.82);
       var moved=Math.hypot(cp[0]-z.x,cp[1]-z.y);
       z.x=cp[0];z.y=cp[1];
       z.walk+=dt*(4+spd*3.4)*(moved>0.001?1:0.25);
@@ -3407,15 +3571,13 @@ function update(dt,now){
         if(tgtId)NET.send({t:"hurt",to:tgtId,dmg:Math.round(z.dmg*10)/10},1);
         else hurtPlayer(z.dmg);
         // 攻擊前撲（不撲進玩家體內）
-        var cp2=collideCircle(z.x+dx/(dist||1)*0.1,z.y+dy/(dist||1)*0.1,z.radius*0.82);
-        z.x=cp2[0];z.y=cp2[1];
+        displaceZombie(z,dx/(dist||1)*0.1,dy/(dist||1)*0.1);
       }
     }
     // 分離位置修正：直接推開重疊，避免殭屍疊在同一點（每幀上限防抖）
     if(sepMag>0.01){
       var corr=Math.min(0.4,0.09/Math.max(sepMag,0.001));
-      var scp=collideCircle(z.x+z.sepX*corr,z.y+z.sepY*corr,z.radius*0.82);
-      z.x=scp[0];z.y=scp[1];
+      displaceZombie(z,z.sepX*corr,z.sepY*corr);
     }
     z.groan-=dt;
     if(z.groan<=0){
@@ -3437,6 +3599,7 @@ function update(dt,now){
 
   if(!isGuest){updateTurrets(dt);updateBlackHoles(dt);} /* 炮台/黑洞由房主/單機模擬，guest 看同步視覺 */
   tickBlackHoleFx(dt);
+  guardBounds(); /* 外牆邊界偵測保險：每幀檢查，場外/牆內自動拉回最近合法點 */
   for(var fri=G.fxRings.length-1;fri>=0;fri--){
     G.fxRings[fri].t+=dt;
     if(G.fxRings[fri].t>=G.fxRings[fri].dur)G.fxRings.splice(fri,1);
@@ -4022,10 +4185,8 @@ function updateBlackHoles(dt){
       if(d>0.12){
         var step=Math.min(pull*dt,d*0.92);
         var swirl=step*0.30; /* 切線漩渦分量，殭屍繞著中心被捲入 */
-        var nx=z.x+dx/d*step-dy/d*swirl;
-        var ny=z.y+dy/d*step+dx/d*swirl;
-        var cp=collideCircle(nx,ny,z.radius*0.82);
-        z.x=cp[0];z.y=cp[1];
+        /* 分段滑動：貼牆/牆角被吸時沿牆滑，不穿牆、不被擠出場外 */
+        displaceZombie(z,dx/d*step-dy/d*swirl,dy/d*step+dx/d*swirl);
         z.face=Math.atan2(dy,dx);
       }
       if(doDmg)damageZombie(z,BH_DPS*0.2,false,bh.owner); /* 每跳 5 點整數傷害 */
@@ -4072,8 +4233,8 @@ function applySkillWorld(id,ownerId,x,y,angle){
       var dx=z.x-x,dy=z.y-y,d=Math.hypot(dx,dy);
       if(d<=3.8){
         var push=1.15/Math.max(0.3,d);
-        var cp=collideCircle(z.x+dx*push,z.y+dy*push,z.radius*0.82);
-        z.x=cp[0];z.y=cp[1];
+        /* 擊退 1.15 格分段滑動：撞牆停下/沿牆滑，不穿牆、不飛出場外 */
+        displaceZombie(z,dx*push,dy*push);
         z.burnT=Math.max(z.burnT||0,4);z.burnDps=16;z.burnOwner=ownerId;
         damageZombie(z,35,false,ownerId);
       }
@@ -4133,7 +4294,7 @@ function castSkill(){
     case "assassin":{
       var dx=Math.cos(G.angle),dy=Math.sin(G.angle);
       for(var i=0;i<10;i++){
-        var np=collideCircle(G.px+dx*0.32,G.py+dy*0.32,0.32);
+        var np=moveCircle(G.px,G.py,dx*0.32,dy*0.32,0.32);
         if(Math.hypot(np[0]-G.px,np[1]-G.py)<0.05)break;
         G.px=np[0];G.py=np[1];
       }
@@ -4202,6 +4363,9 @@ window.__ZOMBIE_DEBUG__={classes:CLASSES,version:UPDATE,sfx:SFX,ztypes:ZTYPES,
   setClass:setClass,startGame:startGame,drawGroundShadow:drawGroundShadow,
   openChestOverlay:openChestOverlay,hurtPlayer:hurtPlayer,startReload:startReload,
   spawnBlackHole:spawnBlackHole,blackHolePoint:blackHolePoint,updateBlackHoles:updateBlackHoles,normClsId:normClsId,
+  collideCircle:collideCircle,moveCircle:moveCircle,displaceZombie:displaceZombie,
+  guardBounds:guardBounds,isLegalPos:isLegalPos,nearestLegalPos:nearestLegalPos,
+  wallHeight:wallHeight,castRayAll:castRayAll,applySkillWorld:applySkillWorld,wallClipY:wallClipY,
   tickClass:tickClass,renderClassGuide:function(){return renderClassGuide();},
   getDepthBuf:function(){return depthBuf;},
   setDepthBuf:function(b,w){depthBuf=b;stripW=w;}};

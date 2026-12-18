@@ -1,7 +1,7 @@
 {
-  "version": "2.5.0",
-  "versionCode": 12,
+  "version": "2.5.1",
+  "versionCode": 13,
   "htmlUrl": "https://raw.githubusercontent.com/dtygywf/zombie-shooter/main/game.html",
-  "apkUrl": "https://github.com/dtygywf/zombie-shooter/releases/download/v2.5.0/zombie-shooter.apk",
-  "notes": "v2.5.0 大更新：新怪殭屍狗（第15波起，會跳、跑得快）、狂暴殭屍王（第20波，紅色3倍血，每20秒加速全體殭屍）；引力術士取代時空術士（黑洞5秒吸怪）、醫療兵改站定回血、工程師炮台傷害提升、修復殭屍貼臉破圖、職業介紹不保留上次選擇。"
+  "apkUrl": "https://github.com/dtygywf/zombie-shooter/releases/download/v2.5.1/zombie-shooter.apk",
+  "notes": "修復推擠技能把殭屍擠出場外（外牆邊界偵測自動拉回場內）、矮牆空氣遮擋（殭屍王在掩體後上半身正常顯示，子彈可越牆打上半身）。"
 }
