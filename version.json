@@ -1,7 +1,7 @@
 {
-  "version": "2.4.1",
-  "versionCode": 10,
+  "version": "2.4.2",
+  "versionCode": 11,
   "htmlUrl": "https://raw.githubusercontent.com/dtygywf/zombie-shooter/main/game.html",
-  "apkUrl": "https://github.com/dtygywf/zombie-shooter/releases/download/v2.4.1/zombie-shooter.apk",
-  "notes": "主畫面新增職業介紹圖鑑：10種職業被動/技能/缺點一覽。"
+  "apkUrl": "https://github.com/dtygywf/zombie-shooter/releases/download/v2.4.2/zombie-shooter.apk",
+  "notes": "每波清除回血隨波次成長：每5波×1.1，上限1.1^8（12→26點），血量四捨五入整數。"
 }

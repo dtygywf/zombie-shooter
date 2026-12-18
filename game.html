@@ -14,7 +14,7 @@
    注入時會在新版 <head> 最前面塞入 __ZOMBIE_HOT_APPLIED__ 標記，
    被注入的新版開機時看到標記就不再重複注入，避免無限迴圈；
    下次冷啟動標記不存在，會再次套用已下載的熱更新。 */
-window.__ZOMBIE_BUILTIN_CODE__=10;
+window.__ZOMBIE_BUILTIN_CODE__=11;
 window.__ZOMBIE_HOT_KEY__="zombie-hot-update";
 window.__zombieHotValid=function(html){
   return typeof html==="string"&&html.length>20000&&
@@ -847,7 +847,7 @@ if(window.__ZOMBIE_HOT_APPLIED__){
           <p class="nameHint" id="nameHint" role="status"></p>
           <p class="fine" style="text-align:left;margin-top:6px">聯機支援 2–4 人合作打殭屍：開房後把邀請碼給朋友，對方在其他裝置輸入邀請碼即可加入同一房間。開遊戲會自動檢查 GitHub 上的新版本，有新版可在遊戲內直接下載套用，不用重裝。</p>
           <div class="versionRow">
-            <span id="versionTag">v2.4.1</span>
+            <span id="versionTag">v2.4.2</span>
             <button id="checkUpdateBtn" type="button">檢查更新</button>
             <span id="updateStatus" role="status"></span>
           </div>
@@ -1121,15 +1121,15 @@ window.__ZOMBIE_MAIN_RAN__=true;
       發版時 versionCode +1，並同步改三處：<head> 的 __ZOMBIE_BUILTIN_CODE__、
       這裡的 UPDATE.version / UPDATE.versionCode、主菜單 versionTag 預設字串。
    2. 更新 repo 根目錄的 version.json，格式：
-      {"version":"2.4.1","versionCode":10,
+      {"version":"2.4.2","versionCode":11,
        "htmlUrl":"https://raw.githubusercontent.com/dtygywf/zombie-shooter/main/game.html",
-       "apkUrl":"https://github.com/dtygywf/zombie-shooter/releases/download/v2.4.1/zombie-shooter.apk",
+       "apkUrl":"https://github.com/dtygywf/zombie-shooter/releases/download/v2.4.2/zombie-shooter.apk",
        "notes":"更新說明，一行一項"}
    3. 玩家開遊戲會自動讀 checkUrl 的 version.json；versionCode 比本機大就跳
       更新視窗，按「立即下載更新」下載 game.html 存入 localStorage 並重新
       載入套用（熱更新，不用重裝 APK）。沒有 htmlUrl 時改開 apkUrl 外部下載。
    版本比較用 versionCode 數字，不要只改 version 字串。 */
-var UPDATE={version:"2.4.1",versionCode:10,
+var UPDATE={version:"2.4.2",versionCode:11,
   checkUrl:"https://raw.githubusercontent.com/dtygywf/zombie-shooter/main/version.json",
   downloadUrl:"https://github.com/dtygywf/zombie-shooter/releases"};
 /* ================= 資料 ================= */
@@ -1288,7 +1288,7 @@ function newGame(){
     eagleT:0,eagleSlowT:0,rageT:0,rateBuffT:0,invisT:0,shieldT:0,shieldHp:0,lastHurtAt:-99,
     speedBoostT:0,berserkStacks:0,berserkT:0,jamT:0,
     medkitLastWave:-99,chestPending:false,chestWave:0,lastChestWave:0,
-    turrets:[],remoteTurrets:[],fxRings:[],history:[],histTimer:0,lastRoar:-9,auraFxT:0
+    turrets:[],remoteTurrets:[],fxRings:[],history:[],histTimer:0,lastRoar:-9,auraFxT:0,auraAcc:0
   };
   WEAPONS.forEach(function(w){G.ammo[w.id]=w.mag;});
 }
@@ -1587,6 +1587,14 @@ function waveComposition(w){
   if(isBoss)list.push("boss");
   return list;
 }
+/* 每波清除回血量：基礎 12 點，每 5 波倍率 ×1.1（1~5 波 ×1、6~10 波 ×1.1、
+   11~15 波 ×1.1^2…），倍率上限 1.1^8（第 41 波起封頂）。
+   回血量先四捨五入到整數（6~10 波 13 點、11~15 波 15 點、封頂 26 點），
+   血量一律整數。單機/房主與 guest 共用，避免兩邊不一致。 */
+function waveHealAmount(wave){
+  var tier=Math.floor((wave-1)/5);
+  return Math.round(12*Math.pow(1.1,Math.min(tier,8)));
+}
 function wavePreview(w){
   if(w%10===0)return "殭屍王降臨！先買好槍與補給";
   if(w===3)return "疾行殭屍出現，小心牠們的速度";
@@ -1871,7 +1879,7 @@ function hurtPlayer(dmg){
   }
   G.lastHurtAt=G.time;
   if(isCls("chrono"))G.speedBoostT=2; /* 受傷後加速 */
-  G.hp-=dmg;
+  G.hp=Math.round(G.hp-dmg); /* 血量保持整數：減傷/格擋造成的小數四捨五入 */
   if(G.time-G.lastHurtFx>0.22){
     G.lastHurtFx=G.time;G.hurt=1;G.shake=Math.min(6,G.shake+3);SFX.hurt();vibrate(35);
   }
@@ -3107,7 +3115,7 @@ function update(dt,now){
      G.zombies.every(function(z){return z.dying>0;})){
     var bonus=Math.round((50+G.wave*12)*moneyMult());
     G.coins+=bonus;G.earned+=bonus;
-    var heal=Math.min(G.maxHp-G.hp,12);
+    var heal=Math.min(G.maxHp-G.hp,waveHealAmount(G.wave));
     G.hp+=heal;
     G.state="intermission";G.interTimer=12;
     banner("第 "+G.wave+" 波清除！","獎勵 +"+bonus+" 金幣"+(heal>0?"・回復 "+Math.round(heal)+" 生命":"")+"・下一波："+wavePreview(G.wave+1));
@@ -3155,7 +3163,7 @@ function updateHUD(){
   if(typeof NET!=="undefined"&&NET&&NET.mode==="guest")remain=G.guestRemain;
   setText($("remainVal"),G.state==="intermission"?"0":String(remain));
   setText($("coinVal"),String(G.coins));
-  setText($("hpNum"),Math.ceil(G.hp)+" / "+G.maxHp);
+  setText($("hpNum"),G.hp+" / "+G.maxHp);
   var pct=Math.round(Math.max(0,G.hp/G.maxHp*100));
   if(updateHUD._pct!==pct){
     updateHUD._pct=pct;
@@ -3324,7 +3332,7 @@ function renderShop(){
     var card2=document.createElement("div");
     card2.className="card";
     card2.innerHTML='<div class="name">醫療包<span class="key">補給・限購</span></div>'+
-      '<div class="desc">立即回復 '+healAmt+' 點生命（目前 '+Math.ceil(G.hp)+' / '+G.maxHp+'）。每買一包要等 3 波才能再買，彈藥無限供應不必購買。</div>'+
+      '<div class="desc">立即回復 '+healAmt+' 點生命（目前 '+G.hp+' / '+G.maxHp+'）。每買一包要等 3 波才能再買，彈藥無限供應不必購買。</div>'+
       '<div class="stats"><span>回復 <b>+'+healAmt+'</b></span><span>價格 <b>'+healCost+' 金幣</b></span>'+
       '<span>限購 <b>每 3 波 1 包</b></span></div>';
     var hb=document.createElement("button");
@@ -3550,7 +3558,10 @@ function tickClass(dt){
       });
     }
     if(aura>0){
-      G.hp=Math.min(G.maxHp,G.hp+aura*dt);
+      /* 血量保持整數：光環的小數回復先累積，滿 1 點才加到血量上 */
+      G.auraAcc=(G.auraAcc||0)+aura*dt;
+      var whole=Math.floor(G.auraAcc);
+      if(whole>0){G.auraAcc-=whole;G.hp=Math.min(G.maxHp,G.hp+whole);updateHUD();}
       G.auraFxT-=dt;
       if(G.auraFxT<=0){G.auraFxT=1.6;spawnParticles(G.px,G.py,0.7,3,"#37d67a");updateHUD();}
     }
@@ -3710,7 +3721,7 @@ function castSkill(){
       if(target){
         spawnParticles(G.px,G.py,0.6,14,"#6be8c9");
         G.px=target.x;G.py=target.y;
-        G.hp=Math.max(G.hp,Math.min(G.maxHp,target.hp));
+        G.hp=Math.round(Math.max(G.hp,Math.min(G.maxHp,target.hp)));
         spawnParticles(G.px,G.py,0.6,14,"#6be8c9");
         addFloater(G.px,G.py,1.1,"時間倒流","#6be8c9",17);
       }
@@ -5194,7 +5205,7 @@ var NET={
     if(this.mode==="solo"||!this.inRoom)return;
     var me=this.ensurePlayer(this.myId,myName(),this.mode==="host",amVip(),myVipProof(),UPDATE.versionCode);
     me.x=G.px;me.y=G.py;me.tx=G.px;me.ty=G.py;me.angle=G.angle;me.tangle=G.angle;
-    me.hp=Math.ceil(G.hp);me.maxHp=G.maxHp;me.gun=G.cur;me.kills=G.kills;
+    me.hp=Math.round(G.hp);me.maxHp=G.maxHp;me.gun=G.cur;me.kills=G.kills;
     me.downed=!!G.downed;me.lastSeen=performance.now();me.offline=false;
     me.cls=G.cls;me.invis=G.invisT>0;
     this.send({t:"state",name:me.name,vip:amVip(),vipProof:myVipProof(),vc:UPDATE.versionCode,host:this.mode==="host",started:this.started,
@@ -5706,7 +5717,7 @@ var NET={
     if(G.state!=="playing")return;
     var bonus=Math.round((50+w*12)*moneyMult());
     G.coins+=bonus;G.earned+=bonus;
-    var heal=G.downed?0:Math.min(G.maxHp-G.hp,12);
+    var heal=G.downed?0:Math.min(G.maxHp-G.hp,waveHealAmount(w));
     G.hp+=heal;
     G.state="intermission";G.interTimer=12;G.guestRemain=0;
     banner("第 "+w+" 波清除！","獎勵 +"+bonus+" 金幣"+(heal>0?"・回復 "+Math.round(heal)+" 生命":"")+
