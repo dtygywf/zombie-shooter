@@ -14,7 +14,7 @@
    注入時會在新版 <head> 最前面塞入 __ZOMBIE_HOT_APPLIED__ 標記，
    被注入的新版開機時看到標記就不再重複注入，避免無限迴圈；
    下次冷啟動標記不存在，會再次套用已下載的熱更新。 */
-window.__ZOMBIE_BUILTIN_CODE__=5;
+window.__ZOMBIE_BUILTIN_CODE__=6;
 window.__ZOMBIE_HOT_KEY__="zombie-hot-update";
 window.__zombieHotValid=function(html){
   return typeof html==="string"&&html.length>20000&&
@@ -428,6 +428,36 @@ if(window.__ZOMBIE_HOT_APPLIED__){
   .textIn{flex:1;min-width:0;min-height:44px;border-radius:12px;border:1px solid rgba(140,220,170,.45);
     background:rgba(0,0,0,.45);color:#fff;font-family:inherit;font-size:16px;font-weight:700;padding:8px 13px;outline:none}
   .textIn:focus{border-color:#ffd76a;box-shadow:0 0 0 3px rgba(255,215,106,.25)}
+  .textIn.reservedInvalid{border-color:#ff6b57;box-shadow:0 0 0 3px rgba(255,83,64,.22)}
+  .nameRow{flex-wrap:wrap}
+  .nameRow .textIn{min-width:132px}
+  .nameHint{min-height:18px;margin:2px 0 0;font-size:12.5px;font-weight:900;color:#ffb3a7;line-height:1.45}
+  .nameHint:empty{min-height:0;margin:0}
+  .claimNickBtn{flex:0 0 auto;min-height:44px;padding:8px 13px;border-radius:12px;cursor:pointer;
+    font-family:inherit;font-size:13.5px;font-weight:900;color:#ffe9a8;
+    background:linear-gradient(180deg,rgba(138,93,16,.72),rgba(90,58,8,.78));
+    border:1px solid rgba(255,215,106,.72);box-shadow:0 3px 12px rgba(0,0,0,.35);
+    touch-action:manipulation;transition:transform .05s,filter .05s}
+  .claimNickBtn:active{transform:scale(.95);filter:brightness(1.35)}
+  .claimNickBtn:disabled{opacity:.55;cursor:wait}
+  .vipBadge{flex:0 0 auto;display:inline-flex;align-items:center;min-height:30px;padding:4px 10px;
+    border-radius:999px;font-size:12px;font-weight:900;color:#3a2700;
+    background:linear-gradient(110deg,#fff3b0,#ffd700 45%,#d99a06);
+    border:1px solid rgba(255,240,170,.9);box-shadow:0 0 12px rgba(255,215,0,.38)}
+  /* 專屬暱稱金色漸層＋微光流光（只有已綁定身分套用 .vipName） */
+  .vipName{background:linear-gradient(110deg,#fff3b0 0%,#ffd700 32%,#b8860b 58%,#ffe98a 82%,#fff3b0 100%);
+    background-size:220% 100%;-webkit-background-clip:text;background-clip:text;
+    color:transparent;-webkit-text-fill-color:transparent;
+    filter:drop-shadow(0 0 5px rgba(255,215,0,.42));
+    animation:vipShine 3.4s linear infinite}
+  input.textIn.vipName{caret-color:#ffd700;border-color:rgba(255,215,106,.85);
+    background-color:rgba(45,32,4,.55);font-weight:900}
+  @keyframes vipShine{from{background-position:0% 50%}to{background-position:220% 50%}}
+  #claimDialog{z-index:72}
+  #claimDialog .panel{width:min(500px,100%)}
+  #claimDialog h2{margin:0;font-size:clamp(25px,6vw,34px);font-weight:900;color:#ffd76a}
+  #claimPassIn{width:100%;text-align:center;font-size:22px;letter-spacing:.18em}
+  #claimErr{text-align:left}
   .menuBtns{display:flex;flex-direction:column;gap:10px}
   .menuBtn{width:100%;text-align:left;display:flex;align-items:center;gap:12px;padding:13px 16px;min-height:58px;
     border-radius:15px;font-size:19px}
@@ -464,6 +494,10 @@ if(window.__ZOMBIE_HOT_APPLIED__){
   .playerList .badge{margin-left:auto;font-size:11.5px;color:#ffe9a8;border:1px solid rgba(255,215,106,.55);
     border-radius:999px;padding:2px 10px;font-weight:900}
   .playerList .badge.me{color:#9fd8b4;border-color:rgba(140,220,170,.5)}
+  .playerList .badge.vip{color:#3a2700;border-color:rgba(255,240,170,.95);
+    background:linear-gradient(110deg,#fff3b0,#ffd700 48%,#d99a06);
+    box-shadow:0 0 12px rgba(255,215,0,.42)}
+  .playerList .badge~.badge{margin-left:0}
   .playerList li.emptySlot{color:#5f7a69;border-style:dashed;font-weight:700;font-size:14px}
   .playerList li.emptySlot .dot{background:#33463b;box-shadow:none}
   .waitDots::after{content:"";animation:waitDots 1.4s steps(4) infinite}
@@ -579,6 +613,7 @@ if(window.__ZOMBIE_HOT_APPLIED__){
     .fogLayer,#menu .silhouettes .zfig{animation:none}
     body.menu-anim #menu .menuTitle,body.menu-anim #menu .menuBtn,
     body.menu-anim #menu .tagline,body.menu-anim #menu .nameRow{animation-duration:.01s;animation-delay:0s}
+    .vipName{animation:none}
   }
 </style>
 </head>
@@ -681,10 +716,13 @@ if(window.__ZOMBIE_HOT_APPLIED__){
           <div class="nameRow">
             <label for="nameIn">暱稱</label>
             <input class="textIn" id="nameIn" type="text" maxlength="10" autocomplete="off" placeholder="輸入你的暱稱">
+            <span class="vipBadge hidden" id="vipBadge">♛ 專屬</span>
+            <button class="claimNickBtn" id="claimNickBtn" type="button">專屬暱稱綁定</button>
           </div>
+          <p class="nameHint" id="nameHint" role="status"></p>
           <p class="fine" style="text-align:left;margin-top:6px">聯機支援 2–4 人合作打殭屍：開房後把邀請碼給朋友，對方在其他裝置輸入邀請碼即可加入同一房間。開遊戲會自動檢查 GitHub 上的新版本，有新版可在遊戲內直接下載套用，不用重裝。</p>
           <div class="versionRow">
-            <span id="versionTag">v2.1.0</span>
+            <span id="versionTag">v2.2.0</span>
             <button id="checkUpdateBtn" type="button">檢查更新</button>
             <span id="updateStatus" role="status"></span>
           </div>
@@ -762,10 +800,12 @@ if(window.__ZOMBIE_HOT_APPLIED__){
       <div class="btnRow" style="margin:0 0 14px">
         <button class="btn ghost" id="copyCodeBtn" type="button">複製邀請碼</button>
       </div>
-      <div class="nameRow" style="margin:0 0 12px">
+      <div class="nameRow" style="margin:0 0 4px">
         <label for="lobbyNameIn">暱稱</label>
         <input class="textIn" id="lobbyNameIn" type="text" maxlength="10" autocomplete="off" placeholder="輸入你的暱稱">
+        <span class="vipBadge hidden" id="lobbyVipBadge">♛ 專屬</span>
       </div>
+      <p class="nameHint" id="lobbyNameHint" role="status" style="margin-bottom:8px"></p>
       <ul class="playerList" id="playerList"></ul>
       <p class="errText" id="lobbyErr" style="margin:0 0 4px"></p>
       <div class="btnRow">
@@ -853,6 +893,24 @@ if(window.__ZOMBIE_HOT_APPLIED__){
     </div>
   </div>
 
+  <!-- 專屬暱稱密碼綁定 -->
+  <div class="overlay hidden" id="claimDialog" role="dialog" aria-modal="true" aria-labelledby="claimTitle">
+    <div class="panel">
+      <h2 id="claimTitle">專屬暱稱綁定</h2>
+      <p class="tagline">第一個輸入正確密碼的裝置，將專屬綁定暱稱
+        <span class="vipName">♛ 嗚嗚嗚巫</span>，之後所有客戶端的綁定入口都會消失，
+        其他人也不能再使用這個暱稱。綁定需要連網驗證。</p>
+      <label for="claimPassIn" style="display:block;font-weight:900;color:#9fd8b4;margin:0 0 8px">綁定密碼</label>
+      <input class="textIn" id="claimPassIn" type="password" autocomplete="off"
+             autocapitalize="off" spellcheck="false" placeholder="輸入綁定密碼">
+      <p class="errText" id="claimErr" role="status"></p>
+      <div class="btnRow">
+        <button class="btn ghost" id="claimCancelBtn" type="button">取消</button>
+        <button class="btn green" id="claimConfirmBtn" type="button">確認綁定</button>
+      </div>
+    </div>
+  </div>
+
   <!-- 開場動畫 -->
   <div id="splash" role="button" aria-label="開場動畫，點按跳過">
     <div class="eyes" aria-hidden="true">
@@ -897,7 +955,7 @@ window.__ZOMBIE_MAIN_RAN__=true;
       更新視窗，按「立即下載更新」下載 game.html 存入 localStorage 並重新
       載入套用（熱更新，不用重裝 APK）。沒有 htmlUrl 時改開 apkUrl 外部下載。
    版本比較用 versionCode 數字，不要只改 version 字串。 */
-var UPDATE={version:"2.1.0",versionCode:5,
+var UPDATE={version:"2.2.0",versionCode:6,
   checkUrl:"https://raw.githubusercontent.com/dtygywf/zombie-shooter/main/version.json",
   downloadUrl:"https://github.com/dtygywf/zombie-shooter/releases"};
 /* ================= 資料 ================= */
@@ -1426,7 +1484,15 @@ function gameOver(){
     var list=$("resPlayers");list.innerHTML="";list.classList.remove("hidden");
     NET.roster().slice().sort(function(a,b){return (b.kills||0)-(a.kills||0);}).forEach(function(pl){
       var li=document.createElement("li");
-      var nm=document.createElement("span");nm.textContent=pl.name+(pl.id===NET.myId?"（你）":"")+(pl.host?"・房主":"");
+      var nm=document.createElement("span");
+      var nameSpan=document.createElement("span");
+      if(isVipIdentity(pl.name,pl.vip,pl.vipProof)){
+        nameSpan.className="vipName";
+        nameSpan.textContent="♛ "+pl.name;
+      }else nameSpan.textContent=pl.name;
+      nm.appendChild(nameSpan);
+      nm.appendChild(document.createTextNode(
+        (pl.id===NET.myId?"（你）":"")+(pl.host?"・房主":"")));
       var k=document.createElement("span");k.className="k";k.textContent="擊殺 "+(pl.kills||0);
       li.appendChild(nm);li.appendChild(k);list.appendChild(li);
     });
@@ -1787,15 +1853,43 @@ function drawRemotePlayers(now){
     ctx.fillStyle="rgba(0,0,0,.4)";
     ctx.beginPath();ctx.ellipse(proj.sx,bottom,Math.min(w*0.4,W*0.5),Math.max(2,Math.min(size*0.04,22)),0,0,6.29);ctx.fill();
     ctx.drawImage(spriteCv,0,0,cw,ch,sx,bottom-h,w,h);
-    // 暱稱＋血條
+    // 暱稱＋血條（專屬暱稱金色漸層＋描邊＋封頂光暈，只有一位玩家、效能封頂）
     var bw=Math.max(44,Math.min(96,w*1.05)),bx=proj.sx-bw/2,by=bottom-h-(down?-h*0.55:26);
     ctx.font="900 "+Math.max(11,Math.min(16,size*0.085))+"px 'Noto Sans TC',sans-serif";
-    ctx.textAlign="center";
+    var vip=isVipIdentity(pl.name,pl.vip,pl.vipProof);
+    var label=(vip?"♛ ":"")+pl.name,suffix=down?"（倒地）":"";
+    var nameW=ctx.measureText(label).width;
+    var suffixW=suffix?ctx.measureText(suffix).width:0;
+    var tw=nameW+suffixW;
     ctx.fillStyle="rgba(0,0,0,.55)";
-    var tw=ctx.measureText(pl.name).width;
     ctx.fillRect(proj.sx-tw/2-5,by-15,tw+10,18);
-    ctx.fillStyle=down?"#ffb3a7":"#d6ecff";
-    ctx.fillText(pl.name+(down?"（倒地）":""),proj.sx,by-2);
+    if(vip){
+      var tx=proj.sx-tw/2;
+      var grad=ctx.createLinearGradient(tx,0,tx+nameW,0);
+      grad.addColorStop(0,"#fff3b0");
+      grad.addColorStop(0.38,"#ffd700");
+      grad.addColorStop(0.68,"#b8860b");
+      grad.addColorStop(1,"#ffe98a");
+      ctx.save();
+      ctx.textAlign="left";
+      ctx.shadowColor="rgba(255,215,0,.85)";
+      ctx.shadowBlur=Math.min(10,Math.max(4,size*0.03));
+      ctx.lineWidth=3;
+      ctx.strokeStyle="rgba(62,38,0,.88)";
+      ctx.strokeText(label,tx,by-2);
+      ctx.fillStyle=grad;
+      ctx.fillText(label,tx,by-2);
+      ctx.restore();
+      if(suffix){
+        ctx.textAlign="left";
+        ctx.fillStyle="#ffb3a7";
+        ctx.fillText(suffix,tx+nameW,by-2);
+      }
+    }else{
+      ctx.textAlign="center";
+      ctx.fillStyle=down?"#ffb3a7":"#d6ecff";
+      ctx.fillText(label+suffix,proj.sx,by-2);
+    }
     ctx.fillStyle="rgba(0,0,0,.65)";ctx.fillRect(bx-1,by+2,bw+2,7);
     ctx.fillStyle=down?"#ff5340":"#58b7ff";
     ctx.fillRect(bx,by+3,bw*Math.max(0,Math.min(1,(pl.hp||0)/Math.max(1,pl.maxHp||100))),5);
@@ -2625,6 +2719,7 @@ function renderShop(){
 
 /* ================= 流程 ================= */
 function startGame(){
+  if(!ensurePlayableName())return;
   closeChatPanel();
   if(isMP()&&NET.started===false&&NET.inRoom){NET.hostStart();return;}
   if(isMP())NET.leave(true);
@@ -3014,22 +3109,566 @@ function genCode(){
   for(var i=0;i<6;i++)c+=CODE_CHARS[(Math.random()*CODE_CHARS.length)|0];
   return c;
 }
-function myName(){
-  var n=($("nameIn").value||$("lobbyNameIn").value||"").trim().slice(0,10);
-  return n||"倖存者";
+/* ================= 專屬暱稱「嗚嗚嗚巫」密碼綁定 =================
+   只有完成密碼綁定的裝置可使用專屬暱稱（金色顯示）；未綁定裝置輸入
+   相同字樣（含簡體/異體、空白、符號、零寬字元繞過）一律擋下。
+   密碼只以 SHA-256 雜湊比對，不寫明文；全域唯一靠 MQTT retained
+   登記（topic 與聯機房間分開），已綁定後所有客戶端綁定按鈕消失。
+   這是遊戲內君子鎖：擋一般玩家沒問題，懂程式的人仍可繞過。 */
+var RESERVED_NAME="嗚嗚嗚巫";
+var CLAIM_TOPIC="muse-zombie/nick-claim/wuwuwuwu";
+var CLAIM_SALT="zombie-nick-claim:";
+var CLAIM_PASSWORD_HASH="d517dc41ef6dbb6ab19c7e6e509f80157fbd1935524d6dcd9f1dafd588bb4b6e";
+var claimState={local:false,remote:"unknown",remoteClaim:null,checking:false,
+  checkPromise:null,busy:false,token:"",tokenHash:"",claimedAt:0,repairTried:false};
+var claimFail={count:0,lockedUntil:0};
+var claimLockTimer=null;
+var lastValidName="";
+function lsGet(k){try{return localStorage.getItem(k);}catch(e){return null;}}
+function lsSet(k,v){try{localStorage.setItem(k,v);}catch(e){}}
+function lsRemove(k){try{localStorage.removeItem(k);}catch(e){}}
+/* 純 JS SHA-256（file:// / 非安全環境沒有 crypto.subtle 時的 fallback） */
+function sha256HexSync(str){
+  var K=[0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,
+    0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,
+    0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,
+    0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,
+    0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,
+    0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,
+    0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,
+    0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2];
+  var H=[0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19];
+  var utf8=unescape(encodeURIComponent(String(str))),bytes=[],i,t;
+  for(i=0;i<utf8.length;i++)bytes.push(utf8.charCodeAt(i)&0xff);
+  var bitLen=bytes.length*8;
+  bytes.push(0x80);
+  while(bytes.length%64!==56)bytes.push(0);
+  bytes.push(0,0,0,0,(bitLen>>>24)&0xff,(bitLen>>>16)&0xff,(bitLen>>>8)&0xff,bitLen&0xff);
+  function rotr(x,n){return (x>>>n)|(x<<(32-n));}
+  var w=new Array(64);
+  for(var chunk=0;chunk<bytes.length;chunk+=64){
+    for(t=0;t<16;t++)
+      w[t]=(bytes[chunk+t*4]<<24)|(bytes[chunk+t*4+1]<<16)|(bytes[chunk+t*4+2]<<8)|bytes[chunk+t*4+3];
+    for(t=16;t<64;t++){
+      var s0=rotr(w[t-15],7)^rotr(w[t-15],18)^(w[t-15]>>>3);
+      var s1=rotr(w[t-2],17)^rotr(w[t-2],19)^(w[t-2]>>>10);
+      w[t]=(w[t-16]+s0+w[t-7]+s1)|0;
+    }
+    var a=H[0],b=H[1],c=H[2],d=H[3],e=H[4],f=H[5],g=H[6],h=H[7];
+    for(t=0;t<64;t++){
+      var S1=rotr(e,6)^rotr(e,11)^rotr(e,25);
+      var ch=(e&f)^(~e&g);
+      var temp1=(h+S1+ch+K[t]+w[t])|0;
+      var S0=rotr(a,2)^rotr(a,13)^rotr(a,22);
+      var maj=(a&b)^(a&c)^(b&c);
+      var temp2=(S0+maj)|0;
+      h=g;g=f;f=e;e=(d+temp1)|0;d=c;c=b;b=a;a=(temp1+temp2)|0;
+    }
+    H[0]=(H[0]+a)|0;H[1]=(H[1]+b)|0;H[2]=(H[2]+c)|0;H[3]=(H[3]+d)|0;
+    H[4]=(H[4]+e)|0;H[5]=(H[5]+f)|0;H[6]=(H[6]+g)|0;H[7]=(H[7]+h)|0;
+  }
+  return H.map(function(x){return ("0000000"+(x>>>0).toString(16)).slice(-8);}).join("");
 }
-function saveName(){
-  var n=myName();
-  $("nameIn").value=n;$("lobbyNameIn").value=n;
-  try{localStorage.setItem("zombie-fps-name",n);}catch(e){}
-  if(NET.players[NET.myId])NET.players[NET.myId].name=n;
+function sha256Hex(str){
+  try{
+    if(window.crypto&&crypto.subtle&&crypto.subtle.digest&&window.TextEncoder){
+      return crypto.subtle.digest("SHA-256",new TextEncoder().encode(String(str)))
+        .then(function(buf){
+          return Array.prototype.map.call(new Uint8Array(buf),function(b){
+            return ("0"+b.toString(16)).slice(-2);
+          }).join("");
+        }).catch(function(){return sha256HexSync(str);});
+    }
+  }catch(e){}
+  return Promise.resolve(sha256HexSync(str));
+}
+function hashEqual(a,b){
+  if(!a||!b||a.length!==b.length)return false;
+  var diff=0;
+  for(var i=0;i<a.length;i++)diff|=a.charCodeAt(i)^b.charCodeAt(i);
+  return diff===0;
+}
+function randomToken(){
+  try{
+    if(window.crypto&&crypto.getRandomValues){
+      var arr=new Uint8Array(16);crypto.getRandomValues(arr);
+      return Array.prototype.map.call(arr,function(b){
+        return ("0"+b.toString(16)).slice(-2);
+      }).join("");
+    }
+  }catch(e){}
+  var s="";
+  for(var i=0;i<32;i++)s+="0123456789abcdef"[(Math.random()*16)|0];
+  return s+Date.now().toString(16);
+}
+function loadClaimLocal(){
+  var token=lsGet("zombie-fps-device-token");
+  if(!token||token.length<16){
+    token=randomToken();
+    lsSet("zombie-fps-device-token",token);
+  }
+  claimState.token=token;
+  claimState.tokenHash=sha256HexSync("zombie-nick-device:"+token);
+  try{
+    var rec=JSON.parse(lsGet("zombie-fps-nick-claim-v1")||"null");
+    if(rec&&rec.claimed&&rec.token===token){
+      claimState.local=true;
+      claimState.claimedAt=rec.claimedAt||0;
+    }
+  }catch(e){}
+  try{
+    var lock=JSON.parse(lsGet("zombie-fps-claim-lock")||"null");
+    if(lock){
+      claimFail.count=lock.count||0;
+      claimFail.lockedUntil=lock.lockedUntil||0;
+    }
+  }catch(e){}
+}
+/* 正規化後比對：NFKC（全形轉半形）、簡體/異體字映射、去除空白/標點/
+   符號/零寬字元與其他插入字元，再檢查是否包含專屬暱稱字串。 */
+function normalizeReservedName(s){
+  var t=String(s||"");
+  try{t=t.normalize("NFKC");}catch(e){}
+  t=t.toLowerCase();
+  t=t.replace(/呜/g,"嗚").replace(/[誣诬]/g,"巫");
+  t=t.replace(/[^0-9a-z\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff]/g,"");
+  return t;
+}
+function isReservedName(s){
+  return normalizeReservedName(s).indexOf(RESERVED_NAME)>=0;
+}
+function myVipProof(){return amVip()?claimState.tokenHash:"";}
+function isVipIdentity(name,vip,proof){
+  if(!vip||name!==RESERVED_NAME)return false;
+  /* 不只信 vip 旗標：證明必須與 retained 綁定登記的 tokenHash 相符
+     （本機已綁定時以本機 tokenHash 為準）。登記狀態未知時不給金色，
+     等查詢完成後 state/roster 心跳會自動更新。 */
+  var expected=(claimState.remoteClaim&&claimState.remoteClaim.tokenHash)||
+    (claimState.local?claimState.tokenHash:"");
+  return !!expected&&proof===expected;
+}
+/* 遠端玩家若繞過輸入送來專屬字樣又沒有專屬旗標，顯示時改成一般暱稱，
+   不給金色、也不讓他冒充專屬暱稱。 */
+function sanitizeRemoteName(name,vip,proof){
+  var n=String(name||"玩家").slice(0,10);
+  if(isReservedName(n)&&!isVipIdentity(n,vip,proof))return "倖存者";
   return n;
 }
-(function initName(){
-  var saved=null;
-  try{saved=localStorage.getItem("zombie-fps-name");}catch(e){}
-  var n=saved||("倖存者"+(10+((Math.random()*90)|0)));
+function amVip(){return claimState.local===true;}
+function rawName(){
+  return (($("nameIn").value||$("lobbyNameIn").value||"").trim().slice(0,10));
+}
+function myName(){
+  if(claimState.local)return RESERVED_NAME;
+  var n=rawName();
+  if(!n||isReservedName(n))return lastValidName||"倖存者";
+  return n;
+}
+function setNameHints(msg){
+  ["nameHint","lobbyNameHint"].forEach(function(id){
+    var el=$(id);if(el)el.textContent=msg||"";
+  });
+}
+function applyClaimUi(){
+  var vip=claimState.local;
+  ["nameIn","lobbyNameIn"].forEach(function(id){
+    var el=$(id);if(!el)return;
+    el.classList.toggle("vipName",vip);
+    if(vip){
+      el.value=RESERVED_NAME;
+      el.readOnly=true;
+      el.classList.remove("reservedInvalid");
+    }else el.readOnly=false;
+  });
+  var badge=$("vipBadge"),lobbyBadge=$("lobbyVipBadge");
+  if(badge)badge.classList.toggle("hidden",!vip);
+  if(lobbyBadge)lobbyBadge.classList.toggle("hidden",!vip);
+  var btn=$("claimNickBtn");
+  if(btn)btn.classList.toggle("hidden",vip||claimState.remote==="claimed");
+  if(vip)setNameHints("");
+}
+function syncSelfPlayerName(){
+  if(typeof NET!=="undefined"&&NET&&NET.players&&NET.players[NET.myId]){
+    NET.players[NET.myId].name=myName();
+    NET.players[NET.myId].vip=amVip();
+    NET.players[NET.myId].vipProof=myVipProof();
+  }
+}
+function showReservedNameError(announce){
+  setNameHints("這個暱稱已被專屬綁定，請換一個暱稱");
+  ["nameIn","lobbyNameIn"].forEach(function(id){
+    var el=$(id);if(el)el.classList.add("reservedInvalid");
+  });
+  var lobbyErr=$("lobbyErr");
+  if(lobbyErr&&!$("lobby").classList.contains("hidden"))
+    lobbyErr.textContent="這個暱稱已被專屬綁定，請換一個暱稱";
+  if(announce){
+    toast("這個暱稱已被專屬綁定，請換一個暱稱",4200);
+    SFX.deny();vibrate(24);
+  }
+}
+function validateNameInput(announce){
+  if(claimState.local){applyClaimUi();return true;}
+  var n=rawName();
+  if(isReservedName(n)){showReservedNameError(!!announce);return false;}
+  ["nameIn","lobbyNameIn"].forEach(function(id){
+    var el=$(id);if(el)el.classList.remove("reservedInvalid");
+  });
+  setNameHints("");
+  var lobbyErr=$("lobbyErr");
+  if(lobbyErr&&lobbyErr.textContent.indexOf("專屬綁定")>=0)lobbyErr.textContent="";
+  if(n)lastValidName=n;
+  return true;
+}
+function saveName(){
+  var n;
+  if(claimState.local){
+    n=RESERVED_NAME;lastValidName=n;
+  }else if(!validateNameInput(false)){
+    n=lastValidName||"倖存者"; // 專屬字樣不存檔，退回上一個合法暱稱
+  }else{
+    n=rawName()||lastValidName||("倖存者"+(10+((Math.random()*90)|0)));
+    lastValidName=n;
+  }
   $("nameIn").value=n;$("lobbyNameIn").value=n;
+  lsSet("zombie-fps-name",n);
+  syncSelfPlayerName();
+  applyClaimUi();
+  return n;
+}
+/* 開始/開房/加入前檢查：輸入專屬字樣直接擋下並提示，不偷偷換名開局 */
+function ensurePlayableName(){
+  if(claimState.local){saveName();return true;}
+  if(isReservedName(rawName())){
+    showReservedNameError(true);
+    return false;
+  }
+  saveName();
+  return true;
+}
+(function initName(){
+  loadClaimLocal();
+  var saved=lsGet("zombie-fps-name");
+  if(claimState.local){
+    lastValidName=RESERVED_NAME;
+    $("nameIn").value=RESERVED_NAME;$("lobbyNameIn").value=RESERVED_NAME;
+    lsSet("zombie-fps-name",RESERVED_NAME);
+  }else if(saved&&saved.trim()&&!isReservedName(saved)){
+    lastValidName=saved.trim().slice(0,10);
+    $("nameIn").value=lastValidName;$("lobbyNameIn").value=lastValidName;
+  }else{
+    lastValidName="倖存者"+(10+((Math.random()*90)|0));
+    $("nameIn").value=lastValidName;$("lobbyNameIn").value=lastValidName;
+    if(saved&&isReservedName(saved)){
+      lsSet("zombie-fps-name",lastValidName);
+      setTimeout(function(){setNameHints("這個暱稱已被專屬綁定，請換一個暱稱");},0);
+    }
+  }
+  applyClaimUi();
+})();
+/* 輕量 MQTT 連線只做綁定登記查詢/發布，用完即斷，不影響聯機房間連線。
+   mode: check=查 retained；claim=先查、無人綁定才 publish retained 並等回音；
+   forcePublish=本機已綁定時補登記 retained。 */
+function claimMqttSession(mode,payload){
+  return new Promise(function(resolve,reject){
+    if(typeof mqtt==="undefined"){reject(new Error("mqtt unavailable"));return;}
+    var idx=0;
+    function attempt(){
+      if(idx>=BROKERS.length){reject(new Error("offline"));return;}
+      var broker=BROKERS[idx++],client=null,settled=false,publishSent=false,timers=[];
+      function cleanup(){
+        timers.forEach(function(t){clearTimeout(t);});
+        if(client){try{client.end(true);}catch(e){}}
+      }
+      function done(val){
+        if(settled)return;settled=true;cleanup();resolve(val);
+      }
+      function fail(){
+        if(settled)return;settled=true;cleanup();attempt();
+      }
+      function publishClaim(){
+        if(publishSent||settled||!client)return;
+        publishSent=true;
+        try{
+          client.publish(CLAIM_TOPIC,JSON.stringify(payload),{qos:1,retain:true},
+            function(err){
+              if(settled)return;
+              if(err){fail();return;}
+              if(mode==="forcePublish"){done({published:true,claim:payload});return;}
+              /* 等 broker 回音確認 retained 已登記；逾時但 publish 已 ack 也算成功 */
+              timers.push(setTimeout(function(){
+                done({claimed:true,own:true,claim:payload});
+              },1400));
+            });
+        }catch(e){fail();}
+      }
+      try{
+        client=mqtt.connect(broker,{
+          clientId:"mz-claim-"+Math.random().toString(36).slice(2,10),
+          clean:true,connectTimeout:5000,reconnectPeriod:0,keepalive:15
+        });
+      }catch(e){attempt();return;}
+      var connectTimer=setTimeout(fail,6500);
+      timers.push(connectTimer);
+      client.on("connect",function(){
+        clearTimeout(connectTimer);
+        if(settled)return;
+        if(mode==="forcePublish"){publishClaim();return;}
+        client.subscribe(CLAIM_TOPIC,{qos:1},function(err){
+          if(settled)return;
+          if(err){fail();return;}
+          /* retained 若存在會在訂閱後立刻送達；等一小段時間沒收到＝尚未綁定 */
+          timers.push(setTimeout(function(){
+            if(mode==="check")done({claimed:false});
+            else publishClaim();
+          },mode==="check"?1100:900));
+        });
+      });
+      client.on("message",function(topic,payloadBuf){
+        if(settled||topic!==CLAIM_TOPIC)return;
+        var text=payloadBuf.toString();
+        if(!text){ /* retained 被清除＝尚未綁定 */
+          if(mode==="check")done({claimed:false});
+          else if(!publishSent)publishClaim();
+          return;
+        }
+        var data=null;
+        try{data=JSON.parse(text);}catch(e){return;}
+        if(!data||data.claimed!==true)return;
+        var own=!!(data.tokenHash&&claimState.tokenHash&&
+          data.tokenHash===claimState.tokenHash);
+        if(mode==="claim"&&(own||publishSent))
+          done({claimed:true,own:own,claim:data});
+        else
+          done({claimed:true,own:own,claim:data});
+      });
+      client.on("error",function(){fail();});
+      client.on("close",function(){fail();});
+    }
+    attempt();
+  });
+}
+function ownClaimPayload(){
+  return {claimed:true,ts:claimState.claimedAt||Date.now(),
+    tokenHash:claimState.tokenHash,v:1};
+}
+function publishOwnClaimRetained(){
+  var payload=ownClaimPayload();
+  return claimMqttSession("forcePublish",payload).then(function(){
+    claimState.remote="claimed";
+    claimState.remoteClaim=payload;
+    applyClaimUi();
+  });
+}
+function revokeLocalClaim(msg){
+  claimState.local=false;
+  claimState.claimedAt=0;
+  lsRemove("zombie-fps-nick-claim-v1");
+  lastValidName="倖存者"+(10+((Math.random()*90)|0));
+  $("nameIn").value=lastValidName;$("lobbyNameIn").value=lastValidName;
+  lsSet("zombie-fps-name",lastValidName);
+  applyClaimUi();
+  syncSelfPlayerName();
+  if(msg)toast(msg,4500);
+}
+function handleRemoteClaimResult(result){
+  if(!result||!result.claimed){
+    claimState.remote="unclaimed";
+    claimState.remoteClaim=null;
+    applyClaimUi();
+    /* 本機已綁定但登記不見了（broker 清除/當時離線）：補登記 retained，
+       讓其他客戶端的綁定按鈕消失。 */
+    if(claimState.local&&!claimState.repairTried){
+      claimState.repairTried=true;
+      publishOwnClaimRetained().catch(function(){});
+    }
+    return;
+  }
+  claimState.remote="claimed";
+  claimState.remoteClaim=result.claim||null;
+  if(claimState.local&&!result.own){
+    var remoteTs=(result.claim&&result.claim.ts)||0;
+    if(remoteTs&&claimState.claimedAt&&remoteTs<claimState.claimedAt){
+      revokeLocalClaim("專屬暱稱已被其他裝置綁定");
+      return;
+    }
+    if(!claimState.repairTried){
+      claimState.repairTried=true;
+      publishOwnClaimRetained().catch(function(){});
+    }
+  }
+  applyClaimUi();
+}
+function refreshClaimRemote(){
+  if(claimState.checking&&claimState.checkPromise)return claimState.checkPromise;
+  claimState.checking=true;
+  claimState.checkPromise=claimMqttSession("check").then(function(result){
+    claimState.checking=false;
+    handleRemoteClaimResult(result);
+    return result;
+  },function(err){
+    claimState.checking=false;
+    claimState.remote="offline";
+    applyClaimUi();
+    throw err;
+  });
+  return claimState.checkPromise;
+}
+function setClaimErr(msg){
+  var el=$("claimErr");if(el)el.textContent=msg||"";
+}
+function saveClaimLock(){
+  lsSet("zombie-fps-claim-lock",JSON.stringify(claimFail));
+}
+function updateClaimLockUi(){
+  var remain=Math.ceil((claimFail.lockedUntil-Date.now())/1000);
+  var locked=remain>0;
+  var confirmBtn=$("claimConfirmBtn"),passIn=$("claimPassIn");
+  if(confirmBtn)confirmBtn.disabled=locked||claimState.busy;
+  if(passIn)passIn.disabled=locked||claimState.busy;
+  if(locked)setClaimErr("密碼錯誤次數太多，請 "+remain+" 秒後再試");
+  if(claimLockTimer)clearTimeout(claimLockTimer);
+  if(locked)claimLockTimer=setTimeout(updateClaimLockUi,500);
+}
+function openClaimDialog(){
+  if(claimState.local||claimState.remote==="claimed"){applyClaimUi();return;}
+  setClaimErr("");
+  $("claimPassIn").value="";
+  show("claimDialog",true);
+  updateClaimLockUi();
+  setTimeout(function(){try{$("claimPassIn").focus();}catch(e){}},80);
+}
+function closeClaimDialog(){
+  if(claimState.busy)return;
+  show("claimDialog",false);
+  $("claimPassIn").value="";
+  setClaimErr("");
+}
+function registerClaimFail(){
+  claimFail.count++;
+  if(claimFail.count>=3){
+    claimFail.count=0;
+    claimFail.lockedUntil=Date.now()+30000;
+    saveClaimLock();
+    updateClaimLockUi();
+    toast("密碼錯誤次數太多，已鎖定 30 秒",4200);
+  }else{
+    saveClaimLock();
+    setClaimErr("密碼錯誤，還可嘗試 "+(3-claimFail.count)+" 次");
+  }
+  SFX.deny();vibrate(28);
+}
+function bindLocalClaim(ts){
+  claimState.local=true;
+  claimState.claimedAt=ts;
+  claimState.remote="claimed";
+  claimState.remoteClaim=ownClaimPayload();
+  lsSet("zombie-fps-nick-claim-v1",JSON.stringify({
+    claimed:true,token:claimState.token,claimedAt:ts
+  }));
+  claimFail={count:0,lockedUntil:0};
+  saveClaimLock();
+  lastValidName=RESERVED_NAME;
+  lsSet("zombie-fps-name",RESERVED_NAME);
+  applyClaimUi();
+  syncSelfPlayerName();
+  if(typeof NET!=="undefined"&&NET&&NET.inRoom){
+    NET.sendState(true);
+    if(NET.mode==="host")NET.sendRoster();
+    NET.renderLobby();NET.syncHud();
+  }
+}
+function submitClaim(){
+  if(claimState.busy)return;
+  if(claimFail.lockedUntil>Date.now()){updateClaimLockUi();return;}
+  var pass=$("claimPassIn").value;
+  if(!pass){setClaimErr("請輸入綁定密碼");return;}
+  claimState.busy=true;
+  var confirmBtn=$("claimConfirmBtn");
+  confirmBtn.textContent="驗證中…";
+  updateClaimLockUi();
+  sha256Hex(CLAIM_SALT+pass).then(function(hash){
+    if(!hashEqual(hash,CLAIM_PASSWORD_HASH)){
+      claimState.busy=false;
+      confirmBtn.textContent="確認綁定";
+      registerClaimFail();
+      updateClaimLockUi();
+      return null;
+    }
+    var ts=Date.now();
+    var payload={claimed:true,ts:ts,tokenHash:claimState.tokenHash,v:1};
+    setClaimErr("密碼正確，正在連網登記綁定…");
+    return claimMqttSession("claim",payload).then(function(result){
+      claimState.busy=false;
+      confirmBtn.textContent="確認綁定";
+      if(result&&result.claimed&&result.own){
+        bindLocalClaim(ts);
+        closeClaimDialog();
+        toast("專屬暱稱綁定成功：♛ "+RESERVED_NAME,4800);
+        tone(880,0.12,"sine",0.12);tone(1318,0.18,"sine",0.12,null,0.1);
+        vibrate([24,40,24]);
+      }else{
+        claimState.remote="claimed";
+        claimState.remoteClaim=(result&&result.claim)||null;
+        applyClaimUi();
+        closeClaimDialog();
+        toast("這個專屬暱稱已被其他裝置綁定",4500);
+        SFX.deny();
+      }
+    },function(){
+      claimState.busy=false;
+      confirmBtn.textContent="確認綁定";
+      claimState.remote="offline";
+      applyClaimUi();
+      setClaimErr("需要連網驗證才能綁定，請檢查網路後再試");
+      toast("需要連網驗證才能綁定，請檢查網路後再試",4500);
+      updateClaimLockUi();
+      SFX.deny();
+    });
+  }).catch(function(){
+    claimState.busy=false;
+    confirmBtn.textContent="確認綁定";
+    setClaimErr("驗證失敗，請再試一次");
+    updateClaimLockUi();
+  });
+}
+(function initClaim(){
+  var btn=$("claimNickBtn");
+  btn.addEventListener("click",function(){
+    audio();tone(740,0.06,"square",0.05,980);
+    if(claimState.local||claimState.remote==="claimed"){applyClaimUi();return;}
+    if(claimState.remote==="unclaimed"){openClaimDialog();return;}
+    /* 尚未確認登記狀態（或離線）：先連網驗證，連不上就提示需連網 */
+    btn.disabled=true;
+    btn.textContent="驗證中…";
+    refreshClaimRemote().then(function(result){
+      btn.disabled=false;
+      btn.textContent="專屬暱稱綁定";
+      if(result&&result.claimed){
+        applyClaimUi();
+        toast("這個專屬暱稱已被其他裝置綁定",4500);
+      }else openClaimDialog();
+    },function(){
+      btn.disabled=false;
+      btn.textContent="專屬暱稱綁定";
+      toast("需要連網驗證專屬暱稱綁定，請檢查網路後再試",4500);
+      SFX.deny();
+    });
+  });
+  $("claimCancelBtn").addEventListener("click",function(){
+    tone(520,0.06,"square",0.05,380);
+    closeClaimDialog();
+  });
+  $("claimConfirmBtn").addEventListener("click",function(){
+    audio();submitClaim();
+  });
+  $("claimPassIn").addEventListener("keydown",function(e){
+    if(e.key==="Enter"){e.preventDefault();submitClaim();}
+  });
+  applyClaimUi();
+  /* 進主菜單前先查一次綁定登記：已有人綁定就讓按鈕消失；
+     連不上先保留按鈕，點按時再提示需連網驗證。 */
+  setTimeout(function(){refreshClaimRemote().catch(function(){});},700);
 })();
 
 /* ================= 局內快捷對話 =================
@@ -3053,13 +3692,16 @@ function toggleChatPanel(){
   $("chatBtn").setAttribute("aria-expanded","true");
   tone(760,0.05,"square",0.045,980);
 }
-function showChatBubble(name,text,isMe){
+function showChatBubble(name,text,isMe,vip,proof){
   var feed=$("chatFeed");if(!feed)return;
   while(feed.children.length>=3)feed.removeChild(feed.firstChild); // 最多疊 3 條
   var d=document.createElement("div");
   d.className="chatBubble"+(isMe?" me":"");
   var who=document.createElement("span");who.className="who";
-  who.textContent=(name||"玩家")+"：";
+  if(isVipIdentity(name,vip,proof)){
+    who.classList.add("vipName");
+    who.textContent="♛ "+name+"：";
+  }else who.textContent=(name||"玩家")+"：";
   var body=document.createElement("span");body.textContent=text;
   d.appendChild(who);d.appendChild(body);
   feed.appendChild(d);
@@ -3075,11 +3717,11 @@ function sendQuickChat(text){
   }
   chatLastById.me=now;
   closeChatPanel();
-  showChatBubble(myName(),text,true);
+  showChatBubble(myName(),text,true,amVip(),myVipProof());
   tone(1046,0.07,"sine",0.09);tone(1396,0.1,"sine",0.09,null,0.06);
   vibrate(10);
   if(typeof NET!=="undefined"&&NET&&NET.mode!=="solo"&&NET.inRoom)
-    NET.send({t:"chat",text:text,name:myName()},1);
+    NET.send({t:"chat",text:text,name:myName(),vip:amVip(),vipProof:myVipProof()},1);
   return true;
 }
 function receiveQuickChat(msg){
@@ -3089,7 +3731,9 @@ function receiveQuickChat(msg){
   chatLastById[msg.from]=now;
   var pl=(typeof NET!=="undefined"&&NET)?NET.players[msg.from]:null;
   var name=(pl&&pl.name)||msg.name||"隊友";
-  showChatBubble(String(name).slice(0,10),msg.text,false);
+  var vip=!!((pl&&pl.vip)||msg.vip);
+  var proof=(pl&&pl.vipProof)||msg.vipProof||"";
+  showChatBubble(sanitizeRemoteName(name,vip,proof),msg.text,false,vip,proof);
   tone(1174,0.08,"sine",0.11);tone(1568,0.12,"sine",0.11,null,0.07);
   vibrate(14);
 }
@@ -3319,15 +3963,19 @@ var NET={
     this.order.forEach(function(id){if(self.players[id])out.push(self.players[id]);});
     return out;
   },
-  ensurePlayer:function(id,name,isHost){
+  ensurePlayer:function(id,name,isHost,vip,proof){
     if(!this.players[id]){
-      this.players[id]={id:id,name:name||"玩家",host:!!isHost,x:10.5,y:13.6,tx:10.5,ty:13.6,
+      this.players[id]={id:id,name:name||"玩家",host:!!isHost,vip:false,vipProof:"",x:10.5,y:13.6,tx:10.5,ty:13.6,
         angle:-Math.PI/2,tangle:-Math.PI/2,hp:100,maxHp:100,gun:"pistol",kills:0,
         downed:false,offline:false,lastSeen:performance.now(),muzzleT:0,walkPh:Math.random()*6};
       if(this.order.indexOf(id)<0)this.order.push(id);
     }
     if(name)this.players[id].name=name;
     if(isHost)this.players[id].host=true;
+    if(vip!==undefined){
+      this.players[id].vip=!!vip;
+      this.players[id].vipProof=proof||"";
+    }
     return this.players[id];
   },
   send:function(obj,qos){
@@ -3337,11 +3985,11 @@ var NET={
   },
   sendState:function(force){
     if(this.mode==="solo"||!this.inRoom)return;
-    var me=this.ensurePlayer(this.myId,myName(),this.mode==="host");
+    var me=this.ensurePlayer(this.myId,myName(),this.mode==="host",amVip(),myVipProof());
     me.x=G.px;me.y=G.py;me.tx=G.px;me.ty=G.py;me.angle=G.angle;me.tangle=G.angle;
     me.hp=Math.ceil(G.hp);me.maxHp=G.maxHp;me.gun=G.cur;me.kills=G.kills;
     me.downed=!!G.downed;me.lastSeen=performance.now();me.offline=false;
-    this.send({t:"state",name:me.name,host:this.mode==="host",started:this.started,
+    this.send({t:"state",name:me.name,vip:amVip(),vipProof:myVipProof(),host:this.mode==="host",started:this.started,
       x:+G.px.toFixed(2),y:+G.py.toFixed(2),a:+G.angle.toFixed(3),
       hp:me.hp,maxHp:me.maxHp,gun:G.cur,kills:G.kills,downed:me.downed});
     this.lastStateAt=performance.now();
@@ -3349,7 +3997,9 @@ var NET={
   sendRoster:function(){
     if(this.mode!=="host")return;
     this.send({t:"roster",started:this.started,
-      players:this.roster().map(function(p){return {id:p.id,name:p.name,host:!!p.host};})},1);
+      players:this.roster().map(function(p){
+        return {id:p.id,name:p.name,host:!!p.host,vip:!!p.vip,vipProof:p.vipProof||""};
+      })},1);
     this.lastRosterAt=performance.now();
   },
   sendSnapshot:function(force){
@@ -3372,7 +4022,7 @@ var NET={
     pill.classList.remove("hidden");
     pill.textContent="房間 "+this.code+"・"+this.playerCount()+" 人"+(this.mode==="host"?"・房主":"");
     var sig=this.roster().map(function(p){
-      return p.id+":"+p.name+":"+Math.round(p.hp||0)+"/"+(p.maxHp||100)+":"+(p.downed?1:0)+":"+(p.offline?1:0);
+      return p.id+":"+p.name+":"+(p.vip?1:0)+":"+Math.round(p.hp||0)+"/"+(p.maxHp||100)+":"+(p.downed?1:0)+":"+(p.offline?1:0);
     }).join(",");
     if(sig===this._teamSig)return;
     this._teamSig=sig;
@@ -3382,7 +4032,13 @@ var NET={
       var d=document.createElement("div");
       d.className="mate"+(p.downed?" down":"");
       var nm=document.createElement("div");nm.className="nm";
-      nm.textContent=p.name+(p.downed?"・倒地":"");
+      var nameSpan=document.createElement("span");
+      if(isVipIdentity(p.name,p.vip,p.vipProof)){
+        nameSpan.className="vipName";
+        nameSpan.textContent="♛ "+p.name;
+      }else nameSpan.textContent=p.name;
+      nm.appendChild(nameSpan);
+      if(p.downed)nm.appendChild(document.createTextNode("・倒地"));
       var bar=document.createElement("div");bar.className="bar";
       var fill=document.createElement("i");
       fill.style.width=Math.max(0,Math.min(100,(p.hp||0)/Math.max(1,p.maxHp||100)*100))+"%";
@@ -3392,7 +4048,7 @@ var NET={
   renderLobby:function(){
     $("lobbyCode").textContent=this.code||"------";
     var sig=this.code+"|"+this.mode+"|"+this.roster().map(function(p){
-      return p.id+":"+p.name+":"+(p.host?1:0);}).join(",");
+      return p.id+":"+p.name+":"+(p.host?1:0)+":"+(p.vip?1:0);}).join(",");
     if(sig===this._lobbySig){this.syncHud();return;} // 心跳不重建名單，避免閃爍
     this._lobbySig=sig;
     var list=$("playerList");list.innerHTML="";
@@ -3400,8 +4056,16 @@ var NET={
     this.roster().forEach(function(p){
       var li=document.createElement("li");
       var dot=document.createElement("span");dot.className="dot";
-      var nm=document.createElement("span");nm.textContent=p.name;
+      var nm=document.createElement("span");
+      if(isVipIdentity(p.name,p.vip,p.vipProof)){
+        nm.className="vipName";
+        nm.textContent="♛ "+p.name;
+      }else nm.textContent=p.name;
       li.appendChild(dot);li.appendChild(nm);
+      if(isVipIdentity(p.name,p.vip,p.vipProof)){
+        var vb=document.createElement("span");vb.className="badge vip";
+        vb.textContent="專屬";li.appendChild(vb);
+      }
       if(p.host){var b=document.createElement("span");b.className="badge";b.textContent="房主";li.appendChild(b);}
       if(p.id===self.myId){var b2=document.createElement("span");b2.className="badge me";b2.textContent="你";li.appendChild(b2);}
       list.appendChild(li);
@@ -3433,7 +4097,7 @@ var NET={
       var will=(role==="host")
         ?{topic:self.base+"/host",payload:"",qos:1,retain:true}
         :{topic:self.base+"/msg",qos:1,retain:false,
-          payload:JSON.stringify({t:"leave",from:self.myId,name:myName()})};
+          payload:JSON.stringify({t:"leave",from:self.myId,name:myName(),vip:amVip(),vipProof:myVipProof()})};
       var client;
       try{
         client=mqtt.connect(BROKERS[idx],{
@@ -3461,12 +4125,12 @@ var NET={
         client.subscribe(self.base+"/#",{qos:1},function(){
           if(role==="host"){
             client.publish(self.base+"/host",
-              JSON.stringify({id:self.myId,name:myName(),ts:Date.now()}),{qos:1,retain:true});
+              JSON.stringify({id:self.myId,name:myName(),vip:amVip(),vipProof:myVipProof(),ts:Date.now()}),{qos:1,retain:true});
             self.inRoom=true;
-            self.ensurePlayer(self.myId,myName(),true);
+            self.ensurePlayer(self.myId,myName(),true,amVip(),myVipProof());
             self.sendRoster();self.sendState(true);
           }else if(first||!self.inRoom){
-            self.send({t:"join",name:myName()},1);
+            self.send({t:"join",name:myName(),vip:amVip(),vipProof:myVipProof()},1);
           }else{
             self.sendState(true);
           }
@@ -3483,7 +4147,7 @@ var NET={
           }
           try{
             var h=JSON.parse(text);
-            if(self.mode==="guest"){self.hostId=h.id;self.ensurePlayer(h.id,h.name,true).lastSeen=performance.now();}
+            if(self.mode==="guest"){self.hostId=h.id;self.ensurePlayer(h.id,sanitizeRemoteName(h.name,h.vip,h.vipProof),true,h.vip,h.vipProof).lastSeen=performance.now();}
           }catch(e){}
           return;
         }
@@ -3512,7 +4176,7 @@ var NET={
   },
   createRoom:function(){
     var self=this;
-    saveName();
+    if(!ensurePlayableName())return;
     var btn=$("hostBtn");btn.disabled=true;
     btn.querySelector("span:last-child").innerHTML='<span class="spin"></span>建立房間中…';
     this.connect(genCode(),"host",function(){
@@ -3532,7 +4196,7 @@ var NET={
   },
   joinRoom:function(code){
     var self=this;
-    saveName();
+    if(!ensurePlayableName())return;
     $("joinErr").textContent="";
     var btn=$("joinGoBtn");btn.disabled=true;
     btn.innerHTML='<span class="spin"></span>連線中…';
@@ -3553,6 +4217,8 @@ var NET={
   },
   hostStart:function(){
     if(this.mode!=="host"||!this.inRoom)return;
+    if(!ensurePlayableName())return;
+    this.sendState(true);this.sendRoster();
     var order=this.roster().filter(function(p){return !p.offline;}).map(function(p){return p.id;});
     this.order=order.slice();
     this.send({t:"start",order:order},1);
@@ -3585,7 +4251,7 @@ var NET={
       if(this.client&&this.client.connected){
         if(this.mode==="host")
           this.client.publish(this.base+"/host","",{qos:1,retain:true});
-        this.send({t:"leave",name:myName()},1);
+        this.send({t:"leave",name:myName(),vip:amVip(),vipProof:myVipProof()},1);
       }
     }catch(e){}
     var c=this.client;
@@ -3623,12 +4289,14 @@ var NET={
           this.send({t:"reject",to:msg.from,reason:"房間已滿（最多 4 人）"},1);
           return;
         }
-        var jp=this.ensurePlayer(msg.from,msg.name,false);
+        var jp=this.ensurePlayer(msg.from,sanitizeRemoteName(msg.name,msg.vip,msg.vipProof),false,msg.vip,msg.vipProof);
         jp.lastSeen=now;jp.offline=false;
         this.send({t:"welcome",to:msg.from,started:this.started,
-          players:this.roster().map(function(p){return {id:p.id,name:p.name,host:!!p.host};})},1);
+          players:this.roster().map(function(p){
+            return {id:p.id,name:p.name,host:!!p.host,vip:!!p.vip,vipProof:p.vipProof||""};
+          })},1);
         this.sendRoster();this.renderLobby();
-        toast((msg.name||"玩家")+" 加入了房間");
+        toast((isVipIdentity(jp.name,jp.vip,jp.vipProof)?"♛ ":"")+jp.name+" 加入了房間");
         tone(1046,0.1,"sine",0.1);tone(1568,0.14,"sine",0.1,null,0.08);
         break;
       case "welcome":
@@ -3636,11 +4304,13 @@ var NET={
         this.inRoom=true;this.joinDeadline=0;
         this.players={};this.order=[];
         (msg.players||[]).forEach(function(p){
-          var pl=self.ensurePlayer(p.id,p.name,p.host);
+          var pl=(p.id===self.myId)
+            ?self.ensurePlayer(p.id,myName(),p.host,amVip(),myVipProof())
+            :self.ensurePlayer(p.id,sanitizeRemoteName(p.name,p.vip,p.vipProof),p.host,p.vip,p.vipProof);
           pl.lastSeen=now;
           if(p.host)self.hostId=p.id;
         });
-        this.ensurePlayer(this.myId,myName(),false).lastSeen=now;
+        this.ensurePlayer(this.myId,myName(),false,amVip(),myVipProof()).lastSeen=now;
         var btn=$("joinGoBtn");btn.disabled=false;btn.textContent="加入房間";
         show("join",false);show("menu",false);
         if(msg.started){ // 斷線重連回進行中的遊戲
@@ -3660,7 +4330,9 @@ var NET={
         var seen={};
         (msg.players||[]).forEach(function(p){
           seen[p.id]=true;
-          var pl=self.ensurePlayer(p.id,p.name,p.host);
+          var pl=(p.id===self.myId)
+            ?self.ensurePlayer(p.id,myName(),p.host,amVip(),myVipProof())
+            :self.ensurePlayer(p.id,sanitizeRemoteName(p.name,p.vip,p.vipProof),p.host,p.vip,p.vipProof);
           if(p.host)self.hostId=p.id;
         });
         this.order=(msg.players||[]).map(function(p){return p.id;});
@@ -3671,7 +4343,7 @@ var NET={
         if(!this.started)this.renderLobby();
         break;
       case "state":{
-        var pl2=this.ensurePlayer(msg.from,msg.name,msg.host);
+        var pl2=this.ensurePlayer(msg.from,sanitizeRemoteName(msg.name,msg.vip,msg.vipProof),msg.host,msg.vip,msg.vipProof);
         var wasDown=pl2.downed;
         pl2.tx=msg.x;pl2.ty=msg.y;pl2.tangle=msg.a;
         if(Math.hypot(pl2.x-msg.x,pl2.y-msg.y)>4){pl2.x=msg.x;pl2.y=msg.y;pl2.angle=msg.a;}
@@ -3680,10 +4352,11 @@ var NET={
         pl2.lastSeen=now;pl2.offline=false;
         if(msg.host)this.hostId=msg.from;
         if(this.started&&pl2.downed&&!wasDown){
-          toast(pl2.name+" 倒下了！撐到下一波他會復活");
+          toast((isVipIdentity(pl2.name,pl2.vip,pl2.vipProof)?"♛ ":"")+pl2.name+" 倒下了！撐到下一波他會復活");
           if(this.mode==="host")this.checkAllDowned();
         }
-        if(this.started&&wasDown&&!pl2.downed)toast(pl2.name+" 復活了");
+        if(this.started&&wasDown&&!pl2.downed)
+          toast((isVipIdentity(pl2.name,pl2.vip,pl2.vipProof)?"♛ ":"")+pl2.name+" 復活了");
         if(!this.started&&this.inRoom)this.renderLobby();
         break;
       }
@@ -3760,7 +4433,10 @@ var NET={
         break;
       case "leave":{
         var lp=this.players[msg.from];
-        var lname=(lp&&lp.name)||msg.name||"玩家";
+        var lvip=(lp&&lp.vip)||msg.vip;
+        var lproof=(lp&&lp.vipProof)||msg.vipProof||"";
+        var lname=sanitizeRemoteName((lp&&lp.name)||msg.name||"玩家",lvip,lproof);
+        if(isVipIdentity(lname,lvip,lproof))lname="♛ "+lname;
         if(msg.from===this.hostId&&this.mode==="guest"&&this.inRoom){
           this.hostLeft();return;
         }
@@ -3876,11 +4552,13 @@ var NET={
         if(p.id===self.hostId&&self.mode==="guest"&&self.inRoom){
           self.hostLeft();return;
         }
-        if(self.started){p.offline=true;toast(p.name+" 已離線");}
-        else{
+        if(self.started){
+          p.offline=true;
+          toast((isVipIdentity(p.name,p.vip,p.vipProof)?"♛ ":"")+p.name+" 已離線");
+        }else{
           delete self.players[p.id];
           self.order=self.order.filter(function(id){return id!==p.id;});
-          toast(p.name+" 已離線");
+          toast((isVipIdentity(p.name,p.vip,p.vipProof)?"♛ ":"")+p.name+" 已離線");
         }
         changed=true;
       }
@@ -3965,10 +4643,14 @@ $("menuExtraBtn").addEventListener("click",function(){
 });
 ["nameIn","lobbyNameIn"].forEach(function(id){
   $(id).addEventListener("input",function(){
+    if(claimState.local){applyClaimUi();return;}
     var other=id==="nameIn"?"lobbyNameIn":"nameIn";
     $(other).value=this.value; // 主菜單與大廳暱稱即時同步
+    validateNameInput(false); // 專屬字樣即時提示，不等開局才擋
   });
   $(id).addEventListener("change",function(){
+    if(claimState.local){applyClaimUi();return;}
+    if(!validateNameInput(true))return; // 保留輸入讓玩家改，不存檔、不送出
     saveName();
     if(NET.inRoom){NET.sendState(true);if(NET.mode==="host")NET.sendRoster();NET.renderLobby();}
   });
