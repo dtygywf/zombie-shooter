@@ -14,7 +14,7 @@
    注入時會在新版 <head> 最前面塞入 __ZOMBIE_HOT_APPLIED__ 標記，
    被注入的新版開機時看到標記就不再重複注入，避免無限迴圈；
    下次冷啟動標記不存在，會再次套用已下載的熱更新。 */
-window.__ZOMBIE_BUILTIN_CODE__=6;
+window.__ZOMBIE_BUILTIN_CODE__=7;
 window.__ZOMBIE_HOT_KEY__="zombie-hot-update";
 window.__zombieHotValid=function(html){
   return typeof html==="string"&&html.length>20000&&
@@ -440,6 +440,7 @@ if(window.__ZOMBIE_HOT_APPLIED__){
     touch-action:manipulation;transition:transform .05s,filter .05s}
   .claimNickBtn:active{transform:scale(.95);filter:brightness(1.35)}
   .claimNickBtn:disabled{opacity:.55;cursor:wait}
+  #claimNickBtn.hidden{display:none!important}
   .vipBadge{flex:0 0 auto;display:inline-flex;align-items:center;min-height:30px;padding:4px 10px;
     border-radius:999px;font-size:12px;font-weight:900;color:#3a2700;
     background:linear-gradient(110deg,#fff3b0,#ffd700 45%,#d99a06);
@@ -717,12 +718,12 @@ if(window.__ZOMBIE_HOT_APPLIED__){
             <label for="nameIn">暱稱</label>
             <input class="textIn" id="nameIn" type="text" maxlength="10" autocomplete="off" placeholder="輸入你的暱稱">
             <span class="vipBadge hidden" id="vipBadge">♛ 專屬</span>
-            <button class="claimNickBtn" id="claimNickBtn" type="button">專屬暱稱綁定</button>
+            <button class="claimNickBtn hidden" id="claimNickBtn" type="button">專屬暱稱綁定</button>
           </div>
           <p class="nameHint" id="nameHint" role="status"></p>
           <p class="fine" style="text-align:left;margin-top:6px">聯機支援 2–4 人合作打殭屍：開房後把邀請碼給朋友，對方在其他裝置輸入邀請碼即可加入同一房間。開遊戲會自動檢查 GitHub 上的新版本，有新版可在遊戲內直接下載套用，不用重裝。</p>
           <div class="versionRow">
-            <span id="versionTag">v2.2.0</span>
+            <span id="versionTag">v2.2.1</span>
             <button id="checkUpdateBtn" type="button">檢查更新</button>
             <span id="updateStatus" role="status"></span>
           </div>
@@ -947,15 +948,15 @@ window.__ZOMBIE_MAIN_RAN__=true;
       發版時 versionCode +1，並同步改三處：<head> 的 __ZOMBIE_BUILTIN_CODE__、
       這裡的 UPDATE.version / UPDATE.versionCode、主菜單 versionTag 預設字串。
    2. 更新 repo 根目錄的 version.json，格式：
-      {"version":"2.2.0","versionCode":6,
+      {"version":"2.2.1","versionCode":7,
        "htmlUrl":"https://raw.githubusercontent.com/dtygywf/zombie-shooter/main/game.html",
-       "apkUrl":"https://github.com/dtygywf/zombie-shooter/releases/download/v2.2.0/zombie-shooter.apk",
+       "apkUrl":"https://github.com/dtygywf/zombie-shooter/releases/download/v2.2.1/zombie-shooter.apk",
        "notes":"更新說明，一行一項"}
    3. 玩家開遊戲會自動讀 checkUrl 的 version.json；versionCode 比本機大就跳
       更新視窗，按「立即下載更新」下載 game.html 存入 localStorage 並重新
       載入套用（熱更新，不用重裝 APK）。沒有 htmlUrl 時改開 apkUrl 外部下載。
    版本比較用 versionCode 數字，不要只改 version 字串。 */
-var UPDATE={version:"2.2.0",versionCode:6,
+var UPDATE={version:"2.2.1",versionCode:7,
   checkUrl:"https://raw.githubusercontent.com/dtygywf/zombie-shooter/main/version.json",
   downloadUrl:"https://github.com/dtygywf/zombie-shooter/releases"};
 /* ================= 資料 ================= */
@@ -2782,6 +2783,8 @@ function toMenu(){
   show("hud",false);show("sysBtns",false);
   if(document.pointerLockElement)document.exitPointerLock();
   playMenuAnim();
+  /* 每次回主菜單都重套綁定 UI 並重查 claim.json，確保按鈕不殘留 */
+  try{applyClaimUi();refreshClaimRemote().catch(function(){});}catch(e){}
 }
 function pauseGame(){
   if(G.state!=="playing"&&G.state!=="intermission")return;
@@ -3112,11 +3115,13 @@ function genCode(){
 /* ================= 專屬暱稱「嗚嗚嗚巫」密碼綁定 =================
    只有完成密碼綁定的裝置可使用專屬暱稱（金色顯示）；未綁定裝置輸入
    相同字樣（含簡體/異體、空白、符號、零寬字元繞過）一律擋下。
-   密碼只以 SHA-256 雜湊比對，不寫明文；全域唯一靠 MQTT retained
-   登記（topic 與聯機房間分開），已綁定後所有客戶端綁定按鈕消失。
+   密碼只以 SHA-256 雜湊比對，不寫明文；全域唯一以 GitHub repo 的
+   claim.json 登記為準（公共 MQTT broker 不保存 retained 訊息，
+   retained 只當備援），已綁定後所有客戶端綁定按鈕消失。
    這是遊戲內君子鎖：擋一般玩家沒問題，懂程式的人仍可繞過。 */
 var RESERVED_NAME="嗚嗚嗚巫";
 var CLAIM_TOPIC="muse-zombie/nick-claim/wuwuwuwu";
+var CLAIM_JSON_URL="https://raw.githubusercontent.com/dtygywf/zombie-shooter/main/claim.json";
 var CLAIM_SALT="zombie-nick-claim:";
 var CLAIM_PASSWORD_HASH="d517dc41ef6dbb6ab19c7e6e509f80157fbd1935524d6dcd9f1dafd588bb4b6e";
 var claimState={local:false,remote:"unknown",remoteClaim:null,checking:false,
@@ -3239,13 +3244,19 @@ function isReservedName(s){
 }
 function myVipProof(){return amVip()?claimState.tokenHash:"";}
 function isVipIdentity(name,vip,proof){
-  if(!vip||name!==RESERVED_NAME)return false;
-  /* 不只信 vip 旗標：證明必須與 retained 綁定登記的 tokenHash 相符
-     （本機已綁定時以本機 tokenHash 為準）。登記狀態未知時不給金色，
-     等查詢完成後 state/roster 心跳會自動更新。 */
-  var expected=(claimState.remoteClaim&&claimState.remoteClaim.tokenHash)||
-    (claimState.local?claimState.tokenHash:"");
-  return !!expected&&proof===expected;
+  if(!vip||name!==RESERVED_NAME||!proof)return false;
+  /* 本機綁定者自己永遠金色 */
+  if(claimState.local&&proof===claimState.tokenHash)return true;
+  var rc=claimState.remoteClaim;
+  if(rc&&rc.claimed===true){
+    /* MQTT 登記有 tokenHash 時嚴格比對；claim.json 登記不含 tokenHash，
+       隊友端以 vip 旗標＋暱稱完全相符＋有 vipProof 判定金色
+       （一般客戶端已擋字，君子鎖定位不變）。 */
+    if(rc.tokenHash)return proof===rc.tokenHash;
+    return typeof proof==="string"&&proof.length>=16;
+  }
+  /* 登記狀態未知時不給金色，等查詢完成後 state/roster 心跳會自動更新 */
+  return false;
 }
 /* 遠端玩家若繞過輸入送來專屬字樣又沒有專屬旗標，顯示時改成一般暱稱，
    不給金色、也不讓他冒充專屬暱稱。 */
@@ -3284,7 +3295,10 @@ function applyClaimUi(){
   if(badge)badge.classList.toggle("hidden",!vip);
   if(lobbyBadge)lobbyBadge.classList.toggle("hidden",!vip);
   var btn=$("claimNickBtn");
-  if(btn)btn.classList.toggle("hidden",vip||claimState.remote==="claimed");
+  /* 按鈕只在確認「尚未綁定」時出現：已綁定（本機或 claim.json/MQTT
+     任一登記）或狀態未確認時一律隱藏，避免已綁定後還閃現或殘留 */
+  if(btn)btn.classList.toggle("hidden",vip||claimState.remote!=="unclaimed");
+  if(!vip&&claimState.remote==="claimed"&&!claimState.busy)show("claimDialog",false);
   if(vip)setNameHints("");
 }
 function syncSelfPlayerName(){
@@ -3486,6 +3500,12 @@ function handleRemoteClaimResult(result){
   }
   claimState.remote="claimed";
   claimState.remoteClaim=result.claim||null;
+  if(result.claim&&!result.claim.tokenHash){
+    /* claim.json 全域登記（不含 tokenHash）：只隱藏按鈕，不動本機
+       綁定狀態——已綁定裝置照常金色鎖定，未綁定裝置照常擋字 */
+    applyClaimUi();
+    return;
+  }
   if(claimState.local&&!result.own){
     var remoteTs=(result.claim&&result.claim.ts)||0;
     if(remoteTs&&claimState.claimedAt&&remoteTs<claimState.claimedAt){
@@ -3499,16 +3519,66 @@ function handleRemoteClaimResult(result){
   }
   applyClaimUi();
 }
+/* 全域綁定登記以 GitHub claim.json 為準：
+   {"claimed":true,"name":"嗚嗚嗚巫","ts":...}（不含 tokenHash）。
+   fetch 失敗（離線/檔案未放）才退回 MQTT retained 檢查當備援；
+   兩者任一顯示已綁定，按鈕就消失。 */
+function fetchClaimJson(){
+  var url=CLAIM_JSON_URL+"?t="+Date.now();
+  var ctrl=null,timer=null;
+  try{ctrl=new AbortController();}catch(e){}
+  var opts={cache:"no-store"};
+  if(ctrl){
+    opts.signal=ctrl.signal;
+    timer=setTimeout(function(){try{ctrl.abort();}catch(e){}},6000);
+  }
+  return fetch(url,opts).then(function(res){
+    if(timer)clearTimeout(timer);
+    if(!res.ok)throw new Error("claim.json "+res.status);
+    return res.json();
+  }).then(function(data){
+    if(data&&data.claimed===true&&(!data.name||data.name===RESERVED_NAME))
+      return {claimed:true,own:claimState.local,
+        claim:{claimed:true,name:RESERVED_NAME,ts:data.ts||0,source:"json"}};
+    return {claimed:false,source:"json"};
+  },function(err){
+    if(timer)clearTimeout(timer);
+    throw err;
+  });
+}
 function refreshClaimRemote(){
   if(claimState.checking&&claimState.checkPromise)return claimState.checkPromise;
   claimState.checking=true;
-  claimState.checkPromise=claimMqttSession("check").then(function(result){
+  function mqttFallback(jsonUnclaimed){
+    return claimMqttSession("check").then(function(result){
+      handleRemoteClaimResult(result);
+      return result;
+    },function(err){
+      if(jsonUnclaimed){
+        /* claim.json 已確認未綁定，MQTT 連不上不擋綁定入口 */
+        var r={claimed:false,source:"json"};
+        handleRemoteClaimResult(r);
+        return r;
+      }
+      claimState.remote="offline";
+      applyClaimUi();
+      throw err;
+    });
+  }
+  claimState.checkPromise=fetchClaimJson().then(function(result){
+    if(result.claimed){
+      handleRemoteClaimResult(result);
+      return result;
+    }
+    return mqttFallback(true); // json 未綁定：再用 MQTT 確認一次
+  },function(){
+    return mqttFallback(false); // fetch 失敗：退回 MQTT retained
+  }).then(function(result){
     claimState.checking=false;
-    handleRemoteClaimResult(result);
+    applyClaimUi();
     return result;
   },function(err){
     claimState.checking=false;
-    claimState.remote="offline";
     applyClaimUi();
     throw err;
   });
@@ -3598,6 +3668,20 @@ function submitClaim(){
     var ts=Date.now();
     var payload={claimed:true,ts:ts,tokenHash:claimState.tokenHash,v:1};
     setClaimErr("密碼正確，正在連網登記綁定…");
+    /* 先查 claim.json 全域登記：已有人綁定就直接擋下，不進 MQTT 綁定 */
+    return fetchClaimJson().then(function(jsonRes){
+      if(jsonRes.claimed&&!claimState.local){
+        claimState.busy=false;
+        confirmBtn.textContent="確認綁定";
+        handleRemoteClaimResult(jsonRes);
+        closeClaimDialog();
+        toast("這個專屬暱稱已被其他裝置綁定",4500);
+        SFX.deny();
+        return null;
+      }
+      return mqttClaim();
+    },function(){return mqttClaim();});
+    function mqttClaim(){
     return claimMqttSession("claim",payload).then(function(result){
       claimState.busy=false;
       confirmBtn.textContent="確認綁定";
@@ -3625,6 +3709,7 @@ function submitClaim(){
       updateClaimLockUi();
       SFX.deny();
     });
+    }
   }).catch(function(){
     claimState.busy=false;
     confirmBtn.textContent="確認綁定";
@@ -3666,8 +3751,8 @@ function submitClaim(){
     if(e.key==="Enter"){e.preventDefault();submitClaim();}
   });
   applyClaimUi();
-  /* 進主菜單前先查一次綁定登記：已有人綁定就讓按鈕消失；
-     連不上先保留按鈕，點按時再提示需連網驗證。 */
+  /* 進主菜單前先查一次綁定登記（claim.json 為準，MQTT 備援）：
+     已有人綁定按鈕就消失；按鈕預設隱藏，確認未綁定才出現。 */
   setTimeout(function(){refreshClaimRemote().catch(function(){});},700);
 })();
 

@@ -1,7 +1,7 @@
 {
-  "version": "2.2.0",
-  "versionCode": 6,
+  "version": "2.2.1",
+  "versionCode": 7,
   "htmlUrl": "https://raw.githubusercontent.com/dtygywf/zombie-shooter/main/game.html",
-  "apkUrl": "https://github.com/dtygywf/zombie-shooter/releases/download/v2.2.0/zombie-shooter.apk",
-  "notes": "新增專屬暱稱「嗚嗚嗚巫」密碼綁定與金色字體特效。更新後請盡快綁定專屬暱稱。"
+  "apkUrl": "https://github.com/dtygywf/zombie-shooter/releases/download/v2.2.1/zombie-shooter.apk",
+  "notes": "修正專屬暱稱綁定後按鈕未在所有客戶端消失的問題。"
 }
