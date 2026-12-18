@@ -14,7 +14,7 @@
    注入時會在新版 <head> 最前面塞入 __ZOMBIE_HOT_APPLIED__ 標記，
    被注入的新版開機時看到標記就不再重複注入，避免無限迴圈；
    下次冷啟動標記不存在，會再次套用已下載的熱更新。 */
-window.__ZOMBIE_BUILTIN_CODE__=8;
+window.__ZOMBIE_BUILTIN_CODE__=9;
 window.__ZOMBIE_HOT_KEY__="zombie-hot-update";
 window.__zombieHotValid=function(html){
   return typeof html==="string"&&html.length>20000&&
@@ -111,6 +111,83 @@ if(window.__ZOMBIE_HOT_APPLIED__){
   .slot.locked{opacity:.38}
   @media (max-width:760px){#slots{display:none}}
 
+  #classPill .val{font-size:15px;white-space:nowrap}
+  /* 職業技能按鈕：圖示＋名稱＋冷卻扇形遮罩與秒數 */
+  #skillBtn{position:absolute;right:18px;bottom:calc(118px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    width:76px;height:76px;border-radius:50%;pointer-events:auto;z-index:9;cursor:pointer;
+    border:2px solid var(--cls-color,#ffd76a);color:#fff;font-family:inherit;
+    background:radial-gradient(circle at 35% 30%,rgba(70,90,80,.92),rgba(12,24,19,.94));
+    box-shadow:0 0 18px rgba(255,215,106,.35),0 6px 18px rgba(0,0,0,.5);
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;
+    touch-action:none;-webkit-touch-callout:none;overflow:hidden;padding:0}
+  #skillBtn::before{content:"";position:absolute;inset:0;border-radius:50%;pointer-events:none;
+    background:conic-gradient(rgba(0,0,0,.68) calc(var(--cdp,0)*1%),transparent 0)}
+  #skillBtn .skIcon{font-size:26px;line-height:1.05;font-weight:900;color:var(--cls-color,#ffd76a);
+    text-shadow:0 2px 6px #000;position:relative;z-index:1}
+  #skillBtn .skName{font-size:11px;font-weight:900;letter-spacing:.06em;position:relative;z-index:1;text-shadow:0 1px 3px #000}
+  #skillBtn .skCd{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+    font-size:24px;font-weight:900;color:#fff;text-shadow:0 2px 8px #000;z-index:2}
+  #skillBtn.ready{animation:skillReady 1.6s ease-in-out infinite}
+  #skillBtn.pressed{transform:scale(.92)}
+  @keyframes skillReady{50%{box-shadow:0 0 30px rgba(255,215,106,.75),0 6px 18px rgba(0,0,0,.5)}}
+  body.touch #skillBtn{right:170px;bottom:calc(196px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  @media (orientation:landscape){
+    body.touch #skillBtn{right:228px;bottom:calc(26px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+      width:72px;height:72px}
+    body:not(.touch) #skillBtn{bottom:calc(104px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  }
+  /* 職業抽獎箱掉落按鈕 */
+  #chestBtn{position:absolute;left:50%;transform:translateX(-50%);
+    top:calc(118px + env(safe-area-inset-top,0px));z-index:9;pointer-events:auto;
+    background:linear-gradient(180deg,#b8860b,#7d560a);border:2px solid #ffd76a;color:#fff6da;
+    font-family:inherit;font-weight:900;font-size:16px;border-radius:999px;padding:11px 22px;cursor:pointer;
+    box-shadow:0 0 26px rgba(255,200,60,.65);animation:chestPulse 1.1s ease-in-out infinite}
+  @keyframes chestPulse{50%{transform:translateX(-50%) scale(1.07);box-shadow:0 0 40px rgba(255,200,60,.95)}}
+  /* 職業抽獎 overlay */
+  #chestOverlay{z-index:30;background:rgba(4,6,4,.72)}
+  #chestOverlay .panel{text-align:center;width:min(620px,100%)}
+  .chestGraphic{width:150px;height:118px;margin:14px auto 6px;position:relative;
+    animation:chestDrop .7s cubic-bezier(.2,1.6,.3,1) both}
+  @keyframes chestDrop{0%{transform:translateY(-130px) scale(.7);opacity:0}60%{opacity:1}100%{transform:translateY(0) scale(1);opacity:1}}
+  .chestGraphic .lid{position:absolute;left:0;right:0;top:0;height:44px;border-radius:70px 70px 8px 8px;
+    background:linear-gradient(180deg,#8a5a24,#6b4214);border:3px solid #ffd76a;border-bottom:none;
+    transform-origin:50% 100%;transition:transform .5s ease}
+  .chestGraphic .box{position:absolute;left:0;right:0;bottom:0;height:78px;border-radius:8px;
+    background:linear-gradient(180deg,#7a4d1a,#54330d);border:3px solid #ffd76a}
+  .chestGraphic .band{position:absolute;left:50%;top:0;bottom:0;width:26px;transform:translateX(-50%);
+    background:linear-gradient(90deg,#b8860b,#ffd76a,#b8860b);z-index:2}
+  .chestGraphic .lock{position:absolute;left:50%;top:40px;transform:translateX(-50%);z-index:3;
+    width:36px;height:36px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff3b0,#d4a017);
+    border:2px solid #7d560a;color:#5c3d00;font-weight:900;font-size:19px;line-height:34px}
+  .chestGraphic.open .lid{transform:rotate(-38deg) translateY(-16px)}
+  .chestGlow{position:absolute;left:50%;top:46%;width:230px;height:230px;transform:translate(-50%,-50%);
+    background:radial-gradient(circle,rgba(255,215,106,.5),transparent 65%);pointer-events:none;
+    animation:chestPulse2 1.4s ease-in-out infinite}
+  @keyframes chestPulse2{50%{opacity:.55;transform:translate(-50%,-50%) scale(1.15)}}
+  .rouletteWrap{position:relative;overflow:hidden;border:2px solid rgba(255,215,106,.6);border-radius:16px;
+    background:rgba(0,0,0,.45);margin:14px 0 6px;height:128px}
+  .rouletteWrap::after{content:"";position:absolute;left:50%;top:0;bottom:0;width:3px;
+    transform:translateX(-50%);background:#ffd76a;box-shadow:0 0 14px #ffd76a;z-index:3}
+  .rouletteStrip{display:flex;gap:10px;padding:12px 0;will-change:transform;width:max-content}
+  .rouletteCard{width:92px;height:104px;flex:0 0 auto;border-radius:14px;border:2px solid rgba(255,255,255,.25);
+    background:linear-gradient(180deg,rgba(40,60,50,.95),rgba(14,26,20,.95));
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}
+  .rouletteCard .rcIcon{font-size:38px;font-weight:900;line-height:1}
+  .rouletteCard .rcName{font-size:15px;font-weight:900;color:#fff}
+  .rouletteCard.win{border-color:#ffd76a;box-shadow:0 0 26px rgba(255,215,106,.9);background:linear-gradient(180deg,#6b5210,#3d2f06)}
+  .classCard{border:2px solid var(--cls-color,#ffd76a);border-radius:18px;padding:16px;margin:12px 0;
+    background:linear-gradient(180deg,rgba(46,64,54,.96),rgba(12,22,17,.96));text-align:left;
+    box-shadow:0 0 34px rgba(255,215,106,.35);animation:classReveal .55s cubic-bezier(.2,1.5,.3,1) both}
+  @keyframes classReveal{0%{transform:scale(.7) rotateY(70deg);opacity:0}100%{transform:scale(1) rotateY(0);opacity:1}}
+  .classCard .ccHead{display:flex;align-items:center;gap:14px;margin-bottom:10px}
+  .classCard .ccIcon{font-size:52px;font-weight:900;line-height:1;color:var(--cls-color,#ffd76a);
+    text-shadow:0 0 18px var(--cls-color,#ffd76a)}
+  .classCard .ccName{font-size:30px;font-weight:900;color:#fff}
+  .classCard .ccRow{font-size:14.5px;line-height:1.55;color:#d8ecdd;margin:6px 0}
+  .classCard .ccRow b{color:#ffe9a8}
+  .classCard .ccRow.bad b{color:#ffb3a7}
+  .chestBtnRow{display:flex;gap:10px;margin-top:12px}
+  .chestBtnRow .btn{flex:1}
   #cross{position:absolute;left:50%;top:50%;width:0;height:0;z-index:6;pointer-events:none}
   #cross i{position:absolute;background:rgba(255,255,255,.92);box-shadow:0 0 4px #000;border-radius:2px}
   #cross .t{width:2px;height:9px;left:-1px;bottom:var(--gap,7px)}
@@ -626,6 +703,7 @@ if(window.__ZOMBIE_HOT_APPLIED__){
     <div id="topbar">
       <div class="pill"><div class="lab">波次 WAVE</div><div class="val" id="waveVal">1</div></div>
       <div class="pill"><div class="lab">剩餘殭屍</div><div class="val" id="remainVal">0</div></div>
+      <div class="pill hidden" id="classPill"><div class="lab">職業</div><div class="val" id="classVal"></div></div>
       <div class="pill" id="coinPill"><div class="lab">金幣</div><div class="val" id="coinVal">0</div></div>
       <canvas id="minimap" width="168" height="168"></canvas>
     </div>
@@ -647,6 +725,10 @@ if(window.__ZOMBIE_HOT_APPLIED__){
     <div id="hitmark"><i></i><i></i><i></i><i></i></div>
     <div id="banner"><div class="big" id="bannerBig"></div><div class="sub" id="bannerSub"></div></div>
     <button id="nextBtn" class="btn green hidden" type="button">立即開始下一波</button>
+    <button id="chestBtn" class="hidden" type="button">職業抽獎箱・點我開啟</button>
+    <button id="skillBtn" class="hidden" type="button" aria-label="施放職業技能">
+      <span class="skIcon" id="skillIcon"></span><span class="skName" id="skillName"></span>
+      <span class="skCd hidden" id="skillCd"></span></button>
     <button id="netPill" class="hidden" type="button" title="點一下複製邀請碼"></button>
     <div id="teamList"></div>
     <div id="chatFeed" aria-live="polite"></div>
@@ -723,7 +805,7 @@ if(window.__ZOMBIE_HOT_APPLIED__){
           <p class="nameHint" id="nameHint" role="status"></p>
           <p class="fine" style="text-align:left;margin-top:6px">聯機支援 2–4 人合作打殭屍：開房後把邀請碼給朋友，對方在其他裝置輸入邀請碼即可加入同一房間。開遊戲會自動檢查 GitHub 上的新版本，有新版可在遊戲內直接下載套用，不用重裝。</p>
           <div class="versionRow">
-            <span id="versionTag">v2.3.0</span>
+            <span id="versionTag">v2.4.0</span>
             <button id="checkUpdateBtn" type="button">檢查更新</button>
             <span id="updateStatus" role="status"></span>
           </div>
@@ -750,8 +832,9 @@ if(window.__ZOMBIE_HOT_APPLIED__){
       <div class="menuExtra hidden" id="menuExtra">
         <ul class="howto">
           <li><b>手機操作（橫屏）</b><br>左半邊下半部任意落指就是搖桿（推到底疾跑），右半邊拖曳轉視角；左右兩顆「開火」按住連射，開火時拖曳同顆按鍵即可邊打邊拉槍；點「瞄準」切換開鏡，再點一次取消。</li>
-          <li><b>電腦操作</b><br>WASD 移動、滑鼠轉向、按住左鍵開火、按住右鍵開鏡瞄準；R 換彈、B 開商店、1–6 切槍、Shift 疾跑。</li>
-          <li><b>賺錢升級</b><br>擊殺得金幣（坦克與 Boss 給更多）。每 3 波提高升級上限，記得回商店強化。開局金幣 400，可直接買衝鋒槍（350）。</li>
+          <li><b>電腦操作</b><br>WASD 移動、滑鼠轉向、按住左鍵開火、按住右鍵開鏡瞄準；R 換彈、B 開商店、1–6 切槍、Shift 疾跑；抽到職業後按 F 或空白鍵施放技能（手機點技能按鈕）。</li>
+          <li><b>賺錢升級</b><br>擊殺得金幣（坦克與 Boss 給更多）。每 3 波提高升級上限，記得回商店強化。開局金幣 400，可直接買衝鋒槍（350）。醫療包每買一包要等 3 波才能再買，省著用。</li>
+          <li><b>職業系統</b><br>打敗第 10 波殭屍王會掉落職業抽獎箱，開啟隨機抽 1 個職業（共 10 種：醫療兵、狙擊手、工程師、狂戰士、冰霜法師、火焰兵、刺客、守護者、賭徒、時空術士），每個都有被動、主動技能與一個缺點。之後每再打敗一次殭屍王（20、30…波）可再抽一次換職業。</li>
           <li><b>聯機合作</b><br>殭屍數量與血量依人數加成；倒地後下一波復活，全員倒地才結算。金幣、商店、升級每人獨立，聯機時開商店不會暫停戰鬥。局內點右上「對話」（電腦按 T）可發快捷訊息給隊友，不用切出遊戲。</li>
         </ul>
         <div class="settings">
@@ -879,6 +962,36 @@ if(window.__ZOMBIE_HOT_APPLIED__){
       <button class="btn ghost" id="overMenuBtn" type="button" style="width:100%;margin-top:10px">回到主選單</button>
     </div>
   </div>
+  <!-- 職業抽獎箱 -->
+  <div class="overlay hidden" id="chestOverlay" role="dialog" aria-modal="true" aria-labelledby="chestTitle">
+    <div class="panel">
+      <h2 id="chestTitle" style="margin:0;font-size:clamp(24px,6vw,34px);font-weight:900;color:#ffd76a">殭屍王掉落了職業抽獎箱！</h2>
+      <p class="tagline" id="chestSub" style="text-align:center;margin-bottom:0">開啟寶箱，隨機抽取一個職業（被動＋主動技能＋一個缺點）。</p>
+      <div id="chestStage">
+        <div style="position:relative">
+          <div class="chestGlow"></div>
+          <div class="chestGraphic" id="chestGraphic">
+            <div class="lid"></div><div class="box"></div><div class="band"></div><div class="lock">?</div>
+          </div>
+        </div>
+        <div class="chestBtnRow">
+          <button class="btn ghost" id="chestLaterBtn" type="button">稍後開啟</button>
+          <button class="btn green" id="chestOpenBtn" type="button">開啟寶箱抽職業</button>
+        </div>
+      </div>
+      <div id="rouletteStage" class="hidden">
+        <div class="rouletteWrap"><div class="rouletteStrip" id="rouletteStrip"></div></div>
+        <p class="fine" id="rouletteHint">命運轉盤轉動中…</p>
+      </div>
+      <div id="classResultStage" class="hidden">
+        <div class="classCard" id="classCard"></div>
+        <div class="chestBtnRow">
+          <button class="btn ghost hidden" id="classKeepBtn" type="button">保留目前職業</button>
+          <button class="btn green" id="classEquipBtn" type="button">裝備這個職業</button>
+        </div>
+      </div>
+    </div>
+  </div>
   <!-- 版本更新對話框 -->
   <div class="overlay hidden" id="updateDialog" role="dialog" aria-modal="true" aria-labelledby="updateTitle">
     <div class="panel">
@@ -948,15 +1061,15 @@ window.__ZOMBIE_MAIN_RAN__=true;
       發版時 versionCode +1，並同步改三處：<head> 的 __ZOMBIE_BUILTIN_CODE__、
       這裡的 UPDATE.version / UPDATE.versionCode、主菜單 versionTag 預設字串。
    2. 更新 repo 根目錄的 version.json，格式：
-      {"version":"2.3.0","versionCode":8,
+      {"version":"2.4.0","versionCode":9,
        "htmlUrl":"https://raw.githubusercontent.com/dtygywf/zombie-shooter/main/game.html",
-       "apkUrl":"https://github.com/dtygywf/zombie-shooter/releases/download/v2.3.0/zombie-shooter.apk",
+       "apkUrl":"https://github.com/dtygywf/zombie-shooter/releases/download/v2.4.0/zombie-shooter.apk",
        "notes":"更新說明，一行一項"}
    3. 玩家開遊戲會自動讀 checkUrl 的 version.json；versionCode 比本機大就跳
       更新視窗，按「立即下載更新」下載 game.html 存入 localStorage 並重新
       載入套用（熱更新，不用重裝 APK）。沒有 htmlUrl 時改開 apkUrl 外部下載。
    版本比較用 versionCode 數字，不要只改 version 字串。 */
-var UPDATE={version:"2.3.0",versionCode:8,
+var UPDATE={version:"2.4.0",versionCode:9,
   checkUrl:"https://raw.githubusercontent.com/dtygywf/zombie-shooter/main/version.json",
   downloadUrl:"https://github.com/dtygywf/zombie-shooter/releases"};
 /* ================= 資料 ================= */
@@ -991,6 +1104,66 @@ var UPGRADES=[
 ];
 function upCost(u,lvl){return Math.round(u.base*Math.pow(u.growth,lvl)/5)*5;}
 function upCap(wave){return Math.ceil(wave/3);}
+
+/* ================= 職業系統（10 職業） =================
+   打敗殭屍王（第 10/20/30…波）掉落職業抽獎箱，開啟隨機抽 1 個。
+   每個職業：被動 + 主動技能（冷卻，HUD 技能按鈕 / F / 空白鍵）+ 明確缺點。 */
+var CLASSES=[
+ {id:"medic",name:"醫療兵",icon:"✚",color:"#37d67a",cd:25,
+  passive:"治療光環：自己與身邊隊友緩慢回復生命",
+  activeName:"緊急治療",active:"立即回復自己 45 點、附近隊友 30 點生命",
+  drawback:"移動速度 -10%、槍械傷害 -10%"},
+ {id:"sniper",name:"狙擊手",icon:"⊕",color:"#57c7e3",cd:30,
+  passive:"爆頭傷害大幅提升（3.2 倍），開鏡散佈極小、非常穩定",
+  activeName:"鷹眼",active:"6 秒透視標記所有殭屍（隔牆可見），殭屍動作變慢",
+  drawback:"腰射散佈大增、換彈速度 -25%"},
+ {id:"engineer",name:"工程師",icon:"⚙",color:"#ffb84d",cd:35,
+  passive:"商店全部商品 8 折",
+  activeName:"部署炮台",active:"在腳邊部署自動炮台 25 秒，自動射擊附近殭屍",
+  drawback:"自身槍械傷害 -15%"},
+ {id:"berserker",name:"狂戰士",icon:"⚔",color:"#ff5340",cd:28,
+  passive:"擊殺疊加狂怒層數（攻速與傷害提升）並吸血回復",
+  activeName:"狂怒",active:"6 秒射速與移動速度大增",
+  drawback:"受到的傷害 +20%"},
+ {id:"frost",name:"冰霜法師",icon:"❄",color:"#8fe3ff",cd:26,
+  passive:"子彈附帶緩速，命中殭屍移動變慢",
+  activeName:"冰霜新星",active:"凍結周圍殭屍 2.5 秒並造成傷害（對殭屍王凍結減半）",
+  drawback:"射速 -15%"},
+ {id:"flame",name:"火焰兵",icon:"♨",color:"#ff8a3c",cd:24,
+  passive:"子彈點燃殭屍，持續燃燒掉血",
+  activeName:"烈焰火環",active:"擊退並點燃周圍殭屍",
+  drawback:"遠距離傷害大幅衰減（貼身最強）"},
+ {id:"assassin",name:"刺客",icon:"☾",color:"#b18cff",cd:22,
+  passive:"背後攻擊暴擊 2.5 倍；腳步安靜，殭屍較不會優先盯上你",
+  activeName:"影遁衝刺",active:"向前衝刺並隱身 3 秒，殭屍失去目標",
+  drawback:"生命上限 -20%"},
+ {id:"guardian",name:"守護者",icon:"⛨",color:"#ffd76a",cd:32,
+  passive:"能量護盾自動再生，格擋一半受到的傷害",
+  activeName:"聖光護罩",active:"5 秒大幅減傷，自己與附近隊友一起受保護",
+  drawback:"移動速度 -15%、金幣獲取 -10%"},
+ {id:"gambler",name:"賭徒",icon:"⚄",color:"#ff6bd5",cd:20,
+  passive:"隨機暴擊、擊殺有機會掉落額外金幣",
+  activeName:"幸運輪盤",active:"隨機獲得金幣/治療/加速/護盾等增益（偶爾小懲罰）",
+  drawback:"傷害浮動很大，偶爾會卡彈"},
+ {id:"chrono",name:"時空術士",icon:"◷",color:"#6be8c9",cd:30,
+  passive:"技能冷卻 -20%；受傷後短暫加速逃離",
+  activeName:"時間倒流",active:"回到 4 秒前的位置與生命值",
+  drawback:"槍械傷害 -10%、商店價格 +10%"}
+];
+function classById(id){
+  for(var i=0;i<CLASSES.length;i++)if(CLASSES[i].id===id)return CLASSES[i];
+  return null;
+}
+function myClass(){return (typeof G!=="undefined"&&G)?classById(G.cls):null;}
+function isCls(id){return typeof G!=="undefined"&&G&&G.cls===id;}
+/* 商店價格倍率：工程師 8 折、時空術士 +10% */
+function priceMult(){return isCls("engineer")?0.8:(isCls("chrono")?1.1:1);}
+function shopPrice(base){return Math.max(5,Math.round(base*priceMult()/5)*5);}
+/* 生命上限：基礎 + 升級，刺客 -20% */
+function calcMaxHp(){
+  var base=100+G.up.hp*25;
+  return Math.round(base*(isCls("assassin")?0.8:1));
+}
 
 /* ================= 地圖 ================= */
 var MW=21,MH=17,map=[];
@@ -1049,14 +1222,40 @@ function newGame(){
     aiming:false,adsT:0,zoom:1,kickPitch:0,kickYaw:0,bloom:0,
     swayX:0,swayY:0,lookVelX:0,lookVelY:0,prevAngle:-Math.PI/2,prevPitch:0,
     muzzleScreen:{x:0,y:0},
-    time:0,menuAngle:0,lastHurtFx:-9,lastCoinBump:-9,lastGroan:-9,downed:false,guestRemain:0
+    time:0,menuAngle:0,lastHurtFx:-9,lastCoinBump:-9,lastGroan:-9,downed:false,guestRemain:0,
+    /* 職業系統狀態 */
+    cls:null,skillCd:0,skillCdMax:1,reloadTotal:0,
+    eagleT:0,eagleSlowT:0,rageT:0,rateBuffT:0,invisT:0,shieldT:0,shieldHp:0,lastHurtAt:-99,
+    speedBoostT:0,berserkStacks:0,berserkT:0,jamT:0,
+    medkitLastWave:-99,chestPending:false,chestWave:0,lastChestWave:0,
+    turrets:[],remoteTurrets:[],fxRings:[],history:[],histTimer:0,lastRoar:-9,auraFxT:0
   };
   WEAPONS.forEach(function(w){G.ammo[w.id]=w.mag;});
 }
 newGame();
 function weapon(){for(var i=0;i<WEAPONS.length;i++)if(WEAPONS[i].id===G.cur)return WEAPONS[i];return WEAPONS[0];}
-function dmgMult(){return 1+G.up.damage*0.15;}
-function moneyMult(){return 1+G.up.money*0.25;}
+function dmgMult(){
+  var m=1+G.up.damage*0.15;
+  if(isCls("medic"))m*=0.9;
+  if(isCls("engineer"))m*=0.85;
+  if(isCls("chrono"))m*=0.9;
+  if(isCls("berserker"))m*=1+G.berserkStacks*0.03;
+  return m;
+}
+function moneyMult(){
+  var m=1+G.up.money*0.25;
+  if(isCls("guardian"))m*=0.9;
+  return m;
+}
+/* 實際射擊間隔：狂戰士層數/狂怒/賭徒增益加速，冰霜法師射速 -15% */
+function effRate(w){
+  var r=w.rate;
+  if(isCls("frost"))r*=1.15;
+  if(isCls("berserker"))r/=1+G.berserkStacks*0.04;
+  if(G.rageT>0)r/=1.6;
+  if(G.rateBuffT>0)r/=1.5;
+  return r;
+}
 /* 含後座偏移的實際視角（渲染與命中判定共用，準星中心即彈著點） */
 function viewAngle(){return G.angle+G.kickYaw;}
 function viewPitch(){return G.pitch+G.kickPitch;}
@@ -1066,6 +1265,7 @@ function easeOut(t){return 1-Math.pow(1-t,3);}
 function currentSpread(){
   var w=weapon();
   var base=w.spread*(G.adsT>0.5?0.32:1.75);
+  if(isCls("sniper"))base*=G.adsT>0.5?0.45:1.8; // 狙擊手：開鏡極穩、腰射很飄
   return base*(1+G.bloom*1.6)+G.moving*(G.adsT>0.5?0.004:0.012);
 }
 /* ================= 操作設定（靈敏度 / 按鍵大小 / 透明度 / 震動） ================= */
@@ -1146,7 +1346,7 @@ function tone(freq,dur,type,vol,slideTo,delaySec,verbAmt){
   o.connect(g);g.connect(outNode(0,verbAmt||0,0));o.start(t);o.stop(t+dur+0.02);
 }
 var noiseBuf=null;
-function noiseBurst(dur,vol,filterFreq,filterType,delaySec,verbAmt,echoAmt){
+function noiseBurst(dur,vol,filterFreq,filterType,delaySec,verbAmt,echoAmt,q){
   if(muted||!audio())return;
   var t=AC.currentTime+(delaySec||0);
   if(!noiseBuf){
@@ -1157,6 +1357,7 @@ function noiseBurst(dur,vol,filterFreq,filterType,delaySec,verbAmt,echoAmt){
   var src=AC.createBufferSource();src.buffer=noiseBuf;
   src.playbackRate.value=0.9+Math.random()*0.25;
   var f=AC.createBiquadFilter();f.type=filterType||"lowpass";f.frequency.value=filterFreq||2400;
+  if(q)f.Q.value=q;
   var g=AC.createGain();
   g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(0.001,t+dur);
   src.connect(f);f.connect(g);g.connect(outNode(0,verbAmt||0,echoAmt||0));
@@ -1171,6 +1372,52 @@ var GUN_SOUND={
   sniper: {crack:0.42,crackF:1600,crackV:0.66,body:110,bodyV:0.45,mech:0.42, verb:0.55,echo:0.55},
   lmg:    {crack:0.09,crackF:2600,crackV:0.38,body:150,bodyV:0.24,mech:0.028,verb:0.18,echo:0}
 };
+/* 殭屍人聲合成（WebAudio 程序合成，無版權音檔、離線可用）：
+   鋸齒波聲帶 + 失真 + 共振峰帶通掃頻 + 氣聲噪聲，模擬嘶啞喉音。 */
+var distCurve=null;
+function zombieVoice(o){
+  if(muted||!audio())return;
+  var t=AC.currentTime+(o.delay||0),dur=o.dur||0.8;
+  if(!distCurve){
+    distCurve=new Float32Array(256);
+    for(var i=0;i<256;i++){var x=i/128-1;distCurve[i]=Math.tanh(x*2.6);}
+  }
+  var shaper=AC.createWaveShaper();shaper.curve=distCurve;
+  var formant=AC.createBiquadFilter();formant.type="bandpass";formant.Q.value=5.5;
+  formant.frequency.setValueAtTime(o.formant||520,t);
+  formant.frequency.exponentialRampToValueAtTime(Math.max(120,(o.formant||520)*0.45),t+dur);
+  var g=AC.createGain();
+  g.gain.setValueAtTime(0.0001,t);
+  g.gain.exponentialRampToValueAtTime(Math.max(0.001,o.vol||0.2),t+Math.min(0.09,dur*0.2));
+  g.gain.setValueAtTime(Math.max(0.001,o.vol||0.2),t+dur*0.55);
+  g.gain.exponentialRampToValueAtTime(0.001,t+dur);
+  shaper.connect(formant);formant.connect(g);g.connect(outNode(0,o.verb!==undefined?o.verb:0.35,0));
+  var osc=AC.createOscillator();osc.type="sawtooth";
+  osc.frequency.setValueAtTime(o.f0||110,t);
+  osc.frequency.exponentialRampToValueAtTime(Math.max(30,o.f1||60),t+dur);
+  var osc2=AC.createOscillator();osc2.type="square";
+  osc2.frequency.setValueAtTime((o.f0||110)*0.5,t);
+  osc2.frequency.exponentialRampToValueAtTime(Math.max(24,(o.f1||60)*0.5),t+dur);
+  var g2=AC.createGain();g2.gain.value=0.55;
+  osc.connect(shaper);osc2.connect(g2);g2.connect(shaper);
+  /* 喉音顫動 */
+  var lfo=AC.createOscillator();lfo.type="sine";lfo.frequency.value=o.wobble||11;
+  var lfoG=AC.createGain();lfoG.gain.value=(o.f0||110)*0.16;
+  lfo.connect(lfoG);lfoG.connect(osc.frequency);
+  osc.start(t);osc2.start(t);lfo.start(t);
+  osc.stop(t+dur+0.05);osc2.stop(t+dur+0.05);lfo.stop(t+dur+0.05);
+  /* 氣聲 */
+  noiseBurst(dur*0.9,(o.vol||0.2)*0.32,900,"bandpass",o.delay||0,0.3,0,1.2);
+}
+function distVol(dist,maxVol,range){
+  return Math.max(0,maxVol*(1-dist/(range||13)));
+}
+/* 金屬機械聲：高 Q 帶通噪聲 + 金屬泛音 */
+function metalClick(delay,vol,freq){
+  noiseBurst(0.035,vol,freq,"bandpass",delay,0.08,0,9);
+  tone(freq*1.72,0.055,"triangle",vol*0.32,freq*1.2,delay,0.05);
+  noiseBurst(0.02,vol*0.6,7200,"highpass",delay,0.04,0);
+}
 var SFX={
   shoot:function(id){
     var g=GUN_SOUND[id]||GUN_SOUND.rifle;
@@ -1193,10 +1440,70 @@ var SFX={
     tone(1568,0.2,"sine",0.13,null,0.16);},
   deny:function(){tone(200,0.18,"square",0.09,140);},
   hurt:function(){tone(160,0.2,"sawtooth",0.18,70);noiseBurst(0.15,0.16,600,"lowpass",0,0.15,0);},
-  reload:function(){
-    noiseBurst(0.05,0.15,4200,"bandpass");tone(480,0.05,"square",0.06,280);
-    noiseBurst(0.05,0.17,3600,"bandpass",0.24);tone(680,0.05,"square",0.07,400,0.24);
-    noiseBurst(0.06,0.19,4800,"bandpass",0.48);
+  /* 換彈三段金屬聲，與換彈動畫時間同步：卸彈匣 → 插入彈匣 → 拉栓上膛 */
+  reload:function(dur,gunId){
+    var d=Math.max(0.5,dur||1.2);
+    var heavy=(gunId==="lmg"||gunId==="sniper")?1.25:1;
+    metalClick(0,0.20*heavy,2600);                                   // 彈匣卡榫釋放
+    noiseBurst(0.09,0.10,1800,"bandpass",0.03,0.05,0,2);            // 彈匣抽出摩擦
+    metalClick(d*0.16,0.13*heavy,1700);                              // 舊彈匣卸下
+    noiseBurst(0.07,0.07,900,"bandpass",d*0.30,0.04,0,1.5);         // 衣物/手套摩擦
+    metalClick(d*0.46,0.24*heavy,2100);                              // 新彈匣插入撞擊
+    tone(190,0.07,"sine",0.14*heavy,90,d*0.46,0.06);                 // 彈匣座低頻
+    metalClick(d*0.52,0.15,3200);                                    // 彈匣卡榫咬合
+    if(gunId==="shotgun"){
+      noiseBurst(0.10,0.16,2400,"bandpass",d*0.66,0.06,0,3);        // 泵動後拉
+      metalClick(d*0.84,0.22,2400);                                  // 泵動前推上膛
+    }else{
+      noiseBurst(0.08,0.13,3000,"bandpass",d*0.70,0.05,0,3);        // 拉栓後拉
+      metalClick(d*0.86,0.26*heavy,2900);                            // 槍機復進上膛
+    }
+    metalClick(d*0.97,0.12,3800);                                    // 保險/就緒輕響
+  },
+  /* 殭屍死亡：低沉嘶啞哀嚎下墜 + 倒地悶響，依距離衰減 */
+  zombieDie:function(dist,type){
+    var boss=type==="boss";
+    var vol=distVol(dist,boss?0.55:0.34,boss?20:14);
+    if(vol<0.012)return;
+    zombieVoice({f0:boss?130:175,f1:boss?34:42,dur:boss?1.5:0.85,vol:vol,
+      formant:boss?420:640,wobble:boss?7:13,verb:0.45});
+    noiseBurst(0.22,vol*0.55,420,"lowpass",boss?0.55:0.34,0.25,0);  // 身體倒地
+    tone(boss?64:78,0.3,"sine",vol*0.6,34,boss?0.55:0.34,0.2);
+  },
+  /* 殭屍嘶吼：生成/Boss 出現/靠近玩家時觸發，依距離衰減 */
+  zombieRoar:function(dist,type,big){
+    var boss=type==="boss"||big;
+    var vol=distVol(dist,boss?0.6:0.30,boss?22:13);
+    if(vol<0.012)return;
+    zombieVoice({f0:boss?82:118,f1:boss?46:66,dur:boss?1.5:0.85,vol:vol,
+      formant:boss?380:540,wobble:boss?8:12,verb:0.5});
+    if(boss)zombieVoice({f0:55,f1:38,dur:1.5,vol:vol*0.7,formant:260,wobble:6,verb:0.5,delay:0.05});
+  },
+  zombieGroan:function(dist){
+    var vol=distVol(dist,0.13,11);
+    if(vol<0.01)return;
+    zombieVoice({f0:88+Math.random()*36,f1:52,dur:0.55,vol:vol,formant:460,wobble:9,verb:0.3});
+  },
+  chestDrop:function(){
+    tone(392,0.16,"triangle",0.16,null,0,0.4);tone(523,0.16,"triangle",0.16,null,0.12,0.4);
+    tone(659,0.16,"triangle",0.16,null,0.24,0.4);tone(784,0.42,"triangle",0.2,null,0.36,0.5);
+    noiseBurst(0.3,0.08,6000,"highpass",0.36,0.4,0);
+  },
+  rouletteTick:function(){metalClick(0,0.10,3400);},
+  classReveal:function(){
+    [523,659,784,1046,1318].forEach(function(f,i){tone(f,0.34,"triangle",0.16,null,i*0.1,0.45);});
+    noiseBurst(0.5,0.07,7000,"highpass",0.1,0.5,0);
+  },
+  skill:function(id){
+    if(id==="frost"){noiseBurst(0.5,0.22,5200,"highpass",0,0.4,0);tone(1568,0.5,"sine",0.12,784,0,0.4);}
+    else if(id==="flame"){noiseBurst(0.55,0.3,900,"lowpass",0,0.3,0);tone(120,0.5,"sawtooth",0.12,60,0,0.3);}
+    else if(id==="medic"||id==="guardian"){tone(784,0.4,"sine",0.15,1174,0,0.45);tone(1174,0.5,"sine",0.11,1568,0.12,0.45);}
+    else if(id==="assassin"){noiseBurst(0.28,0.18,2600,"bandpass",0,0.25,0,2);}
+    else if(id==="chrono"){tone(1318,0.55,"sine",0.14,392,0,0.5);noiseBurst(0.4,0.08,4000,"bandpass",0,0.4,0,4);}
+    else if(id==="berserker"){zombieVoice({f0:150,f1:80,dur:0.7,vol:0.22,formant:700,wobble:14,verb:0.3});}
+    else if(id==="engineer"){metalClick(0,0.2,2200);metalClick(0.14,0.2,2800);tone(880,0.12,"square",0.07,1174,0.24);}
+    else if(id==="gambler"){tone(1046,0.1,"square",0.09);tone(1318,0.1,"square",0.09,null,0.09);tone(1568,0.22,"square",0.09,null,0.18);}
+    else{tone(1174,0.35,"sine",0.12,1760,0,0.4);}
   },
   empty:function(){noiseBurst(0.03,0.12,6000,"highpass");tone(900,0.04,"square",0.06,600);},
   horn:function(){tone(196,0.5,"sawtooth",0.14,null,0,0.4);tone(147,0.7,"sawtooth",0.14,null,0.24,0.4);},
@@ -1254,8 +1561,23 @@ function spawnZombie(type){
     reward:Math.round(base.reward*(1+(w-1)*0.04)),
     scale:base.scale,radius:base.radius,
     walk:Math.random()*6.28,attackCd:0,flash:0,dying:0,path:[],pathTimer:Math.random()*0.4,
-    groan:2+Math.random()*6,sepX:0,sepY:0,los:true,losTimer:Math.random()*0.15
+    groan:2+Math.random()*6,sepX:0,sepY:0,los:true,losTimer:Math.random()*0.15,
+    slowT:0,frozenT:0,burnT:0,burnDps:0,burnTick:0,burnOwner:null,face:0,deathSfx:false
   });
+  /* 生成嘶吼：Boss 必吼（大聲），一般殭屍靠近時隨機吼（全域冷卻防洗版） */
+  var sdist=Math.hypot(G.zombies[G.zombies.length-1].x-G.px,G.zombies[G.zombies.length-1].y-G.py);
+  if(type==="boss"){
+    SFX.zombieRoar(sdist,"boss",true);G.lastRoar=G.time;
+    banner("殭屍王降臨！","打敗牠掉落職業抽獎箱");
+  }else if(sdist<9.5&&Math.random()<0.4&&G.time-G.lastRoar>2.4){
+    G.lastRoar=G.time;SFX.zombieRoar(sdist,type,false);
+  }
+}
+/* 殭屍死亡音效（每隻只播一次，依與玩家距離衰減） */
+function playZombieDeath(z){
+  if(!z||z.deathSfx)return;
+  z.deathSfx=true;
+  SFX.zombieDie(Math.hypot(z.x-G.px,z.y-G.py),z.type);
 }
 /* BFS 尋路（重用 typed array，避免每幀配置物件與 shift） */
 var bfsPrev=new Int16Array(MW*MH),bfsSeen=new Uint8Array(MW*MH),bfsQ=new Int16Array(MW*MH);
@@ -1306,10 +1628,14 @@ function collideCircle(x,y,r){
 var firing=false,keys={};
 function tryShoot(now){
   if(G.state!=="playing"&&G.state!=="intermission")return;
-  if(G.downed||shopOpen||pauseOpen)return;
+  if(G.downed||shopOpen||pauseOpen||chestOpen)return;
   var w=weapon();
-  if(G.reloading>0)return;
-  if(now-G.lastShot<w.rate)return;
+  if(G.reloading>0||G.jamT>0)return;
+  if(now-G.lastShot<effRate(w))return;
+  if(isCls("gambler")&&Math.random()<0.025){ /* 賭徒缺點：偶爾卡彈 */
+    G.jamT=0.9;G.lastShot=now;SFX.empty();metalClick(0.12,0.16,2400);
+    addFloater(G.px,G.py,1.1,"卡彈！","#ff6bd5",16);updateHUD();return;
+  }
   if(G.ammo[w.id]<=0){SFX.empty();G.lastShot=now;startReload();return;}
   G.lastShot=now;G.ammo[w.id]--;
   if(typeof NET!=="undefined"&&NET&&NET.mode!=="solo"&&NET.started)
@@ -1378,19 +1704,34 @@ function pelletHit(w){
     var cy=H/2+spreadY;
     if(cy<top||cy>bottom)continue;
     var frac=(cy-top)/size; // 0 頭頂 → 1 腳底
-    var zoneMult=frac<0.20?2.0:(frac>0.72?0.75:1.0);
+    var headshot=frac<0.20;
+    var zoneMult=headshot?(isCls("sniper")?3.2:2.0):(frac>0.72?0.75:1.0);
     var falloff=w.id==="shotgun"?Math.max(0.35,1-t.dist*0.09):1;
+    if(isCls("flame")&&t.dist>4.5)falloff*=Math.max(0.3,1-(t.dist-4.5)*0.11); // 火焰兵遠距衰減
     var dmg=w.dmg*dmgMult()*zoneMult*falloff*(0.9+Math.random()*0.2);
+    var classCrit=false;
+    if(isCls("assassin")&&t.z.face!==undefined){
+      /* 背後攻擊：殭屍面向與「殭屍→我」方向夾角大 = 我在牠背後 */
+      var toMe=Math.atan2(G.py-t.z.y,G.px-t.z.x);
+      if(Math.abs(angleDiff(toMe,t.z.face))>2.1){dmg*=2.5;classCrit=true;}
+    }
+    if(isCls("gambler")){
+      dmg*=0.6+Math.random()*1.0; /* 賭徒傷害浮動大 */
+      if(Math.random()<0.18){dmg*=2.2;classCrit=true;}
+    }
+    if(classCrit)headshot=true;
     if(typeof NET!=="undefined"&&NET&&NET.mode==="guest"){
       // guest：命中送 host 判定，本地先給打擊回饋，擊殺金幣等 host 確認
       t.z.flash=1;
       spawnParticles(t.z.x,t.z.y,0.62*t.z.scale,frac<0.20?10:6,frac<0.20?"#ffd76a":"#8fd14f");
       addFloater(t.z.x,t.z.y,0.95*t.z.scale,Math.round(dmg)+(frac<0.20?" 爆頭!":""),frac<0.20?"#ffd76a":"#ffffff",frac<0.20?17:13);
-      NET.send({t:"hit",zid:t.z.id,dmg:Math.round(dmg*10)/10,crit:frac<0.20});
+      NET.send({t:"hit",zid:t.z.id,dmg:Math.round(dmg*10)/10,crit:headshot,cls:G.cls||undefined});
+      applyHitFxLocal(t.z);
     }else{
-      damageZombie(t.z,dmg,frac<0.20,NET?NET.myId:null);
+      damageZombie(t.z,dmg,headshot,NET?NET.myId:null);
+      applyHitFxHost(t.z,G.cls,NET?NET.myId:null);
     }
-    hit=true;if(frac<0.20)crit=true;
+    hit=true;if(headshot)crit=true;
     end={x:t.z.x,y:t.z.y,z:(1-frac)*t.z.scale};
     if(t.z.dying>0)kill=true;
     if(!w.pierce)break;
@@ -1412,7 +1753,14 @@ function damageZombie(z,dmg,crit,shooterId){
   addFloater(z.x,z.y,0.95*z.scale,Math.round(dmg)+(crit?" 爆頭!":""),crit?"#ffd76a":"#ffffff",crit?17:13);
   if(z.hp<=0&&z.dying<=0){
     z.dying=0.5;
+    playZombieDeath(z);
     spawnParticles(z.x,z.y,0.5*z.scale,16,"#6fae3f");
+    if(z.type==="boss"&&G.wave%10===0){
+      /* 殭屍王被擊敗：掉落職業抽獎箱（房主判定並通知所有人，各自抽自己的） */
+      if(typeof NET!=="undefined"&&NET&&NET.mode==="host"&&NET.started)
+        NET.send({t:"chest",wave:G.wave,x:+z.x.toFixed(2),y:+z.y.toFixed(2)},1);
+      dropChest(G.wave,z.x,z.y);
+    }
     if(typeof NET!=="undefined"&&NET&&NET.mode==="host"&&shooterId&&shooterId!==NET.myId){
       // 隊友擊殺：金幣歸擊殺者，由 host 廣播確認
       var sp=NET.players[shooterId];if(sp)sp.kills=(sp.kills||0)+1;
@@ -1422,6 +1770,11 @@ function damageZombie(z,dmg,crit,shooterId){
       G.kills++;
       if(typeof NET!=="undefined"&&NET&&NET.players[NET.myId])NET.players[NET.myId].kills=G.kills;
       var gain=Math.round(z.reward*moneyMult());
+      if(isCls("gambler")&&Math.random()<0.35)gain+=Math.round(25*moneyMult());
+      if(isCls("berserker")){
+        G.berserkStacks=Math.min(10,G.berserkStacks+1);G.berserkT=6;
+        if(!G.downed)G.hp=Math.min(G.maxHp,G.hp+5); /* 吸血 */
+      }
       G.coins+=gain;G.earned+=gain;
       addFloater(z.x,z.y,1.15*z.scale,"+"+gain+" 金幣","#ffd76a",18);
       SFX.kill();hapticKill(performance.now());
@@ -1432,7 +1785,8 @@ function damageZombie(z,dmg,crit,shooterId){
 function startReload(){
   var w=weapon();
   if(G.reloading>0||G.ammo[w.id]>=w.mag)return;
-  G.reloading=w.reload/1000;SFX.reload();updateHUD();
+  var dur=w.reload/1000*(isCls("sniper")?1.25:1); /* 狙擊手缺點：換彈慢 */
+  G.reloading=dur;G.reloadTotal=dur;SFX.reload(dur,w.id);updateHUD();
 }
 function switchWeapon(id){
   if(!G.owned[id]||G.cur===id)return;
@@ -1448,6 +1802,15 @@ function cycleWeapon(){
 }
 function hurtPlayer(dmg){
   if(G.state!=="playing"||G.downed)return;
+  if(G.invisT>0||chestOpen)return; /* 影遁隱身 / 開箱演出中不受傷 */
+  if(isCls("berserker"))dmg*=1.2; /* 狂戰士缺點：受傷 +20% */
+  if(G.shieldT>0)dmg*=0.2;        /* 聖光護罩減傷 */
+  if(isCls("guardian")&&G.shieldHp>0){ /* 護盾格擋一半傷害 */
+    var absorbed=Math.min(G.shieldHp,dmg*0.5);
+    G.shieldHp-=absorbed;dmg-=absorbed;
+  }
+  G.lastHurtAt=G.time;
+  if(isCls("chrono"))G.speedBoostT=2; /* 受傷後加速 */
   G.hp-=dmg;
   if(G.time-G.lastHurtFx>0.22){
     G.lastHurtFx=G.time;G.hurt=1;G.shake=Math.min(6,G.shake+3);SFX.hurt();vibrate(35);
@@ -1467,7 +1830,7 @@ function hurtPlayer(dmg){
   }
 }
 function gameOver(){
-  closeChatPanel();
+  closeChatPanel();hideChestUi();
   G.state="over";resetInputs();G.aiming=false;aimToggle=false;syncAimBtn();
   shopOpen=false;pauseOpen=false;show("shop",false);show("pause",false);
   if(document.pointerLockElement)document.exitPointerLock();
@@ -1487,10 +1850,11 @@ function gameOver(){
       var li=document.createElement("li");
       var nm=document.createElement("span");
       var nameSpan=document.createElement("span");
+      var rCls=classById(pl.cls);
       if(isVipIdentity(pl.name,pl.vip,pl.vipProof)){
         nameSpan.className="vipName";
-        nameSpan.textContent="♛ "+pl.name;
-      }else nameSpan.textContent=pl.name;
+        nameSpan.textContent="♛ "+(rCls?rCls.icon+" ":"")+pl.name;
+      }else nameSpan.textContent=(rCls?rCls.icon+" ":"")+pl.name;
       nm.appendChild(nameSpan);
       nm.appendChild(document.createTextNode(
         (pl.id===NET.myId?"（你）":"")+(pl.host?"・房主":"")));
@@ -1650,6 +2014,9 @@ function render(now){
   });
   for(var szj=0;szj<sortedZ.length;szj++)drawZombie(sortedZ[szj],now);
   if(typeof NET!=="undefined"&&NET&&NET.mode!=="solo")drawRemotePlayers(now);
+  drawTurrets(now);
+  drawFxRings();
+  if(G.eagleT>0)drawEagleMarks(now); /* 鷹眼透視標記（技能效果，刻意隔牆可見） */
   drawTracers();
   drawParticles();
   drawFloaters();
@@ -1657,6 +2024,104 @@ function render(now){
   if(now-lastMmDraw>100){lastMmDraw=now;drawMinimap();}
 }
 var spriteCv=document.createElement("canvas"),spriteCtx=spriteCv.getContext("2d");
+/* 地面橢圓陰影（逐欄深度遮擋）：只畫在牆面 z-buffer 比實體遠的欄位，
+   實體完全在牆後時陰影完全不可見，不會再透牆畫到牆面上。 */
+function drawGroundShadow(sx,bottom,rx,ry,depth,alpha){
+  if(rx<1||bottom<-ry||bottom>H+ry)return;
+  ctx.fillStyle="rgba(0,0,0,"+(alpha||0.4)+")";
+  var x0=Math.max(0,Math.floor(sx-rx)),x1=Math.min(W,Math.ceil(sx+rx));
+  var step=Math.max(2,stripW);
+  for(var x=x0;x<x1;x+=step){
+    var col=Math.floor((x+step/2)/stripW);
+    if(col<0||col>=depthBuf.length)continue;
+    if(depthBuf[col]<depth-0.28)continue; /* 這一欄牆比實體近 → 陰影被擋住 */
+    var f=(x+step/2-sx)/rx;
+    if(f<=-1||f>=1)continue;
+    var hh=ry*Math.sqrt(1-f*f);
+    if(hh<0.6)continue;
+    ctx.fillRect(x,bottom-hh,step+1,hh*2);
+  }
+}
+/* 地面技能光環（逐段深度遮擋，不透牆） */
+function drawFxRings(){
+  if(!G.fxRings||!G.fxRings.length)return;
+  G.fxRings.forEach(function(r){
+    var proj=project(r.x,r.y);
+    if(!proj)return;
+    var curR=r.maxR*(1-Math.pow(1-Math.min(1,r.t/r.dur),2));
+    var rx=focal*curR/proj.depth,ry=rx*0.30;
+    var alpha=Math.max(0,0.75*(1-r.t/r.dur));
+    ctx.strokeStyle=r.color;ctx.globalAlpha=alpha;ctx.lineWidth=Math.max(2,rx*0.035);
+    var segs=44;
+    for(var i=0;i<segs;i++){
+      var a1=i/segs*6.283,a2=(i+1)/segs*6.283;
+      var mx=proj.sx+Math.cos((a1+a2)/2)*rx;
+      var col=Math.floor(mx/stripW);
+      if(col>=0&&col<depthBuf.length&&depthBuf[col]<proj.depth-0.28)continue;
+      ctx.beginPath();
+      ctx.ellipse(proj.sx,proj.bottom,rx,ry,0,a1,a2);
+      ctx.stroke();
+    }
+    ctx.globalAlpha=1;
+  });
+}
+/* 工程師炮台（自己的 + 房主同步來的隊友炮台） */
+function drawTurrets(now){
+  var list=(G.turrets||[]).concat(G.remoteTurrets||[]);
+  list.forEach(function(t){
+    var proj=project(t.x,t.y);
+    if(!proj)return;
+    var size=focal/proj.depth*0.52;
+    if(size<7)return;
+    var w=size,h=size,bottom=proj.bottom,sx=proj.sx-w/2;
+    if(sx>W||sx+w<0||bottom<0||bottom-h>H)return;
+    drawGroundShadow(proj.sx,bottom,w*0.46,Math.max(2,size*0.05),proj.depth,0.42);
+    var col=Math.floor(proj.sx/stripW);
+    if(col>=0&&col<depthBuf.length&&depthBuf[col]<proj.depth-0.28)return; /* 被牆擋住 */
+    var u=size/100;
+    ctx.save();ctx.translate(proj.sx,bottom);ctx.scale(u,u);
+    ctx.fillStyle="#2c333a"; /* 三腳架 */
+    ctx.strokeStyle="#23282c";ctx.lineWidth=7;ctx.lineCap="round";
+    ctx.beginPath();ctx.moveTo(0,-34);ctx.lineTo(-30,0);ctx.stroke();
+    ctx.beginPath();ctx.moveTo(0,-34);ctx.lineTo(30,0);ctx.stroke();
+    ctx.beginPath();ctx.moveTo(0,-34);ctx.lineTo(0,-2);ctx.stroke();
+    ctx.fillStyle="#394148";roundRect(ctx,-26,-72,52,42,9);ctx.fill(); /* 炮身 */
+    ctx.fillStyle="#ffb84d";ctx.fillRect(-26,-72,52,7);
+    var rel=angleDiff(t.angle||0,Math.atan2(G.py-t.y,G.px-t.x));
+    var bx=Math.sin(rel)*34;
+    ctx.strokeStyle="#1c2228";ctx.lineWidth=10;
+    ctx.beginPath();ctx.moveTo(bx*0.3,-56);ctx.lineTo(bx,-62);ctx.stroke(); /* 炮管朝向 */
+    ctx.fillStyle=(Math.sin(now*0.012)>0)?"#ff5340":"#7a2018"; /* 警示燈 */
+    ctx.beginPath();ctx.arc(0,-80,5,0,6.29);ctx.fill();
+    ctx.restore();
+    /* 剩餘時間條 */
+    if(t.life!==undefined&&t.maxLife){
+      var bw=Math.min(64,w),bx2=proj.sx-bw/2,by=bottom-h-9;
+      ctx.fillStyle="rgba(0,0,0,.65)";ctx.fillRect(bx2-1,by-1,bw+2,6);
+      ctx.fillStyle="#ffb84d";ctx.fillRect(bx2,by,bw*Math.max(0,Math.min(1,t.life/t.maxLife)),4);
+    }
+  });
+}
+/* 鷹眼標記：菱形 + 血條，隔牆可見（主動技能效果） */
+function drawEagleMarks(now){
+  ctx.save();
+  G.zombies.forEach(function(z){
+    if(z.dying>0)return;
+    var proj=project(z.x,z.y);
+    if(!proj)return;
+    var size=focal/proj.depth*z.scale;
+    var cy=proj.bottom-size*0.55;
+    var r=Math.max(7,Math.min(20,size*0.16))*(1+Math.sin(now*0.01)*0.12);
+    ctx.strokeStyle=z.type==="boss"?"#ff2213":"#57c7e3";ctx.lineWidth=2.4;
+    ctx.beginPath();
+    ctx.moveTo(proj.sx,cy-r);ctx.lineTo(proj.sx+r,cy);ctx.lineTo(proj.sx,cy+r);ctx.lineTo(proj.sx-r,cy);
+    ctx.closePath();ctx.stroke();
+    ctx.fillStyle="rgba(0,0,0,.6)";ctx.fillRect(proj.sx-17,cy+r+4,34,5);
+    ctx.fillStyle=z.type==="boss"?"#ff2213":"#57c7e3";
+    ctx.fillRect(proj.sx-16,cy+r+5,32*Math.max(0,z.hp/Math.max(1,z.maxHp)),3);
+  });
+  ctx.restore();
+}
 function drawZombie(z,now){
   var proj=project(z.x,z.y);
   if(!proj)return;
@@ -1666,9 +2131,9 @@ function drawZombie(z,now){
   var sx=proj.sx-w/2,bottom=proj.bottom;
   if(sx>W||sx+w<0||bottom-h>H||bottom<0)return;
   var dieT=z.dying>0?1-z.dying/0.5:0;
-  // 影子（尺寸封頂）
-  ctx.fillStyle="rgba(0,0,0,.4)";
-  ctx.beginPath();ctx.ellipse(proj.sx,bottom,Math.min(w*0.42,W*0.55),Math.max(2,Math.min(size*0.045,26)),0,0,6.29);ctx.fill();
+  // 影子（尺寸封頂＋逐欄深度遮擋，牆後不可見）
+  drawGroundShadow(proj.sx,bottom,Math.min(w*0.42,W*0.55),
+    Math.max(2,Math.min(size*0.045,26)),proj.depth,0.4*(1-dieT*0.6));
   // 離屏畫布固定解析度：殭屍貼臉時不再配置數千像素的畫布逐欄繪製
   var cw=Math.max(8,Math.min(200,Math.ceil(w))),ch=Math.max(8,Math.min(300,Math.ceil(h)));
   if(spriteCv.width!==200){spriteCv.width=200;spriteCv.height=300;}
@@ -1681,6 +2146,14 @@ function drawZombie(z,now){
   s.translate(-50,-150+dieT*26);
   if(dieT>0)s.rotate(dieT*0.5);
   paintZombie(s,z,now);
+  if(z.frozenT>0||z.slowT>0||z.burnT>0){
+    s.globalCompositeOperation="source-atop";
+    if(z.frozenT>0)s.fillStyle="rgba(140,220,255,.55)";
+    else if(z.burnT>0)s.fillStyle="rgba(255,120,30,"+(0.3+Math.random()*0.25)+")";
+    else s.fillStyle="rgba(140,220,255,.28)";
+    s.fillRect(0,0,100,150);
+    s.globalCompositeOperation="source-over";
+  }
   if(z.flash>0){
     s.globalCompositeOperation="source-atop";
     s.fillStyle="rgba(255,255,255,"+(z.flash*0.75)+")";
@@ -1700,8 +2173,10 @@ function drawZombie(z,now){
     if(depthBuf[col]<proj.depth-0.28)continue;
     ctx.drawImage(spriteCv,(screenX-sx)/w*cw,srcY,step/w*cw,srcH,screenX,y0,step+1,y1-y0);
   }
-  // 血條
-  if(z.dying<=0&&z.hp<z.maxHp&&proj.depth<13){
+  // 血條（中心欄被牆擋住時不顯示，避免隔牆看到血條）
+  var centerCol=Math.floor(proj.sx/stripW);
+  var centerVisible=centerCol<0||centerCol>=depthBuf.length||depthBuf[centerCol]>=proj.depth-0.28;
+  if(z.dying<=0&&z.hp<z.maxHp&&proj.depth<13&&centerVisible){
     var bw=Math.min(90,w*0.9),bx=proj.sx-bw/2,by=bottom-h-12;
     if(by>-16){
       ctx.fillStyle="rgba(0,0,0,.65)";ctx.fillRect(bx-1,by-1,bw+2,7);
@@ -1854,14 +2329,27 @@ function drawRemotePlayers(now){
       c.beginPath();c.arc(56,36-bob,2.4,0,6.29);c.fill();
     }
     c.restore();
-    ctx.fillStyle="rgba(0,0,0,.4)";
-    ctx.beginPath();ctx.ellipse(proj.sx,bottom,Math.min(w*0.4,W*0.5),Math.max(2,Math.min(size*0.04,22)),0,0,6.29);ctx.fill();
-    ctx.drawImage(spriteCv,0,0,cw,ch,sx,bottom-h,w,h);
+    drawGroundShadow(proj.sx,bottom,Math.min(w*0.4,W*0.5),
+      Math.max(2,Math.min(size*0.04,22)),proj.depth,0.4);
+    /* 隊友本體逐欄深度遮擋（牆邊半遮擋正確，不透牆） */
+    var rx0=Math.max(0,Math.floor(sx)),rx1=Math.min(W,Math.ceil(sx+w));
+    var ry0=Math.max(0,bottom-h),ry1=Math.min(H,bottom);
+    if(rx1>rx0&&ry1>ry0){
+      var rstep=Math.max(stripW,Math.ceil((rx1-rx0)/120));
+      var rsrcY=(ry0-(bottom-h))/h*ch,rsrcH=(ry1-ry0)/h*ch;
+      for(var rsx=rx0;rsx<rx1;rsx+=rstep){
+        var rcol=Math.floor((rsx+rstep/2)/stripW);
+        if(rcol<0||rcol>=depthBuf.length)continue;
+        if(depthBuf[rcol]<proj.depth-0.28)continue;
+        ctx.drawImage(spriteCv,(rsx-sx)/w*cw,rsrcY,rstep/w*cw,rsrcH,rsx,ry0,rstep+1,ry1-ry0);
+      }
+    }
     // 暱稱＋血條（專屬暱稱金色漸層＋描邊＋封頂光暈，只有一位玩家、效能封頂）
     var bw=Math.max(44,Math.min(96,w*1.05)),bx=proj.sx-bw/2,by=bottom-h-(down?-h*0.55:26);
     ctx.font="900 "+Math.max(11,Math.min(16,size*0.085))+"px 'Noto Sans TC',sans-serif";
     var vip=isVipIdentity(pl.name,pl.vip,pl.vipProof);
-    var label=(vip?"♛ ":"")+pl.name,suffix=down?"（倒地）":"";
+    var plCls=classById(pl.cls);
+    var label=(vip?"♛ ":"")+(plCls?plCls.icon+" ":"")+pl.name,suffix=down?"（倒地）":"";
     var nameW=ctx.measureText(label).width;
     var suffixW=suffix?ctx.measureText(suffix).width:0;
     var tw=nameW+suffixW;
@@ -2118,7 +2606,7 @@ function drawGun(now){
   var bobY=Math.abs(Math.cos(G.bobPhase))*7*G.moving*(1-e*0.75);
   var reloadDip=0,reloadRot=0;
   if(G.reloading>0){
-    var total=w.reload/1000,prog=1-G.reloading/total;
+    var total=G.reloadTotal||w.reload/1000,prog=1-G.reloading/total;
     reloadDip=Math.sin(prog*Math.PI)*52;reloadRot=Math.sin(prog*Math.PI)*0.42;
   }
   // 開鏡邊緣暗角（非狙擊）
@@ -2237,6 +2725,9 @@ function drawMinimap(){
       mmCtx.strokeStyle="#fff";mmCtx.lineWidth=1.2;mmCtx.stroke();
     });
   }
+  (G.turrets||[]).concat(G.remoteTurrets||[]).forEach(function(t){
+    mmCtx.fillStyle="#ffb84d";mmCtx.fillRect(t.x*s-2.5,t.y*s-2.5,5,5);
+  });
   // 玩家箭頭
   mmCtx.save();mmCtx.translate(G.px*s,G.py*s);mmCtx.rotate(G.angle);
   mmCtx.fillStyle="#ffe9a8";
@@ -2270,8 +2761,10 @@ function resolvePlayerZombieCollision(){
   }
 }
 function update(dt,now){
+  if(chestOpen&&!isMP()&&G.state!=="menu")return; /* 單機開箱演出時世界暫停 */
   G.time+=dt;
   if(typeof NET!=="undefined"&&NET)NET.tick(dt,now);
+  tickClass(dt);
   G.muzzle=Math.max(0,G.muzzle-dt*16);
   G.recoil+=(0-G.recoil)*Math.min(1,dt*11); // 槍身後衝回彈
   if(G.recoil<0.001)G.recoil=0;
@@ -2330,7 +2823,7 @@ function update(dt,now){
 
   // 移動（倒地/開商店/暫停選單時不能移動；聯機時世界照常運轉）
   var fwd=0,str=0;
-  var inputLocked=G.downed||shopOpen||pauseOpen;
+  var inputLocked=G.downed||shopOpen||pauseOpen||chestOpen;
   if(keys["KeyW"]||keys["ArrowUp"])fwd+=1;
   if(keys["KeyS"]||keys["ArrowDown"])fwd-=1;
   if(keys["KeyA"])str-=1;
@@ -2343,6 +2836,11 @@ function update(dt,now){
   if(mag>1){fwd/=mag;str/=mag;mag=1;}
   var sprint=(!G.aiming&&(keys["ShiftLeft"]||keys["ShiftRight"]||joySprint))?1.45:1;
   var speed=3.35*sprint*(G.aiming?0.55:1);
+  if(isCls("medic"))speed*=0.9;
+  if(isCls("guardian"))speed*=0.85;
+  if(G.rageT>0)speed*=1.3;
+  if(G.invisT>0)speed*=1.15;
+  if(G.speedBoostT>0)speed*=1.25;
   var dirX=Math.cos(G.angle),dirY=Math.sin(G.angle);
   var vx=(dirX*fwd-dirY*str)*speed,vy=(dirY*fwd+dirX*str)*speed;
   var np=collideCircle(G.px+vx*dt,G.py+vy*dt,0.32);
@@ -2373,7 +2871,17 @@ function update(dt,now){
     for(var gzi=0;gzi<G.zombies.length;gzi++){
       var gz=G.zombies[gzi];
       gz.flash=Math.max(0,gz.flash-dt*7);
+      gz.slowT=Math.max(0,(gz.slowT||0)-dt);
+      gz.frozenT=Math.max(0,(gz.frozenT||0)-dt);
+      gz.burnT=Math.max(0,(gz.burnT||0)-dt);
       if(gz.dying>0){gz.dying-=dt;continue;}
+      gz.groan=(gz.groan===undefined?3:gz.groan)-dt;
+      if(gz.groan<=0){
+        gz.groan=3.5+Math.random()*6;
+        var gdist=Math.hypot(gz.x-G.px,gz.y-G.py);
+        if(gdist<6.5&&G.time-G.lastRoar>2.2){G.lastRoar=G.time;SFX.zombieRoar(gdist,gz.type,false);}
+        else if(gdist<9)SFX.zombieGroan(gdist);
+      }
       var gsp=gz.speed||1,gmoved=0;
       if(gz.buf&&gz.buf.length&&sampleInterp(gz.buf,rt,gsp*1.7,interpOut))
         gmoved=chaseInterp(gz,interpOut.x,interpOut.y,Math.max(2.4,gsp*3.4),dt);
@@ -2421,17 +2929,34 @@ function update(dt,now){
     z.flash=Math.max(0,z.flash-dt*7);
     if(z.dying>0){z.dying-=dt;return;}
     z.attackCd-=dt;
+    z.slowT=Math.max(0,(z.slowT||0)-dt);
+    if(z.burnT>0){ /* 火焰兵燃燒持續傷害 */
+      z.burnT-=dt;z.burnTick=(z.burnTick||0)-dt;
+      if(Math.random()<dt*14)spawnParticles(z.x,z.y,0.55*z.scale,1,"#ff8a3c");
+      if(z.burnTick<=0){
+        z.burnTick=0.5;
+        damageZombie(z,(z.burnDps||12)*0.5,false,z.burnOwner||null);
+        if(z.dying>0)return;
+      }
+    }
+    if(z.frozenT>0){z.frozenT-=dt;z.walk+=dt*0.25;return;} /* 凍結：不能移動/攻擊 */
     // 目標：最近的存活玩家（聯機時可攻擊任一隊友）
     var tgtId=null,tgtX=G.px,tgtY=G.py;
     if(typeof NET!=="undefined"&&NET&&NET.mode==="host"){
       var bestD=Infinity;
-      if(!G.downed){bestD=(G.px-z.x)*(G.px-z.x)+(G.py-z.y)*(G.py-z.y);}
+      if(!G.downed&&G.invisT<=0){
+        bestD=(G.px-z.x)*(G.px-z.x)+(G.py-z.y)*(G.py-z.y);
+        if(isCls("assassin"))bestD*=1.8; /* 刺客安靜，較不被優先盯上 */
+      }
       NET.roster().forEach(function(pl){
-        if(pl.id===NET.myId||pl.offline||pl.downed)return;
+        if(pl.id===NET.myId||pl.offline||pl.downed||pl.invis)return;
         var dd=(pl.x-z.x)*(pl.x-z.x)+(pl.y-z.y)*(pl.y-z.y);
+        if(pl.cls==="assassin")dd*=1.8;
         if(dd<bestD){bestD=dd;tgtId=pl.id;tgtX=pl.x;tgtY=pl.y;}
       });
-      if(bestD===Infinity){z.walk+=dt*1.2;return;} // 全員倒地，等待結算
+      if(bestD===Infinity){z.walk+=dt*1.2;return;} // 全員倒地/隱身，等待
+    }else if(G.invisT>0){
+      z.walk+=dt*1.2;return; /* 單機影遁：殭屍失去目標 */
     }
     var dx=tgtX-z.x,dy=tgtY-z.y,dist2=dx*dx+dy*dy,dist=Math.sqrt(dist2);
     // 視線快取：近距離直接視為看見，遠距離每 ~0.15 秒錯開重算
@@ -2455,13 +2980,16 @@ function update(dt,now){
     // 分離力封頂，避免被圍時彈跳抖動
     var sepX=z.sepX,sepY=z.sepY,sepMag=Math.hypot(sepX,sepY);
     if(sepMag>0.55){sepX*=0.55/sepMag;sepY*=0.55/sepMag;}
+    var spd=z.speed*(z.slowT>0?0.55:1)*(G.eagleSlowT>0?0.75:1);
+    if(isCls("assassin")&&dist>4)spd*=0.92;
+    z.face=Math.atan2(dy,dx);
     if(dist>z.radius+0.42){
-      var nx=z.x+(mx/md*z.speed+sepX*2.2)*dt;
-      var ny=z.y+(my/md*z.speed+sepY*2.2)*dt;
+      var nx=z.x+(mx/md*spd+sepX*2.2)*dt;
+      var ny=z.y+(my/md*spd+sepY*2.2)*dt;
       var cp=collideCircle(nx,ny,z.radius*0.82);
       var moved=Math.hypot(cp[0]-z.x,cp[1]-z.y);
       z.x=cp[0];z.y=cp[1];
-      z.walk+=dt*(4+z.speed*3.4)*(moved>0.001?1:0.25);
+      z.walk+=dt*(4+spd*3.4)*(moved>0.001?1:0.25);
     }else{
       z.walk+=dt*2;
       if(z.attackCd<=0){
@@ -2481,10 +3009,12 @@ function update(dt,now){
     }
     z.groan-=dt;
     if(z.groan<=0){
-      z.groan=3+Math.random()*6;
-      if(dist<7&&G.time-G.lastGroan>0.4){
-        G.lastGroan=G.time;
-        tone(90+Math.random()*50,0.4,"sawtooth",Math.max(0.015,0.07-dist*0.008),55);
+      z.groan=3.5+Math.random()*6;
+      if(dist<6.5&&G.time-G.lastRoar>2.2){
+        /* 靠近玩家時嘶吼（全域冷卻，不洗版） */
+        G.lastRoar=G.time;SFX.zombieRoar(dist,z.type,false);
+      }else if(dist<9&&G.time-G.lastGroan>0.9){
+        G.lastGroan=G.time;SFX.zombieGroan(dist);
       }
     }
   });
@@ -2495,6 +3025,11 @@ function update(dt,now){
   zs.length=zw;
   } // end solo/host simulation
 
+  if(!isGuest)updateTurrets(dt); /* 炮台由房主/單機模擬，guest 看同步位置 */
+  for(var fri=G.fxRings.length-1;fri>=0;fri--){
+    G.fxRings[fri].t+=dt;
+    if(G.fxRings[fri].t>=G.fxRings[fri].dur)G.fxRings.splice(fri,1);
+  }
   // 粒子 / 浮字
   G.particles.forEach(function(p){
     p.life-=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.z+=p.vz*dt;p.vz-=3.4*dt;
@@ -2517,6 +3052,7 @@ function update(dt,now){
     G.state="intermission";G.interTimer=12;
     banner("第 "+G.wave+" 波清除！","獎勵 +"+bonus+" 金幣"+(heal>0?"・回復 "+Math.round(heal)+" 生命":"")+"・下一波："+wavePreview(G.wave+1));
     SFX.clear();updateHUD();
+    if(G.chestPending)setTimeout(function(){if(G.chestPending&&!chestOpen)openChestOverlay();},900);
     document.getElementById("nextBtn").classList.remove("hidden");
     if(typeof NET!=="undefined"&&NET&&NET.mode==="host"&&NET.started){
       NET.send({t:"clear",wave:G.wave},1);NET.sendSnapshot(true);
@@ -2567,7 +3103,23 @@ function updateHUD(){
     $("hpBar").className=pct<=30?"low":"";
   }
   $("downedHint").classList.toggle("hidden",!G.downed);
-  setText($("buffLine"),"金錢×"+moneyMult().toFixed(2)+"・傷害+"+(G.up.damage*15)+"%・生命Lv"+G.up.hp);
+  var cls=myClass();
+  var buffTxt="金錢×"+moneyMult().toFixed(2)+"・傷害+"+(G.up.damage*15)+"%・生命Lv"+G.up.hp;
+  if(cls){
+    buffTxt=cls.icon+" "+cls.name+"・"+buffTxt;
+    if(G.shieldHp>0.5)buffTxt+="・護盾"+Math.ceil(G.shieldHp);
+    if(G.berserkStacks>0)buffTxt+="・狂怒×"+G.berserkStacks;
+    if(G.invisT>0)buffTxt+="・隱身";
+    if(G.eagleT>0)buffTxt+="・鷹眼";
+  }
+  setText($("buffLine"),buffTxt);
+  var cp=$("classPill");
+  if(cls){
+    cp.classList.remove("hidden");
+    setText($("classVal"),cls.icon+" "+cls.name);
+    $("classVal").style.color=cls.color;
+  }else cp.classList.add("hidden");
+  refreshSkillBtn();
   var w=weapon();
   setText($("gunName"),w.name);
   var ammoStr=G.ammo[w.id]+"|∞";
@@ -2575,7 +3127,7 @@ function updateHUD(){
     updateHUD._ammo=ammoStr;
     $("ammoNum").innerHTML=G.ammo[w.id]+" <small>/ ∞</small>";
   }
-  setText($("reloadHint"),G.reloading>0?"換彈中…":(G.ammo[w.id]===0?"按 R / 換彈":""));
+  setText($("reloadHint"),G.jamT>0?"卡彈！":(G.reloading>0?"換彈中…":(G.ammo[w.id]===0?"按 R / 換彈":"")));
   var slots=$("slots").children;
   var sig=G.cur;
   for(var si2=0;si2<WEAPONS.length;si2++)sig+=G.owned[WEAPONS[si2].id]?"1":"0";
@@ -2635,11 +3187,13 @@ function renderShop(){
   $("tabUp").className="tab"+(shopTab==="up"?" cur":"");
   var cap=upCap(Math.max(1,G.wave));
   $("shopNote").textContent="第 "+Math.max(1,G.wave)+" 波・升級上限 Lv"+cap+
-    "（每 3 波 +1，上限將於第 "+(cap*3+1)+" 波提升）・"+
+    "（每 3 波 +1，上限將於第 "+(cap*3+1)+" 波提升）・醫療包每買一包等 3 波・"+
+    (isCls("engineer")?"工程師全商品 8 折・":(isCls("chrono")?"時空術士價格 +10%・":""))+
     (isMP()?"聯機中：商店開啟時戰鬥不會暫停，小心殭屍！":"商店開啟時遊戲暫停");
   var box=$("shopCards");box.innerHTML="";
   if(shopTab==="guns"){
     WEAPONS.forEach(function(w,i){
+      var price=shopPrice(w.price);
       var owned=!!G.owned[w.id],eq=G.cur===w.id;
       var dps=Math.round(w.dmg*w.pellets/(w.rate/1000));
       var card=document.createElement("div");
@@ -2659,12 +3213,12 @@ function renderShop(){
         btn.addEventListener("click",function(){switchWeapon(w.id);SFX.buy();renderShop();});}
       else{
         btn.className="buyBtn";
-        btn.textContent="購買・"+w.price+" 金幣";
-        btn.disabled=G.coins<w.price;
-        if(G.coins<w.price)btn.textContent="金幣不足・需 "+w.price;
+        btn.textContent="購買・"+price+" 金幣";
+        btn.disabled=G.coins<price;
+        if(G.coins<price)btn.textContent="金幣不足・需 "+price;
         btn.addEventListener("click",function(){
-          if(G.coins<w.price){SFX.deny();return;}
-          G.coins-=w.price;G.owned[w.id]=true;G.ammo[w.id]=w.mag;
+          if(G.coins<price){SFX.deny();return;}
+          G.coins-=price;G.owned[w.id]=true;G.ammo[w.id]=w.mag;
           switchWeapon(w.id);SFX.buy();updateHUD();renderSlots();renderShop();
         });
       }
@@ -2672,7 +3226,7 @@ function renderShop(){
     });
   }else{
     UPGRADES.forEach(function(u){
-      var lvl=G.up[u.id],cost=upCost(u,lvl),capped=lvl>=cap;
+      var lvl=G.up[u.id],cost=shopPrice(upCost(u,lvl)),capped=lvl>=cap;
       var card=document.createElement("div");
       card.className="card"+(lvl>0?" owned":"");
       var pips="";
@@ -2697,36 +3251,452 @@ function renderShop(){
         btn.addEventListener("click",function(){
           if(G.coins<cost||G.up[u.id]>=cap){SFX.deny();return;}
           G.coins-=cost;G.up[u.id]++;
-          if(u.id==="hp"){G.maxHp=100+G.up.hp*25;G.hp=Math.min(G.maxHp,G.hp+25);}
+          if(u.id==="hp"){G.maxHp=calcMaxHp();G.hp=Math.min(G.maxHp,G.hp+25);}
           SFX.buy();updateHUD();renderShop();
         });
         card.appendChild(btn);
       }
       box.appendChild(card);
     });
-    // 補給：回血
-    var healCost=160,healAmt=60;
+    // 補給：醫療包（每買一包要等 3 波才能再買，避免無限回血太超模）
+    var healCost=shopPrice(160),healAmt=60;
+    var medCd=G.medkitLastWave+4-Math.max(1,G.wave); /* >0 表示還在冷卻 */
     var card2=document.createElement("div");
     card2.className="card";
-    card2.innerHTML='<div class="name">醫療包<span class="key">補給</span></div>'+
-      '<div class="desc">立即回復 '+healAmt+' 點生命（目前 '+Math.ceil(G.hp)+' / '+G.maxHp+'）。彈藥無限供應，不必購買。</div>'+
-      '<div class="stats"><span>回復 <b>+'+healAmt+'</b></span><span>價格 <b>'+healCost+' 金幣</b></span></div>';
+    card2.innerHTML='<div class="name">醫療包<span class="key">補給・限購</span></div>'+
+      '<div class="desc">立即回復 '+healAmt+' 點生命（目前 '+Math.ceil(G.hp)+' / '+G.maxHp+'）。每買一包要等 3 波才能再買，彈藥無限供應不必購買。</div>'+
+      '<div class="stats"><span>回復 <b>+'+healAmt+'</b></span><span>價格 <b>'+healCost+' 金幣</b></span>'+
+      '<span>限購 <b>每 3 波 1 包</b></span></div>';
     var hb=document.createElement("button");
     hb.type="button";hb.className="buyBtn";
-    if(G.hp>=G.maxHp){hb.disabled=true;hb.textContent="生命已滿";}
+    if(medCd>0){
+      hb.disabled=true;
+      hb.textContent="醫療包冷卻中・還需 "+medCd+" 波（第 "+(G.medkitLastWave+4)+" 波可買）";
+      var medNote=document.createElement("div");medNote.className="lockNote";
+      medNote.textContent="上次在第 "+G.medkitLastWave+" 波購買，每包間隔 3 波";
+      card2.appendChild(hb);card2.appendChild(medNote);
+    }else if(G.hp>=G.maxHp){hb.disabled=true;hb.textContent="生命已滿";card2.appendChild(hb);}
     else{
       hb.textContent="購買醫療包・"+healCost+" 金幣";
       hb.disabled=G.coins<healCost;
       if(G.coins<healCost)hb.textContent="金幣不足・需 "+healCost;
       hb.addEventListener("click",function(){
+        if(Math.max(1,G.wave)-G.medkitLastWave<4){SFX.deny();renderShop();return;}
         if(G.coins<healCost){SFX.deny();return;}
         G.coins-=healCost;G.hp=Math.min(G.maxHp,G.hp+healAmt);
+        G.medkitLastWave=Math.max(1,G.wave);
         SFX.buy();updateHUD();renderShop();
       });
+      card2.appendChild(hb);
     }
-    card2.appendChild(hb);box.appendChild(card2);
+    box.appendChild(card2);
   }
 }
+
+
+/* ================= 職業抽獎箱 / 技能施放 ================= */
+var chestOpen=false,chestResult=null,rouletteRaf=0,lastSkillCastAt=0;
+function hideChestUi(){
+  chestOpen=false;
+  if(rouletteRaf)cancelAnimationFrame(rouletteRaf);
+  rouletteRaf=0;
+  var ov=$("chestOverlay");if(ov)ov.classList.add("hidden");
+  var cb=$("chestBtn");if(cb)cb.classList.add("hidden");
+}
+/* 殭屍王被擊敗掉落寶箱：每位玩家各自一份、各自抽（聯機由房主通知） */
+function dropChest(wave,x,y){
+  if(!wave||wave%10!==0)return;
+  if(G.lastChestWave>=wave||G.chestPending)return;
+  if(G.state!=="playing"&&G.state!=="intermission")return;
+  G.chestPending=true;G.chestWave=wave;G.lastChestWave=wave;
+  $("chestBtn").classList.remove("hidden");
+  banner("職業抽獎箱掉落！","開啟寶箱抽取你的職業");
+  SFX.chestDrop();vibrate([40,60,80]);
+  spawnParticles(x!==undefined?x:G.px,y!==undefined?y:G.py,0.8,26,"#ffd76a");
+  setTimeout(function(){
+    if(G.chestPending&&!chestOpen&&!shopOpen&&
+       (G.state==="playing"||G.state==="intermission"))openChestOverlay();
+  },1100);
+}
+function openChestOverlay(){
+  if(!G.chestPending)return;
+  chestOpen=true;chestResult=null;
+  resetInputs();
+  if(document.pointerLockElement)document.exitPointerLock();
+  $("chestStage").classList.remove("hidden");
+  $("rouletteStage").classList.add("hidden");
+  $("classResultStage").classList.add("hidden");
+  $("chestGraphic").classList.remove("open");
+  var cur=myClass();
+  $("chestTitle").textContent="殭屍王掉落了職業抽獎箱！";
+  $("chestSub").textContent=cur
+    ?"你目前是「"+cur.icon+" "+cur.name+"」。開啟寶箱可再抽一次，抽完可選擇換職業或保留。"
+    :"開啟寶箱，隨機抽取一個職業（被動＋主動技能＋一個缺點）。";
+  show("chestOverlay",true);
+}
+function closeChestLater(){
+  chestOpen=false;
+  show("chestOverlay",false);
+  if(G.chestPending)$("chestBtn").classList.remove("hidden");
+}
+function startRoulette(){
+  if(!G.chestPending||chestResult)return;
+  audio();
+  $("chestGraphic").classList.add("open");
+  SFX.chestDrop();vibrate(30);
+  chestResult=CLASSES[(Math.random()*CLASSES.length)|0]; /* 均等機率 */
+  setTimeout(function(){
+    $("chestStage").classList.add("hidden");
+    $("rouletteStage").classList.remove("hidden");
+    $("rouletteHint").textContent="命運轉盤轉動中…";
+    var strip=$("rouletteStrip");
+    strip.innerHTML="";strip.style.transform="translateX(0px)";
+    var total=42,winIdx=38,cards=[];
+    for(var i=0;i<total;i++){
+      var c=(i===winIdx)?chestResult:CLASSES[(Math.random()*CLASSES.length)|0];
+      var d=document.createElement("div");
+      d.className="rouletteCard";
+      d.innerHTML='<div class="rcIcon" style="color:'+c.color+'">'+c.icon+'</div>'+
+        '<div class="rcName">'+c.name+'</div>';
+      strip.appendChild(d);cards.push(d);
+    }
+    var wrap=strip.parentElement;
+    var cardW=102; /* 92 寬 + 10 間距 */
+    var targetX=-(winIdx*cardW+46-wrap.clientWidth/2);
+    var dur=2600,t0=performance.now(),lastTick=-1;
+    function step(now){
+      var t=Math.min(1,(now-t0)/dur);
+      var e=1-Math.pow(1-t,3); /* 加速滾動、減速停在結果 */
+      var x=targetX*e;
+      strip.style.transform="translateX("+x.toFixed(1)+"px)";
+      var tickIdx=Math.floor(-x/cardW);
+      if(tickIdx!==lastTick){lastTick=tickIdx;SFX.rouletteTick();}
+      if(t<1){rouletteRaf=requestAnimationFrame(step);return;}
+      rouletteRaf=0;
+      cards[winIdx].classList.add("win");
+      $("rouletteHint").textContent="抽中了「"+chestResult.name+"」！";
+      SFX.classReveal();vibrate([50,70,110]);
+      setTimeout(showClassResult,650);
+    }
+    rouletteRaf=requestAnimationFrame(step);
+  },480);
+}
+function showClassResult(){
+  if(!chestResult)return;
+  var c=chestResult,cur=myClass();
+  $("rouletteStage").classList.add("hidden");
+  $("classResultStage").classList.remove("hidden");
+  var card=$("classCard");
+  card.style.setProperty("--cls-color",c.color);
+  card.innerHTML=
+    '<div class="ccHead"><div class="ccIcon">'+c.icon+'</div>'+
+    '<div><div class="ccName">'+c.name+'</div>'+
+    '<div style="color:#9fd8b4;font-weight:700;font-size:13px">主動技能冷卻 '+c.cd+' 秒・按 F / 空白鍵或點技能按鈕施放</div></div></div>'+
+    '<div class="ccRow"><b>被動</b>　'+c.passive+'</div>'+
+    '<div class="ccRow"><b>主動・'+c.activeName+'</b>　'+c.active+'</div>'+
+    '<div class="ccRow bad"><b>缺點</b>　'+c.drawback+'</div>';
+  $("classKeepBtn").classList.toggle("hidden",!cur);
+  if(cur)$("classKeepBtn").textContent="保留「"+cur.name+"」";
+  $("classEquipBtn").textContent=cur?("換成「"+c.name+"」"):("裝備「"+c.name+"」");
+}
+function setClass(id){
+  var c=classById(id);
+  if(!c)return;
+  var ratio=G.maxHp>0?G.hp/G.maxHp:1;
+  G.cls=id;
+  G.maxHp=calcMaxHp();
+  G.hp=Math.max(1,Math.min(G.maxHp,Math.round(G.maxHp*ratio)));
+  G.shieldHp=(id==="guardian")?30:0;
+  G.berserkStacks=0;G.skillCd=0;G.skillCdMax=c.cd;
+  if(typeof NET!=="undefined"&&NET&&NET.mode!=="solo"&&NET.inRoom)NET.sendState(true);
+  updateHUD();
+  if(shopOpen||G.state==="shop")renderShop();
+}
+function finishChest(equip){
+  if(equip&&chestResult){
+    setClass(chestResult.id);
+    banner("獲得職業："+chestResult.icon+" "+chestResult.name,
+      "主動技能「"+chestResult.activeName+"」・缺點："+chestResult.drawback);
+    SFX.classReveal();vibrate([60,80,120]);
+  }else if(chestResult){
+    toast("保留目前職業，寶箱已使用");
+  }
+  G.chestPending=false;chestResult=null;
+  hideChestUi();
+  updateHUD();
+}
+$("chestBtn").addEventListener("click",function(){audio();openChestOverlay();});
+$("chestOpenBtn").addEventListener("click",startRoulette);
+$("chestLaterBtn").addEventListener("click",closeChestLater);
+$("classEquipBtn").addEventListener("click",function(){finishChest(true);});
+$("classKeepBtn").addEventListener("click",function(){finishChest(false);});
+
+/* ---- 技能按鈕 HUD（圖示＋冷卻扇形＋秒數） ---- */
+function refreshSkillBtn(){
+  var btn=$("skillBtn");if(!btn)return;
+  var c=myClass();
+  if(!c||(G.state!=="playing"&&G.state!=="intermission")){
+    if(!btn.classList.contains("hidden"))btn.classList.add("hidden");
+    return;
+  }
+  btn.classList.remove("hidden");
+  btn.style.setProperty("--cls-color",c.color);
+  if(refreshSkillBtn._cls!==c.id){
+    refreshSkillBtn._cls=c.id;
+    $("skillIcon").textContent=c.icon;
+    $("skillName").textContent=c.activeName;
+    btn.setAttribute("aria-label","施放技能："+c.activeName+"（"+c.name+"）");
+  }
+  var cd=Math.max(0,G.skillCd);
+  var pct=G.skillCdMax>0?Math.round(cd/G.skillCdMax*100):0;
+  if(refreshSkillBtn._pct!==pct){
+    refreshSkillBtn._pct=pct;
+    btn.style.setProperty("--cdp",pct);
+  }
+  var cdTxt=cd>0?String(Math.ceil(cd)):"";
+  var cdEl=$("skillCd");
+  if(refreshSkillBtn._cd!==cdTxt){
+    refreshSkillBtn._cd=cdTxt;
+    cdEl.textContent=cdTxt;
+    cdEl.classList.toggle("hidden",!cdTxt);
+    btn.classList.toggle("ready",!cdTxt);
+  }
+}
+/* ---- 職業計時器 / 被動 ---- */
+function tickClass(dt){
+  if(G.state!=="playing"&&G.state!=="intermission")return;
+  G.skillCd=Math.max(0,G.skillCd-dt);
+  G.jamT=Math.max(0,G.jamT-dt);
+  G.eagleT=Math.max(0,G.eagleT-dt);
+  G.eagleSlowT=Math.max(0,G.eagleSlowT-dt);
+  G.rageT=Math.max(0,G.rageT-dt);
+  G.rateBuffT=Math.max(0,G.rateBuffT-dt);
+  G.invisT=Math.max(0,G.invisT-dt);
+  G.shieldT=Math.max(0,G.shieldT-dt);
+  G.speedBoostT=Math.max(0,G.speedBoostT-dt);
+  if(G.berserkT>0){G.berserkT-=dt;if(G.berserkT<=0)G.berserkStacks=0;}
+  if(isCls("guardian")&&G.time-G.lastHurtAt>4)
+    G.shieldHp=Math.min(30,G.shieldHp+4*dt); /* 護盾再生 */
+  /* 醫療兵光環：自己是醫療兵，或身邊有醫療兵隊友 → 緩慢回血 */
+  if(!G.downed&&G.hp<G.maxHp){
+    var aura=0;
+    if(isCls("medic"))aura=1.5;
+    else if(typeof NET!=="undefined"&&NET&&NET.mode!=="solo"){
+      var self=this;
+      NET.roster().forEach(function(pl){
+        if(pl.id===NET.myId||pl.offline||pl.downed||pl.cls!=="medic")return;
+        if(Math.hypot(pl.x-G.px,pl.y-G.py)<=4.5)aura=Math.max(aura,1.2);
+      });
+    }
+    if(aura>0){
+      G.hp=Math.min(G.maxHp,G.hp+aura*dt);
+      G.auraFxT-=dt;
+      if(G.auraFxT<=0){G.auraFxT=1.6;spawnParticles(G.px,G.py,0.7,3,"#37d67a");updateHUD();}
+    }
+  }
+  /* 時空術士歷史紀錄（供時間倒流） */
+  G.histTimer-=dt;
+  if(G.histTimer<=0){
+    G.histTimer=0.25;
+    G.history.push({t:G.time,x:G.px,y:G.py,hp:G.hp,angle:G.angle});
+    while(G.history.length&&G.history[0].t<G.time-5.5)G.history.shift();
+  }
+  refreshSkillBtn();
+}
+/* ---- 子彈附帶效果 ---- */
+function applyHitFxHost(z,clsId,shooterId){
+  if(!z||z.dying>0)return;
+  if(clsId==="frost")z.slowT=Math.max(z.slowT||0,1.6);
+  else if(clsId==="flame"){
+    z.burnT=Math.max(z.burnT||0,3);z.burnDps=13;z.burnOwner=shooterId||null;
+  }
+}
+function applyHitFxLocal(z){ /* guest 本地即時視覺（房主判定後由快照確認） */
+  if(!z)return;
+  if(isCls("frost"))z.slowT=Math.max(z.slowT||0,1.2);
+  if(isCls("flame"))z.burnT=Math.max(z.burnT||0,1.2);
+}
+/* ---- 炮台 ---- */
+function spawnTurret(x,y,owner){
+  var mine=G.turrets.filter(function(t){return t.owner===owner;});
+  if(mine.length>=2)G.turrets.splice(G.turrets.indexOf(mine[0]),1);
+  var cp=collideCircle(x,y,0.3);
+  G.turrets.push({x:cp[0],y:cp[1],angle:G.angle,life:25,maxLife:25,cd:0.3,owner:owner});
+  spawnParticles(cp[0],cp[1],0.4,14,"#ffb84d");
+}
+function updateTurrets(dt){
+  for(var i=G.turrets.length-1;i>=0;i--){
+    var t=G.turrets[i];
+    t.life-=dt;t.cd-=dt;
+    if(t.life<=0){
+      spawnParticles(t.x,t.y,0.4,12,"#ffb84d");
+      G.turrets.splice(i,1);continue;
+    }
+    var best=null,bestD=81; /* 射程 9 格 */
+    G.zombies.forEach(function(z){
+      if(z.dying>0)return;
+      var d2=(z.x-t.x)*(z.x-t.x)+(z.y-t.y)*(z.y-t.y);
+      if(d2<bestD&&lineOfSight(t.x,t.y,z.x,z.y)){bestD=d2;best=z;}
+    });
+    if(best){
+      t.angle=Math.atan2(best.y-t.y,best.x-t.x);
+      if(t.cd<=0){
+        t.cd=0.28;
+        var proj=project(t.x,t.y);
+        if(proj&&G.tracers.length<42){
+          G.tracers.push({sx:proj.sx,sy:proj.bottom-focal/proj.depth*0.3,
+            ex:best.x,ey:best.y,ez:0.55*best.scale,life:0.07,maxLife:0.07,width:1.6});
+        }
+        var dmg=15*(t.owner===(typeof NET!=="undefined"&&NET?NET.myId:null)?dmgMult():1);
+        damageZombie(best,dmg,false,t.owner);
+        if(Math.hypot(t.x-G.px,t.y-G.py)<10)
+          noiseBurst(0.05,0.10,3400,"lowpass",0,0.08,0);
+      }
+    }
+  }
+}
+/* ---- 主動技能 ---- */
+function addFxRing(x,y,maxR,color){
+  G.fxRings.push({x:x,y:y,maxR:maxR,color:color,t:0,dur:0.65});
+  if(G.fxRings.length>10)G.fxRings.shift();
+}
+function applySkillWorld(id,ownerId,x,y){
+  /* 房主/單機判定世界效果（凍結、燃燒擊退、炮台、鷹眼緩速） */
+  if(id==="frost"){
+    G.zombies.slice().forEach(function(z){
+      if(z.dying>0)return;
+      if(Math.hypot(z.x-x,z.y-y)<=4.5){
+        z.frozenT=Math.max(z.frozenT||0,z.type==="boss"?1.25:2.5);
+        damageZombie(z,30,false,ownerId);
+      }
+    });
+  }else if(id==="flame"){
+    G.zombies.slice().forEach(function(z){
+      if(z.dying>0)return;
+      var dx=z.x-x,dy=z.y-y,d=Math.hypot(dx,dy);
+      if(d<=3.8){
+        var push=1.15/Math.max(0.3,d);
+        var cp=collideCircle(z.x+dx*push,z.y+dy*push,z.radius*0.82);
+        z.x=cp[0];z.y=cp[1];
+        z.burnT=Math.max(z.burnT||0,4);z.burnDps=16;z.burnOwner=ownerId;
+        damageZombie(z,35,false,ownerId);
+      }
+    });
+  }else if(id==="engineer"){
+    spawnTurret(x,y,ownerId);
+  }else if(id==="sniper"){
+    G.eagleSlowT=6;
+  }
+}
+function gamblerWheel(){
+  var r=Math.random(),msg="";
+  if(r<0.20){G.coins+=300;G.earned+=300;msg="幸運輪盤：+300 金幣！";coinBump();}
+  else if(r<0.40){G.hp=Math.min(G.maxHp,G.hp+50);msg="幸運輪盤：回復 50 生命！";}
+  else if(r<0.58){G.rateBuffT=8;msg="幸運輪盤：射速大增 8 秒！";}
+  else if(r<0.72){G.shieldT=5;G.shieldHp=30;msg="幸運輪盤：獲得護罩！";}
+  else if(r<0.84){G.skillCd=0;msg="幸運輪盤：技能冷卻重置！";}
+  else if(r<0.93){G.coins+=150;G.earned+=150;G.hp=Math.min(G.maxHp,G.hp+25);msg="幸運輪盤：+150 金幣、回復 25！";coinBump();}
+  else if(r<0.97){var lose=Math.min(G.coins,100);G.coins-=lose;msg="幸運輪盤：倒楣！損失 "+lose+" 金幣";}
+  else{G.jamT=1.2;msg="幸運輪盤：倒楣！槍械卡彈了";}
+  toast(msg,3400);
+  addFloater(G.px,G.py,1.15,msg,"#ff6bd5",16);
+}
+function castSkill(){
+  var c=myClass();
+  if(!c)return;
+  if(G.state!=="playing"&&G.state!=="intermission")return;
+  if(G.downed||shopOpen||pauseOpen||chestOpen)return;
+  var nowMs=performance.now();
+  if(nowMs-lastSkillCastAt<300)return; /* 防觸控+click 重複觸發 */
+  if(G.skillCd>0){SFX.deny();vibrate(18);return;}
+  lastSkillCastAt=nowMs;
+  var cd=c.cd*(isCls("chrono")?0.8:1); /* 時空術士被動冷卻 -20% */
+  G.skillCd=cd;G.skillCdMax=cd;
+  SFX.skill(c.id);vibrate(24);
+  addFxRing(G.px,G.py,c.id==="frost"?4.5:(c.id==="flame"?3.8:2.6),c.color);
+  var isGuest=(typeof NET!=="undefined"&&NET&&NET.mode==="guest");
+  switch(c.id){
+    case "medic":
+      if(!G.downed)G.hp=Math.min(G.maxHp,G.hp+45);
+      addFloater(G.px,G.py,1.1,"+45 緊急治療","#37d67a",17);
+      break;
+    case "sniper":G.eagleT=6;if(!isGuest)applySkillWorld("sniper",NET?NET.myId:null,G.px,G.py);break;
+    case "engineer":if(!isGuest)applySkillWorld("engineer",NET?NET.myId:null,G.px,G.py);break;
+    case "berserker":
+      G.rageT=6;G.berserkStacks=Math.min(10,G.berserkStacks+3);G.berserkT=6;
+      break;
+    case "frost":if(!isGuest)applySkillWorld("frost",NET?NET.myId:null,G.px,G.py);break;
+    case "flame":if(!isGuest)applySkillWorld("flame",NET?NET.myId:null,G.px,G.py);break;
+    case "assassin":{
+      var dx=Math.cos(G.angle),dy=Math.sin(G.angle);
+      for(var i=0;i<10;i++){
+        var np=collideCircle(G.px+dx*0.32,G.py+dy*0.32,0.32);
+        if(Math.hypot(np[0]-G.px,np[1]-G.py)<0.05)break;
+        G.px=np[0];G.py=np[1];
+      }
+      G.invisT=3;
+      spawnParticles(G.px,G.py,0.6,16,"#b18cff");
+      break;
+    }
+    case "guardian":G.shieldT=5;G.shieldHp=30;break;
+    case "gambler":gamblerWheel();break;
+    case "chrono":{
+      var target=null;
+      for(var hi=0;hi<G.history.length;hi++){
+        if(G.history[hi].t<=G.time-3.8)target=G.history[hi];
+      }
+      if(!target&&G.history.length)target=G.history[0];
+      if(target){
+        spawnParticles(G.px,G.py,0.6,14,"#6be8c9");
+        G.px=target.x;G.py=target.y;
+        G.hp=Math.max(G.hp,Math.min(G.maxHp,target.hp));
+        spawnParticles(G.px,G.py,0.6,14,"#6be8c9");
+        addFloater(G.px,G.py,1.1,"時間倒流","#6be8c9",17);
+      }
+      break;
+    }
+  }
+  if(typeof NET!=="undefined"&&NET&&NET.mode!=="solo"&&NET.started){
+    NET.send({t:"skill",cls:c.id,x:+G.px.toFixed(2),y:+G.py.toFixed(2),
+      a:+G.angle.toFixed(3)},1);
+    NET.sendState(true);
+  }
+  updateHUD();refreshSkillBtn();
+}
+function onSkillMsg(msg){
+  var c=classById(msg.cls);
+  if(!c)return;
+  var pl=(typeof NET!=="undefined"&&NET)?NET.players[msg.from]:null;
+  if(pl)pl.cls=msg.cls;
+  var x=(msg.x!==undefined?msg.x:(pl?pl.x:G.px));
+  var y=(msg.y!==undefined?msg.y:(pl?pl.y:G.py));
+  var dist=Math.hypot(x-G.px,y-G.py);
+  addFxRing(x,y,msg.cls==="frost"?4.5:(msg.cls==="flame"?3.8:2.6),c.color);
+  if(dist<13)SFX.skill(msg.cls);
+  /* 光環型技能：範圍內的隊友（我）一起受益 */
+  if(msg.cls==="medic"&&dist<=5&&!G.downed){
+    G.hp=Math.min(G.maxHp,G.hp+30);
+    addFloater(G.px,G.py,1.1,"+30 醫療兵治療","#37d67a",16);
+    updateHUD();
+  }
+  if(msg.cls==="guardian"&&dist<=4.5){
+    G.shieldT=5;
+    addFloater(G.px,G.py,1.1,"聖光護罩","#ffd76a",16);
+  }
+  /* 房主判定世界效果（guest 施放的凍結/燃燒/炮台/鷹眼緩速） */
+  if(typeof NET!=="undefined"&&NET&&NET.mode==="host")
+    applySkillWorld(msg.cls,msg.from,x,y);
+}
+bindTouchBtn("skillBtn","skill",function(){vibrate(14);castSkill();});
+$("skillBtn").addEventListener("click",function(){castSkill();});
+/* 除錯/驗證用（主控台可呼叫，方便測試職業與寶箱流程） */
+window.__ZOMBIE_DEBUG__={classes:CLASSES,version:UPDATE,sfx:SFX,
+  getG:function(){return G;},startWave:startWave,spawnZombie:spawnZombie,
+  damageZombie:damageZombie,dropChest:dropChest,castSkill:castSkill,
+  setClass:setClass,startGame:startGame,drawGroundShadow:drawGroundShadow,
+  openChestOverlay:openChestOverlay,hurtPlayer:hurtPlayer,startReload:startReload,
+  getDepthBuf:function(){return depthBuf;},
+  setDepthBuf:function(b,w){depthBuf=b;stripW=w;}};
 
 /* ================= 流程 ================= */
 function startGame(){
@@ -2742,7 +3712,7 @@ function startGame(){
       if(lp&&lp.catch)lp.catch(function(){});
     }
   }catch(e){}
-  newGame();
+  newGame();hideChestUi();
   syncAimBtn();
   G.px=10.5;G.py=13.6;G.angle=-Math.PI/2;
   shopOpen=false;pauseOpen=false;
@@ -2762,7 +3732,7 @@ function startMultiplayerGame(order){
       if(lp&&lp.catch)lp.catch(function(){});
     }
   }catch(e){}
-  newGame();syncAimBtn();
+  newGame();hideChestUi();syncAimBtn();
   var idx=Math.max(0,(order||[]).indexOf(NET.myId));
   var offs=[[0,0],[-1.4,0],[1.4,0],[0,1.3]];
   var o=offs[idx%4];
@@ -2770,7 +3740,7 @@ function startMultiplayerGame(order){
   shopOpen=false;pauseOpen=false;
   NET.started=true;
   NET.roster().forEach(function(pl){
-    pl.kills=0;pl.downed=false;pl.hp=100;pl.maxHp=100;
+    pl.kills=0;pl.downed=false;pl.hp=100;pl.maxHp=100;pl.cls=null;pl.invis=false;
     var oo=offs[Math.max(0,(order||[]).indexOf(pl.id))%4];
     pl.x=pl.tx=10.5+oo[0];pl.y=pl.ty=13.6+oo[1];
     pl.angle=pl.tangle=-Math.PI/2;pl.buf=[];
@@ -2791,7 +3761,7 @@ function startMultiplayerGame(order){
 function toMenu(){
   closeChatPanel();
   if(isMP())NET.leave(true);
-  newGame();resetInputs();
+  newGame();hideChestUi();resetInputs();
   shopOpen=false;pauseOpen=false;
   show("menu",true);show("over",false);show("pause",false);show("shop",false);
   show("lobby",false);show("join",false);
@@ -2874,6 +3844,7 @@ window.addEventListener("keydown",function(e){
   if(e.code==="KeyB")openShop("guns");
   if(e.code==="KeyP"||e.code==="Escape")pauseGame();
   if(e.code==="KeyQ")cycleWeapon();
+  if(e.code==="KeyF"||e.code==="Space"){if(!e.repeat)castSkill();}
   var num=parseInt(e.key,10);
   if(num>=1&&num<=WEAPONS.length){
     var w=WEAPONS[num-1];
@@ -4133,7 +5104,8 @@ var NET={
       this.players[id]={id:id,name:name||"玩家",host:!!isHost,vip:false,vipProof:"",vc:0,buf:[],
         x:10.5,y:13.6,tx:10.5,ty:13.6,
         angle:-Math.PI/2,tangle:-Math.PI/2,hp:100,maxHp:100,gun:"pistol",kills:0,
-        downed:false,offline:false,lastSeen:performance.now(),muzzleT:0,walkPh:Math.random()*6};
+        downed:false,offline:false,lastSeen:performance.now(),muzzleT:0,walkPh:Math.random()*6,
+        cls:null,invis:false};
       if(this.order.indexOf(id)<0)this.order.push(id);
     }
     var pl=this.players[id];
@@ -4163,16 +5135,18 @@ var NET={
     me.x=G.px;me.y=G.py;me.tx=G.px;me.ty=G.py;me.angle=G.angle;me.tangle=G.angle;
     me.hp=Math.ceil(G.hp);me.maxHp=G.maxHp;me.gun=G.cur;me.kills=G.kills;
     me.downed=!!G.downed;me.lastSeen=performance.now();me.offline=false;
+    me.cls=G.cls;me.invis=G.invisT>0;
     this.send({t:"state",name:me.name,vip:amVip(),vipProof:myVipProof(),vc:UPDATE.versionCode,host:this.mode==="host",started:this.started,
       x:+G.px.toFixed(2),y:+G.py.toFixed(2),a:+G.angle.toFixed(3),
-      hp:me.hp,maxHp:me.maxHp,gun:G.cur,kills:G.kills,downed:me.downed});
+      hp:me.hp,maxHp:me.maxHp,gun:G.cur,kills:G.kills,downed:me.downed,
+      cls:G.cls||undefined,inv:G.invisT>0?1:undefined});
     this.lastStateAt=performance.now();
   },
   sendRoster:function(){
     if(this.mode!=="host")return;
     this.send({t:"roster",started:this.started,
       players:this.roster().map(function(p){
-        return {id:p.id,name:p.name,host:!!p.host,vip:!!p.vip,vipProof:p.vipProof||"",vc:p.vc||0};
+        return {id:p.id,name:p.name,host:!!p.host,vip:!!p.vip,vipProof:p.vipProof||"",vc:p.vc||0,cls:p.cls||undefined};
       })},1);
     this.lastRosterAt=performance.now();
   },
@@ -4181,13 +5155,19 @@ var NET={
     var remain=G.queue.length;
     var zs=G.zombies.map(function(z){
       if(z.dying<=0)remain++;
+      var flags=(z.frozenT>0?1:0)|(z.burnT>0?2:0)|(z.slowT>0?4:0);
       return [z.id,z.type,+z.x.toFixed(2),+z.y.toFixed(2),
-        Math.max(0,Math.round(z.hp)),Math.round(z.maxHp),z.dying>0?1:0];
+        Math.max(0,Math.round(z.hp)),Math.round(z.maxHp),z.dying>0?1:0,
+        +(z.face||0).toFixed(2),flags];
     });
     var stats={};
     this.roster().forEach(function(p){stats[p.id]=[p.kills||0,Math.round(p.hp||0),p.maxHp||100,p.downed?1:0];});
     this.send({t:"snap",seq:++this._snapSeq,wave:Math.max(1,G.wave),state:G.state,
-      inter:+Math.max(0,G.interTimer).toFixed(1),remain:remain,zombies:zs,stats:stats});
+      inter:+Math.max(0,G.interTimer).toFixed(1),remain:remain,zombies:zs,stats:stats,
+      turrets:(G.turrets||[]).map(function(t){
+        return [+t.x.toFixed(2),+t.y.toFixed(2),+(t.angle||0).toFixed(2),
+          Math.max(0,Math.round(t.life*10)/10),t.maxLife];
+      })});
     this.lastSnapAt=performance.now();
   },
   syncHud:function(){
@@ -4196,7 +5176,7 @@ var NET={
     pill.classList.remove("hidden");
     pill.textContent="房間 "+this.code+"・"+this.playerCount()+" 人"+(this.mode==="host"?"・房主":"");
     var sig=this.roster().map(function(p){
-      return p.id+":"+p.name+":"+(p.vip?1:0)+":"+Math.round(p.hp||0)+"/"+(p.maxHp||100)+":"+(p.downed?1:0)+":"+(p.offline?1:0);
+      return p.id+":"+p.name+":"+(p.vip?1:0)+":"+(p.cls||"")+":"+Math.round(p.hp||0)+"/"+(p.maxHp||100)+":"+(p.downed?1:0)+":"+(p.offline?1:0);
     }).join(",");
     if(sig===this._teamSig)return;
     this._teamSig=sig;
@@ -4207,10 +5187,11 @@ var NET={
       d.className="mate"+(p.downed?" down":"");
       var nm=document.createElement("div");nm.className="nm";
       var nameSpan=document.createElement("span");
+      var pCls=classById(p.cls);
       if(isVipIdentity(p.name,p.vip,p.vipProof)){
         nameSpan.className="vipName";
-        nameSpan.textContent="♛ "+p.name;
-      }else nameSpan.textContent=p.name;
+        nameSpan.textContent="♛ "+(pCls?pCls.icon+" ":"")+p.name;
+      }else nameSpan.textContent=(pCls?pCls.icon+" ":"")+p.name;
       nm.appendChild(nameSpan);
       if(p.downed)nm.appendChild(document.createTextNode("・倒地"));
       var bar=document.createElement("div");bar.className="bar";
@@ -4222,7 +5203,7 @@ var NET={
   renderLobby:function(){
     $("lobbyCode").textContent=this.code||"------";
     var sig=this.code+"|"+this.mode+"|"+this.roster().map(function(p){
-      return p.id+":"+p.name+":"+(p.host?1:0)+":"+(p.vip?1:0);}).join(",");
+      return p.id+":"+p.name+":"+(p.host?1:0)+":"+(p.vip?1:0)+":"+(p.cls||"");}).join(",");
     if(sig===this._lobbySig){this.syncHud();return;} // 心跳不重建名單，避免閃爍
     this._lobbySig=sig;
     var list=$("playerList");list.innerHTML="";
@@ -4231,10 +5212,11 @@ var NET={
       var li=document.createElement("li");
       var dot=document.createElement("span");dot.className="dot";
       var nm=document.createElement("span");
+      var lCls=classById(p.cls);
       if(isVipIdentity(p.name,p.vip,p.vipProof)){
         nm.className="vipName";
-        nm.textContent="♛ "+p.name;
-      }else nm.textContent=p.name;
+        nm.textContent="♛ "+(lCls?lCls.icon+" ":"")+p.name;
+      }else nm.textContent=(lCls?lCls.icon+" ":"")+p.name;
       li.appendChild(dot);li.appendChild(nm);
       if(isVipIdentity(p.name,p.vip,p.vipProof)){
         var vb=document.createElement("span");vb.className="badge vip";
@@ -4404,17 +5386,17 @@ var NET={
     if(this.mode==="solo"){toMenu();return;}
     this.started=false;
     if(this.mode==="host")this.send({t:"lobby"},1);
-    newGame();resetInputs();shopOpen=false;pauseOpen=false;
+    newGame();hideChestUi();resetInputs();shopOpen=false;pauseOpen=false;
     show("over",false);show("hud",false);show("sysBtns",false);
     show("pause",false);show("shop",false);
-    this.roster().forEach(function(p){p.kills=0;p.downed=false;p.hp=100;});
+    this.roster().forEach(function(p){p.kills=0;p.downed=false;p.hp=100;p.cls=null;p.invis=false;});
     showScreen("lobby");this.renderLobby();this.sendState(true);
     if(this.mode==="host")this.sendRoster();
   },
   hostLeft:function(){
     toast("房主已離線，回到主菜單",4200);
     this.leave(true);
-    newGame();resetInputs();shopOpen=false;pauseOpen=false;
+    newGame();hideChestUi();resetInputs();shopOpen=false;pauseOpen=false;
     show("lobby",false);show("over",false);show("hud",false);show("sysBtns",false);
     show("pause",false);show("shop",false);show("menu",true);
     playMenuAnim();
@@ -4468,7 +5450,7 @@ var NET={
         jp.lastSeen=now;jp.offline=false;
         this.send({t:"welcome",to:msg.from,started:this.started,
           players:this.roster().map(function(p){
-            return {id:p.id,name:p.name,host:!!p.host,vip:!!p.vip,vipProof:p.vipProof||"",vc:p.vc||0};
+            return {id:p.id,name:p.name,host:!!p.host,vip:!!p.vip,vipProof:p.vipProof||"",vc:p.vc||0,cls:p.cls||undefined};
           })},1);
         this.sendRoster();this.renderLobby();
         toast((isVipIdentity(jp.name,jp.vip,jp.vipProof)?"♛ ":"")+jp.name+" 加入了房間");
@@ -4483,6 +5465,7 @@ var NET={
             ?self.ensurePlayer(p.id,myName(),p.host,amVip(),myVipProof(),UPDATE.versionCode)
             :self.ensurePlayer(p.id,sanitizeRemoteName(p.name,p.vip,p.vipProof),p.host,p.vip,p.vipProof,p.vc);
           pl.lastSeen=now;
+          if(p.cls!==undefined)pl.cls=p.cls;
           if(p.host)self.hostId=p.id;
         });
         this.ensurePlayer(this.myId,myName(),false,amVip(),myVipProof(),UPDATE.versionCode).lastSeen=now;
@@ -4508,6 +5491,7 @@ var NET={
           var pl=(p.id===self.myId)
             ?self.ensurePlayer(p.id,myName(),p.host,amVip(),myVipProof(),UPDATE.versionCode)
             :self.ensurePlayer(p.id,sanitizeRemoteName(p.name,p.vip,p.vipProof),p.host,p.vip,p.vipProof,p.vc);
+          if(p.cls!==undefined)pl.cls=p.cls;
           if(p.host)self.hostId=p.id;
         });
         this.order=(msg.players||[]).map(function(p){return p.id;});
@@ -4526,6 +5510,8 @@ var NET={
         pushInterpPoint(pl2.buf,now,msg.x,msg.y,msg.a);
         pl2.hp=msg.hp;pl2.maxHp=msg.maxHp;pl2.gun=msg.gun;
         pl2.kills=msg.kills||0;pl2.downed=!!msg.downed;
+        if(msg.cls!==undefined)pl2.cls=msg.cls;
+        pl2.invis=!!msg.inv;
         pl2.lastSeen=now;pl2.offline=false;
         if(msg.host)this.hostId=msg.from;
         if(this.started&&pl2.downed&&!wasDown){
@@ -4561,20 +5547,28 @@ var NET={
         var z=null;
         for(var i=0;i<G.zombies.length;i++)
           if(G.zombies[i].id===msg.zid&&G.zombies[i].dying<=0){z=G.zombies[i];break;}
-        if(z)damageZombie(z,Math.max(0,Math.min(800,+msg.dmg||0)),!!msg.crit,msg.from);
+        if(z){
+          damageZombie(z,Math.max(0,Math.min(800,+msg.dmg||0)),!!msg.crit,msg.from);
+          applyHitFxHost(z,msg.cls,msg.from);
+        }
         break;
       case "kill":
         if(msg.to!==this.myId)return;
         G.kills++;
         if(this.players[this.myId])this.players[this.myId].kills=G.kills;
         var gain=Math.round((msg.reward||0)*moneyMult());
+        if(isCls("gambler")&&Math.random()<0.35)gain+=Math.round(25*moneyMult());
+        if(isCls("berserker")){
+          G.berserkStacks=Math.min(10,G.berserkStacks+1);G.berserkT=6;
+          if(!G.downed)G.hp=Math.min(G.maxHp,G.hp+5);
+        }
         G.coins+=gain;G.earned+=gain;
         addFloater(msg.x||G.px,msg.y||G.py,1.15,"+"+gain+" 金幣","#ffd76a",18);
         G.hitmark=1;G.hitmarkKill=true;G.hitmarkCrit=false;
         SFX.kill();hapticKill(performance.now());coinBump();
         for(var j=0;j<G.zombies.length;j++)
           if(G.zombies[j].id===msg.zid&&G.zombies[j].dying<=0){
-            G.zombies[j].dying=0.5;G.zombies[j].hp=0;
+            G.zombies[j].dying=0.5;G.zombies[j].hp=0;playZombieDeath(G.zombies[j]);
           }
         updateHUD();
         break;
@@ -4607,6 +5601,12 @@ var NET={
         break;
       case "chat":
         receiveQuickChat(msg);
+        break;
+      case "chest":
+        if(this.started)dropChest(msg.wave||G.wave,msg.x,msg.y);
+        break;
+      case "skill":
+        if(this.started)onSkillMsg(msg);
         break;
       case "leave":{
         var lp=this.players[msg.from];
@@ -4652,6 +5652,7 @@ var NET={
       "・等待房主開始下一波");
     SFX.clear();updateHUD();
     $("nextBtn").classList.add("hidden");
+    if(G.chestPending)setTimeout(function(){if(G.chestPending&&!chestOpen)openChestOverlay();},900);
   },
   applySnapshot:function(msg){
     if(G.state==="over"||G.state==="menu")return;
@@ -4677,16 +5678,34 @@ var NET={
       if(!z){
         z={id:id,type:type,x:a[2],y:a[3],tx:a[2],ty:a[3],hp:a[4],maxHp:a[5],
           speed:base.speed,scale:base.scale,radius:base.radius,buf:[],
-          walk:Math.random()*6.28,flash:0,dying:0,attackCd:0,groan:9,sepX:0,sepY:0,los:true,losTimer:0,path:[],pathTimer:0};
+          walk:Math.random()*6.28,flash:0,dying:0,attackCd:0,groan:2+Math.random()*5,sepX:0,sepY:0,los:true,losTimer:0,path:[],pathTimer:0,
+          slowT:0,frozenT:0,burnT:0,face:0,deathSfx:false};
         G.zombies.push(z);
+        var ndist=Math.hypot(z.x-G.px,z.y-G.py);
+        if(type==="boss"){SFX.zombieRoar(ndist,"boss",true);G.lastRoar=G.time;
+          banner("殭屍王降臨！","打敗牠掉落職業抽獎箱");}
+        else if(ndist<9.5&&Math.random()<0.4&&G.time-G.lastRoar>2.4){
+          G.lastRoar=G.time;SFX.zombieRoar(ndist,type,false);
+        }
       }
       z.tx=a[2];z.ty=a[3];z.hp=a[4];z.maxHp=a[5];
+      if(a[7]!==undefined)z.face=a[7];
+      var flags=a[8]||0;
+      if(flags&1)z.frozenT=Math.max(z.frozenT||0,0.35);
+      if(flags&2)z.burnT=Math.max(z.burnT||0,0.35);
+      if(flags&4)z.slowT=Math.max(z.slowT||0,0.35);
       if(!z.buf)z.buf=[];
       pushInterpPoint(z.buf,now,a[2],a[3],0);
-      if(a[6]&&z.dying<=0)z.dying=0.5;
+      if(a[6]&&z.dying<=0){
+        z.dying=0.5;playZombieDeath(z);
+        if(type==="boss"&&G.wave%10===0)dropChest(G.wave,z.x,z.y); /* 舊版房主沒通知時的保險 */
+      }
     });
     G.zombies.forEach(function(z){
-      if(!seen[z.id]&&z.dying<=0){z.dying=0.4;z.hp=0;}
+      if(!seen[z.id]&&z.dying<=0){z.dying=0.4;z.hp=0;playZombieDeath(z);}
+    });
+    G.remoteTurrets=(msg.turrets||[]).map(function(a){
+      return {x:a[0],y:a[1],angle:a[2],life:a[3],maxLife:a[4]||25};
     });
     if(msg.stats){
       var self=this;

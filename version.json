@@ -1,7 +1,7 @@
 {
-  "version": "2.3.0",
-  "versionCode": 8,
+  "version": "2.4.0",
+  "versionCode": 9,
   "htmlUrl": "https://raw.githubusercontent.com/dtygywf/zombie-shooter/main/game.html",
-  "apkUrl": "https://github.com/dtygywf/zombie-shooter/releases/download/v2.3.0/zombie-shooter.apk",
-  "notes": "聯機優化：非房主殭屍平滑插值，不再閃現到玩家面前；舊版冒用專屬暱稱會被改名顯示。"
+  "apkUrl": "https://github.com/dtygywf/zombie-shooter/releases/download/v2.4.0/zombie-shooter.apk",
+  "notes": "職業系統登場：打敗第10波殭屍王掉落抽獎箱，10種職業各有技能與缺點；新增換彈/殭屍死亡/嘶吼音效；修陰影透牆；醫療包每3波限購1包。"
 }
