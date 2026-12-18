@@ -14,7 +14,7 @@
    注入時會在新版 <head> 最前面塞入 __ZOMBIE_HOT_APPLIED__ 標記，
    被注入的新版開機時看到標記就不再重複注入，避免無限迴圈；
    下次冷啟動標記不存在，會再次套用已下載的熱更新。 */
-window.__ZOMBIE_BUILTIN_CODE__=9;
+window.__ZOMBIE_BUILTIN_CODE__=10;
 window.__ZOMBIE_HOT_KEY__="zombie-hot-update";
 window.__zombieHotValid=function(html){
   return typeof html==="string"&&html.length>20000&&
@@ -188,6 +188,47 @@ if(window.__ZOMBIE_HOT_APPLIED__){
   .classCard .ccRow.bad b{color:#ffb3a7}
   .chestBtnRow{display:flex;gap:10px;margin-top:12px}
   .chestBtnRow .btn{flex:1}
+  /* 職業圖鑑（主畫面職業介紹） */
+  #classGuide{z-index:30;background:rgba(3,7,6,.78)}
+  #classGuide .panel{width:min(980px,100%)}
+  .guideHead{position:sticky;top:-22px;z-index:2;display:flex;align-items:center;gap:12px;
+    margin:-22px -22px 0;padding:16px 22px 10px;
+    background:linear-gradient(180deg,rgba(16,30,24,.99) 82%,rgba(16,30,24,0))}
+  .guideHead h2{margin:0;font-size:clamp(24px,5vw,32px);font-weight:900;color:#ffd76a;letter-spacing:.04em}
+  .guideHead .guideClose{margin-left:auto;flex:0 0 auto;min-height:46px;padding:9px 18px;font-size:15px}
+  .guideIntro{color:#cfe9d6;font-size:14.5px;line-height:1.6;margin:2px 0 14px}
+  .guideIntro b{color:#ffe9a8}
+  .guideGrid{display:grid;grid-template-columns:1fr 1fr;gap:11px}
+  @media (max-width:640px){.guideGrid{grid-template-columns:1fr}}
+  .guideCard{border:1.5px solid var(--cls-color,#ffd76a);border-radius:15px;padding:13px 15px 11px;
+    background:linear-gradient(180deg,rgba(40,58,48,.85),rgba(12,22,17,.92))}
+  .guideCard.cur{box-shadow:0 0 0 2px var(--cls-color,#ffd76a),0 0 26px rgba(255,215,106,.4)}
+  .guideCard .gcHead{display:flex;align-items:center;gap:11px;margin-bottom:7px}
+  .guideCard .gcIcon{font-size:36px;font-weight:900;line-height:1;color:var(--cls-color,#ffd76a);
+    text-shadow:0 0 14px var(--cls-color,#ffd76a)}
+  .guideCard .gcName{font-size:21px;font-weight:900;color:#fff}
+  .guideCard .gcCd{font-size:12px;font-weight:700;color:#9fd8b4;margin-top:2px}
+  .guideCard .gcCur{margin-left:auto;flex:0 0 auto;font-size:12px;font-weight:900;color:#3a2700;
+    background:linear-gradient(110deg,#fff3b0,#ffd700 48%,#d99a06);border:1px solid rgba(255,240,170,.95);
+    border-radius:999px;padding:3px 11px;box-shadow:0 0 12px rgba(255,215,0,.45)}
+  .guideCard .gcRow{font-size:14px;line-height:1.55;color:#d8ecdd;margin:5px 0}
+  .guideCard .gcRow b{color:#ffe9a8}
+  .guideCard .gcRow.bad b{color:#ffb3a7}
+  .guideFoot{position:sticky;bottom:-18px;margin:14px -22px -18px;padding:12px 22px 18px;
+    background:linear-gradient(180deg,rgba(9,18,14,0),rgba(9,18,14,.97) 34%)}
+  .guideFoot .btn{width:100%}
+  @media (orientation:landscape){
+    .guideHead{top:-14px;margin:-14px -20px 0;padding:11px 20px 7px}
+    .guideHead h2{font-size:clamp(21px,4.6vh,28px)}
+    .guideHead .guideClose{min-height:42px;padding:7px 16px}
+    .guideIntro{font-size:13.5px;margin-bottom:10px}
+    .guideGrid{gap:9px}
+    .guideCard{padding:10px 13px 8px}
+    .guideCard .gcIcon{font-size:30px}
+    .guideCard .gcName{font-size:18px}
+    .guideCard .gcRow{font-size:13px;margin:4px 0}
+    .guideFoot{bottom:-12px;margin:11px -20px -12px;padding:9px 20px 12px}
+  }
   #cross{position:absolute;left:50%;top:50%;width:0;height:0;z-index:6;pointer-events:none}
   #cross i{position:absolute;background:rgba(255,255,255,.92);box-shadow:0 0 4px #000;border-radius:2px}
   #cross .t{width:2px;height:9px;left:-1px;bottom:var(--gap,7px)}
@@ -555,6 +596,7 @@ if(window.__ZOMBIE_HOT_APPLIED__){
   body.menu-anim #menu .menuBtn:nth-child(2){animation-delay:.34s}
   body.menu-anim #menu .menuBtn:nth-child(3){animation-delay:.46s}
   body.menu-anim #menu .menuBtn:nth-child(4){animation-delay:.58s}
+  body.menu-anim #menu .menuBtn:nth-child(5){animation-delay:.70s}
   @keyframes titleIn{from{opacity:0;transform:scale(1.7) translateY(-18px);filter:blur(5px)}
     to{opacity:1;transform:scale(1) translateY(0);filter:blur(0)}}
   @keyframes btnIn{from{opacity:0;transform:translateX(46px)}to{opacity:1;transform:translateX(0)}}
@@ -805,7 +847,7 @@ if(window.__ZOMBIE_HOT_APPLIED__){
           <p class="nameHint" id="nameHint" role="status"></p>
           <p class="fine" style="text-align:left;margin-top:6px">聯機支援 2–4 人合作打殭屍：開房後把邀請碼給朋友，對方在其他裝置輸入邀請碼即可加入同一房間。開遊戲會自動檢查 GitHub 上的新版本，有新版可在遊戲內直接下載套用，不用重裝。</p>
           <div class="versionRow">
-            <span id="versionTag">v2.4.0</span>
+            <span id="versionTag">v2.4.1</span>
             <button id="checkUpdateBtn" type="button">檢查更新</button>
             <span id="updateStatus" role="status"></span>
           </div>
@@ -822,6 +864,10 @@ if(window.__ZOMBIE_HOT_APPLIED__){
           <button class="btn menuBtn" id="joinBtn" type="button">
             <span class="ico"><svg viewBox="0 0 24 24"><path d="M15 4h5v16h-5M3 12h11M10 7l5 5-5 5"/></svg></span>
             <span>輸入邀請碼加入<small>加入朋友開的房間一起打</small></span>
+          </button>
+          <button class="btn menuBtn" id="classGuideBtn" type="button" aria-haspopup="dialog">
+            <span class="ico"><svg viewBox="0 0 24 24"><path d="M12 5c-2-1.6-4.8-2-8-2v16c3.2 0 6 .4 8 2 2-1.6 4.8-2 8-2V3c-3.2 0-6 .4-8 2zM12 5v16"/></svg></span>
+            <span>職業介紹<small>10 種職業的被動、主動技能與缺點</small></span>
           </button>
           <button class="btn ghost menuBtn" id="menuExtraBtn" type="button" aria-expanded="false">
             <span class="ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5 5l2.1 2.1M16.9 16.9L19 19M19 5l-2.1 2.1M7.1 16.9L5 19"/></svg></span>
@@ -992,6 +1038,20 @@ if(window.__ZOMBIE_HOT_APPLIED__){
       </div>
     </div>
   </div>
+  <!-- 職業圖鑑（主畫面職業介紹，內容由 CLASSES 定義渲染） -->
+  <div class="overlay hidden" id="classGuide" role="dialog" aria-modal="true" aria-labelledby="classGuideTitle">
+    <div class="panel">
+      <div class="guideHead">
+        <h2 id="classGuideTitle">職業介紹</h2>
+        <button class="btn ghost guideClose" id="classGuideCloseTop" type="button">返回</button>
+      </div>
+      <p class="guideIntro">打敗<b>第 10 波殭屍王</b>會掉落<b>職業抽獎箱</b>，開啟後隨機抽取 1 個職業；之後每再打敗一次殭屍王（第 20、30…波）可再抽一次換職業。每個職業都有被動效果、主動技能（手機點技能按鈕、電腦按 F 或空白鍵施放）與一個缺點。</p>
+      <div class="guideGrid" id="classGuideGrid"></div>
+      <div class="guideFoot">
+        <button class="btn green" id="classGuideClose" type="button">返回主選單</button>
+      </div>
+    </div>
+  </div>
   <!-- 版本更新對話框 -->
   <div class="overlay hidden" id="updateDialog" role="dialog" aria-modal="true" aria-labelledby="updateTitle">
     <div class="panel">
@@ -1061,15 +1121,15 @@ window.__ZOMBIE_MAIN_RAN__=true;
       發版時 versionCode +1，並同步改三處：<head> 的 __ZOMBIE_BUILTIN_CODE__、
       這裡的 UPDATE.version / UPDATE.versionCode、主菜單 versionTag 預設字串。
    2. 更新 repo 根目錄的 version.json，格式：
-      {"version":"2.4.0","versionCode":9,
+      {"version":"2.4.1","versionCode":10,
        "htmlUrl":"https://raw.githubusercontent.com/dtygywf/zombie-shooter/main/game.html",
-       "apkUrl":"https://github.com/dtygywf/zombie-shooter/releases/download/v2.4.0/zombie-shooter.apk",
+       "apkUrl":"https://github.com/dtygywf/zombie-shooter/releases/download/v2.4.1/zombie-shooter.apk",
        "notes":"更新說明，一行一項"}
    3. 玩家開遊戲會自動讀 checkUrl 的 version.json；versionCode 比本機大就跳
       更新視窗，按「立即下載更新」下載 game.html 存入 localStorage 並重新
       載入套用（熱更新，不用重裝 APK）。沒有 htmlUrl 時改開 apkUrl 外部下載。
    版本比較用 versionCode 數字，不要只改 version 字串。 */
-var UPDATE={version:"2.4.0",versionCode:9,
+var UPDATE={version:"2.4.1",versionCode:10,
   checkUrl:"https://raw.githubusercontent.com/dtygywf/zombie-shooter/main/version.json",
   downloadUrl:"https://github.com/dtygywf/zombie-shooter/releases"};
 /* ================= 資料 ================= */
@@ -3404,6 +3464,7 @@ function setClass(id){
   if(!c)return;
   var ratio=G.maxHp>0?G.hp/G.maxHp:1;
   G.cls=id;
+  lsSet("zombie-last-class",id); // 圖鑑標示「目前職業」用（僅顯示）
   G.maxHp=calcMaxHp();
   G.hp=Math.max(1,Math.min(G.maxHp,Math.round(G.maxHp*ratio)));
   G.shieldHp=(id==="guardian")?30:0;
@@ -5850,6 +5911,51 @@ $("menuExtraBtn").addEventListener("click",function(){
   audio();tone(660,0.06,"square",0.05,880);
   var ex=$("menuExtra"),open=ex.classList.toggle("hidden")===false;
   this.setAttribute("aria-expanded",open?"true":"false");
+});
+/* ================= 職業圖鑑（主畫面職業介紹） =================
+   直接讀 CLASSES 定義渲染，數值與遊戲內一致；開啟不開始遊戲、不連線。 */
+function renderClassGuide(){
+  var curId=(typeof G!=="undefined"&&G&&G.cls)?G.cls:lsGet("zombie-last-class");
+  var html="";
+  CLASSES.forEach(function(c){
+    var cur=c.id===curId;
+    html+='<div class="guideCard'+(cur?" cur":"")+'" style="--cls-color:'+c.color+'">'
+      +'<div class="gcHead"><div class="gcIcon">'+c.icon+'</div>'
+      +'<div><div class="gcName">'+c.name+'</div>'
+      +'<div class="gcCd">主動技能冷卻 '+c.cd+' 秒</div></div>'
+      +(cur?'<span class="gcCur">目前職業</span>':"")
+      +'</div>'
+      +'<div class="gcRow"><b>被動</b>　'+c.passive+'</div>'
+      +'<div class="gcRow"><b>主動・'+c.activeName+'</b>　'+c.active+'</div>'
+      +'<div class="gcRow bad"><b>缺點</b>　'+c.drawback+'</div>'
+      +'</div>';
+  });
+  $("classGuideGrid").innerHTML=html;
+}
+function openClassGuide(){
+  renderClassGuide();
+  var el=$("classGuide");
+  el.classList.remove("hidden","screenIn");
+  void el.offsetWidth;el.classList.add("screenIn");
+  var panel=el.querySelector(".panel");if(panel)panel.scrollTop=0;
+}
+function closeClassGuide(){$("classGuide").classList.add("hidden");}
+$("classGuideBtn").addEventListener("click",function(){
+  audio();tone(660,0.06,"square",0.05,880);openClassGuide();
+});
+$("classGuideClose").addEventListener("click",function(){
+  audio();tone(520,0.05,"square",0.04,440);closeClassGuide();
+});
+$("classGuideCloseTop").addEventListener("click",function(){
+  audio();tone(520,0.05,"square",0.04,440);closeClassGuide();
+});
+$("classGuide").addEventListener("click",function(e){
+  if(e.target===this)closeClassGuide(); // 點面板外關閉
+});
+window.addEventListener("keydown",function(e){
+  if(e.code==="Escape"&&!$("classGuide").classList.contains("hidden")){
+    e.preventDefault();closeClassGuide();
+  }
 });
 ["nameIn","lobbyNameIn"].forEach(function(id){
   $(id).addEventListener("input",function(){
