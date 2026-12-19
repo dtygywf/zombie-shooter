@@ -1,7 +1,7 @@
 {
-  "version": "2.6.3",
-  "versionCode": 20,
+  "version": "2.6.4",
+  "versionCode": 21,
   "htmlUrl": "https://raw.githubusercontent.com/dtygywf/zombie-shooter/main/game.html",
-  "apkUrl": "https://github.com/dtygywf/zombie-shooter/releases/download/v2.6.3/zombie-shooter.apk",
-  "notes": "主介面音效：開場標題大鼓、緊張電子背景音樂（程序合成零版權）。"
+  "apkUrl": "https://github.com/dtygywf/zombie-shooter/releases/download/v2.6.4/zombie-shooter.apk",
+  "notes": "開場修正：刪除點按提示行、動畫播完直接進主介面、標題逐字大鼓自動播放。"
 }

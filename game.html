@@ -14,7 +14,7 @@
    注入時會在新版 <head> 最前面塞入 __ZOMBIE_HOT_APPLIED__ 標記，
    被注入的新版開機時看到標記就不再重複注入，避免無限迴圈；
    下次冷啟動標記不存在，會再次套用已下載的熱更新。 */
-window.__ZOMBIE_BUILTIN_CODE__=20;
+window.__ZOMBIE_BUILTIN_CODE__=21;
 window.__ZOMBIE_HOT_KEY__="zombie-hot-update";
 window.__zombieHotValid=function(html){
   return typeof html==="string"&&html.length>20000&&
@@ -512,7 +512,7 @@ if(window.__ZOMBIE_HOT_APPLIED__){
 
   /* ================= 主菜單 / 開場動畫 / 聯機 ================= */
   #splash{position:absolute;inset:0;z-index:60;background:#020504;display:flex;flex-direction:column;
-    align-items:center;justify-content:center;overflow:hidden;cursor:pointer;transition:opacity .45s ease}
+    align-items:center;justify-content:center;overflow:hidden;transition:opacity .45s ease}
   #splash.gone{opacity:0;pointer-events:none}
   #splash .eyes{position:absolute;inset:0}
   #splash .eyePair{position:absolute;display:flex;gap:14px;opacity:0;animation:eyeGlow 2.2s ease forwards}
@@ -527,8 +527,6 @@ if(window.__ZOMBIE_HOT_APPLIED__){
   @keyframes slam{60%{opacity:1;filter:blur(0)}100%{opacity:1;transform:scale(1) translateY(0);filter:blur(0)}}
   .splashSub{margin-top:14px;font-size:clamp(13px,3vw,17px);font-weight:700;color:#9fd8b4;letter-spacing:.35em;
     opacity:0;animation:fadeUp .6s ease .95s forwards;position:relative;z-index:2;text-align:center;padding-left:.35em}
-  .splashSkip{position:absolute;bottom:calc(22px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
-    color:#6f8f7c;font-size:12.5px;font-weight:700;letter-spacing:.2em;opacity:0;animation:fadeUp .5s ease 1.25s forwards}
   @keyframes fadeUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
   .fogLayer{position:absolute;left:-30%;width:160%;height:34%;bottom:-6%;pointer-events:none;
     background:radial-gradient(ellipse at 30% 60%,rgba(160,220,190,.16),transparent 55%),
@@ -746,7 +744,7 @@ if(window.__ZOMBIE_HOT_APPLIED__){
     max-height:36dvh;overflow-y:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y}
 
   @media (prefers-reduced-motion:reduce){
-    #splash .ch,#splash .eyePair,.splashSub,.splashSkip{animation-duration:.01s;animation-delay:0s}
+    #splash .ch,#splash .eyePair,.splashSub{animation-duration:.01s;animation-delay:0s}
     .fogLayer,#menu .silhouettes .zfig{animation:none}
     body.menu-anim #menu .menuTitle,body.menu-anim #menu .menuBtn,
     body.menu-anim #menu .tagline,body.menu-anim #menu .nameRow{animation-duration:.01s;animation-delay:0s}
@@ -863,7 +861,7 @@ if(window.__ZOMBIE_HOT_APPLIED__){
           <p class="nameHint" id="nameHint" role="status"></p>
           <p class="fine" style="text-align:left;margin-top:6px">聯機支援 2–4 人合作打殭屍：開房後把邀請碼給朋友，對方在其他裝置輸入邀請碼即可加入同一房間。開遊戲會自動檢查 GitHub 上的新版本，有新版可在遊戲內直接下載套用，不用重裝。</p>
           <div class="versionRow">
-            <span id="versionTag">v2.6.3</span>
+            <span id="versionTag">v2.6.4</span>
             <button id="checkUpdateBtn" type="button">檢查更新</button>
             <span id="updateStatus" role="status"></span>
           </div>
@@ -1113,7 +1111,7 @@ if(window.__ZOMBIE_HOT_APPLIED__){
   </div>
 
   <!-- 開場動畫 -->
-  <div id="splash" role="button" aria-label="開場動畫，點按跳過">
+  <div id="splash" aria-hidden="true">
     <div class="eyes" aria-hidden="true">
       <span class="eyePair" style="left:12%;top:26%"><i></i><i></i></span>
       <span class="eyePair red" style="right:14%;top:20%;animation-delay:.35s"><i></i><i></i></span>
@@ -1123,7 +1121,6 @@ if(window.__ZOMBIE_HOT_APPLIED__){
     <div class="fogLayer"></div><div class="fogLayer f2"></div>
     <div class="splashTitle" id="splashTitle"></div>
     <div class="splashSub">合作打殭屍・撐到最後一波</div>
-    <div class="splashSkip">點按任意處進入（開啟音效）</div>
   </div>
 </div>
 
@@ -1148,15 +1145,15 @@ window.__ZOMBIE_MAIN_RAN__=true;
       發版時 versionCode +1，並同步改三處：<head> 的 __ZOMBIE_BUILTIN_CODE__、
       這裡的 UPDATE.version / UPDATE.versionCode、主菜單 versionTag 預設字串。
    2. 更新 repo 根目錄的 version.json，格式：
-      {"version":"2.6.3","versionCode":20,
+      {"version":"2.6.4","versionCode":21,
        "htmlUrl":"https://raw.githubusercontent.com/dtygywf/zombie-shooter/main/game.html",
-       "apkUrl":"https://github.com/dtygywf/zombie-shooter/releases/download/v2.6.3/zombie-shooter.apk",
+       "apkUrl":"https://github.com/dtygywf/zombie-shooter/releases/download/v2.6.4/zombie-shooter.apk",
        "notes":"更新說明，一行一項"}
    3. 玩家開遊戲會自動讀 checkUrl 的 version.json；versionCode 比本機大就跳
       更新視窗，按「立即下載更新」下載 game.html 存入 localStorage 並重新
       載入套用（熱更新，不用重裝 APK）。沒有 htmlUrl 時改開 apkUrl 外部下載。
    版本比較用 versionCode 數字，不要只改 version 字串。 */
-var UPDATE={version:"2.6.3",versionCode:20,
+var UPDATE={version:"2.6.4",versionCode:21,
   checkUrl:"https://raw.githubusercontent.com/dtygywf/zombie-shooter/main/version.json",
   downloadUrl:"https://github.com/dtygywf/zombie-shooter/releases"};
 /* ================= 資料 ================= */
@@ -1440,7 +1437,7 @@ function audio(){
       echoSend=AC.createGain();echoSend.gain.value=1;echoSend.connect(delay);
     }catch(e){}
   }
-  if(AC&&AC.state==="suspended")AC.resume();
+  if(AC&&AC.state==="suspended"){try{var rp=AC.resume();if(rp&&rp.catch)rp.catch(function(){});}catch(e){}}
   return AC;
 }
 function outNode(send,verbAmt,echoAmt){
@@ -1635,9 +1632,13 @@ var SFX={
    最後一字定格時一聲電影預告式 boom；主介面（主菜單/大廳/加入/商店/暫停/
    結算）循環緊張電子樂：112 BPM、D 小調 i–VI–iv–V（Dm–B♭–Gm–A）、
    低音脈衝＋minor pad＋鼓機＋琶音。進戰鬥淡出、回主介面淡入。
-   瀏覽器自動播放限制：音訊在首次點按/按鍵才解鎖；開場動畫若在解鎖前
-   播完，大鼓留待首次互動補上（與主菜單標題砸入同步），不報錯。 */
+   Android WebView 外殼已關閉自動播放限制（setMediaPlaybackRequiresUserGesture
+   (false)），所以頁面載入就建立 AudioContext 並 resume，逐字鼓點與主介面
+   音樂直接自動播，不等任何互動；context 若仍 suspended，每 200ms 重試
+   resume 直到 running。瀏覽器版若被自動播放政策擋下，逐字鼓點先排隊，
+   首次互動解鎖時依序補播，但不出現提示文字、也不擋進主介面。 */
 var introDone=false,pendingBoom=false,boomPlayed=false,audioUnlocked=false;
+var audioRetryTimer=0,introDrumQueue=[]; /* 解鎖前錯過的逐字鼓點 {vol,big} */
 var MUSIC={timer:0,step:0,nextTime:0,bpm:112,gain:null,playing:false,target:0,stopToken:0};
 var MUSIC_CHORDS=[
  {root:73.42,pad:[146.83,174.61,220.00],arp:[293.66,349.23,440.00,523.25]}, /* Dm */
@@ -1646,17 +1647,17 @@ var MUSIC_CHORDS=[
  {root:55.00,pad:[110.00,138.59,164.81],arp:[220.00,277.18,329.63,440.00]}  /* A  */
 ];
 function audioRunning(){return !!(AC&&AC.state==="running");}
-function titleBoom(big){
+function titleBoom(big,delay){
   if(muted){pendingBoom=false;return;}
-  if(!audioRunning()){pendingBoom=true;return;}
+  if(!audioRunning()){pendingBoom=true;tryResumeAudio();return;}
   pendingBoom=false;boomPlayed=true;
-  var v=big?1:0.45;
-  tone(108,1.5,"sine",0.85*v,30,0,0.55);        /* 鼓皮低頻下墜 */
-  tone(54,1.9,"sine",0.72*v,26,0,0.5);          /* 次低頻轟鳴 */
-  tone(216,0.5,"sine",0.18*v,90,0,0.35);        /* 鼓身泛音 */
-  noiseBurst(0.55,0.5*v,420,"lowpass",0,0.5,0); /* 衝擊噪聲 */
-  noiseBurst(0.07,0.22*v,2600,"bandpass",0,0.3,0,1); /* 鼓槌敲擊 */
-  if(big)tone(72,1.1,"sine",0.34,34,0.32,0.45); /* 尾韻第二擊 */
+  var v=big?1:0.45,d=delay||0;
+  tone(108,1.5,"sine",0.85*v,30,d,0.55);        /* 鼓皮低頻下墜 */
+  tone(54,1.9,"sine",0.72*v,26,d,0.5);          /* 次低頻轟鳴 */
+  tone(216,0.5,"sine",0.18*v,90,d,0.35);        /* 鼓身泛音 */
+  noiseBurst(0.55,0.5*v,420,"lowpass",d,0.5,0); /* 衝擊噪聲 */
+  noiseBurst(0.07,0.22*v,2600,"bandpass",d,0.3,0,1); /* 鼓槌敲擊 */
+  if(big)tone(72,1.1,"sine",0.34,34,d+0.32,0.45); /* 尾韻第二擊 */
 }
 function drumTick(vol,delay){
   if(muted||!audioRunning())return;
@@ -1664,27 +1665,57 @@ function drumTick(vol,delay){
   noiseBurst(0.16,vol*0.55,520,"lowpass",delay||0,0.25,0);
 }
 SFX.boom=titleBoom;SFX.drumTick=drumTick;
-function unlockAudio(){
-  audio();
+/* 開場逐字鼓點：音訊已 running 就當下響；還沒解鎖（瀏覽器政策）就排隊，
+   解鎖瞬間依原順序、逐字間隔補播，最後一字仍是最大聲 boom。 */
+function introDrum(vol,big){
+  if(muted)return;
+  if(audioRunning()){if(big)titleBoom(true);else drumTick(vol);}
+  else{introDrumQueue.push({vol:vol,big:!!big});tryResumeAudio();}
+}
+function flushIntroDrums(){
+  if(!introDrumQueue.length)return;
+  var q=introDrumQueue;introDrumQueue=[];
+  if(muted)return;
+  q.forEach(function(h,i){
+    if(h.big)titleBoom(true,i*0.11);else drumTick(h.vol,i*0.11);
+  });
+}
+function onAudioRunning(){
+  if(audioRetryTimer){clearInterval(audioRetryTimer);audioRetryTimer=0;}
+  if(audioUnlocked){updateMenuMusic();return;}
+  audioUnlocked=true;
+  flushIntroDrums(); /* 補播排隊的逐字鼓點（含最後一字 boom） */
+  if(pendingBoom&&introDone){ /* 開場已播完且無排隊鼓點：補大鼓＋輕鼓點 */
+    titleBoom(true);drumTick(0.16,0.36);drumTick(0.11,0.62);
+  }
+  updateMenuMusic(); /* 主介面音樂直接自動播（受設定開關/靜音控制） */
+}
+function tryResumeAudio(){
+  audio(); /* 載入即建立 AudioContext，不等互動 */
   if(!AC)return;
-  var done=function(){
-    if(!audioRunning())return;
-    audioUnlocked=true;
-    if(pendingBoom&&introDone){ /* 開場已播完：首次互動補大鼓＋按鈕輕鼓點 */
-      titleBoom(true);drumTick(0.16,0.36);drumTick(0.11,0.62);
-    }
-    updateMenuMusic();
-  };
-  if(audioRunning())done();
-  else if(AC.resume){
-    var pr=AC.resume();
-    if(pr&&pr.then)pr.then(done).catch(function(){});
-    else setTimeout(done,60);
+  if(audioRunning()){onAudioRunning();return;}
+  if(AC.resume){
+    try{
+      var pr=AC.resume();
+      if(pr&&pr.then)pr.then(function(){if(audioRunning())onAudioRunning();}).catch(function(){});
+    }catch(e){}
   }
 }
+/* 載入即啟動音訊：立即 resume，仍 suspended 就每 200ms 重試直到 running，
+   全程不等使用者點按/按鍵，也不擋開場動畫進主介面。 */
+function startAudioAutoplay(){
+  tryResumeAudio();
+  if(audioRunning()||audioRetryTimer)return;
+  audioRetryTimer=setInterval(function(){
+    if(audioRunning())onAudioRunning();
+    else tryResumeAudio();
+  },200);
+}
+function unlockAudio(){tryResumeAudio();} /* 瀏覽器版首次互動補解鎖 */
 window.addEventListener("pointerdown",unlockAudio,true);
 window.addEventListener("keydown",unlockAudio,true);
 window.addEventListener("touchstart",unlockAudio,{capture:true,passive:true});
+startAudioAutoplay();
 function ensureMusicGain(){
   if(MUSIC.gain||!AC||!masterGain)return;
   MUSIC.gain=AC.createGain();MUSIC.gain.gain.value=0;
@@ -7774,17 +7805,18 @@ window.addEventListener("keydown",function(e){
   var title=$("splashTitle");
   var parts=[["偽", ""],["3",""],["D",""],["殭","red"],["屍","red"],["槍","gold"],["戰","gold"]];
   var done=false;
+  startAudioAutoplay(); /* 載入即建立/resume 音訊，鼓聲不等互動 */
   parts.forEach(function(p,i){
     var sp=document.createElement("span");
     sp.className="ch "+p[1];sp.textContent=p[0];
     sp.style.animationDelay=(0.12+i*0.11)+"s";
     title.appendChild(sp);
-    /* 字體砸入定格的瞬間配鼓：逐字輕鼓漸強，最後一字（戰）大鼓 boom。
-       音訊尚未解鎖時輕鼓略過、大鼓留待首次互動補上（pendingBoom）。 */
+    /* 標題跳一個字響一聲大鼓：逐字鼓點力度漸強，最後一字（戰）最大聲
+       boom。音訊尚未 running 時排隊，解鎖瞬間依序補播（introDrum）。 */
     setTimeout(function(){
       if(done)return;
-      if(i===parts.length-1)titleBoom(true);
-      else drumTick(0.10+i*0.018);
+      if(i===parts.length-1)introDrum(1,true);
+      else introDrum(0.16+i*0.045,false);
     },120+i*110+210);
   });
   function finish(){
@@ -7793,15 +7825,14 @@ window.addEventListener("keydown",function(e){
     playMenuAnim(); /* 主菜單標題砸入＋按鈕依序滑入 */
     if(!boomPlayed){
       if(audioRunning()){titleBoom(true);drumTick(0.16,0.36);drumTick(0.11,0.62);}
-      else pendingBoom=true; /* 等首次點按/按鍵解鎖時補大鼓 */
+      else if(!introDrumQueue.length)pendingBoom=true; /* 無排隊鼓點才等解鎖補大鼓；有排隊則由 flush 補播 */
     }else{drumTick(0.14,0.05);drumTick(0.09,0.42);}
     updateMenuMusic(); /* 主介面電子樂淡入 */
     setTimeout(function(){checkForUpdate(false);},450); // 進主菜單後自動檢查更新一次
     setTimeout(function(){$("splash").style.display="none";},520);
   }
-  $("splash").addEventListener("pointerdown",function(){vibrate(10);finish();});
   setTimeout(function(){if(!done)vibrate(22);},1110); // 最後一字砸入的震動感（與大鼓同步）
-  setTimeout(finish,2150);
+  setTimeout(finish,2150); /* 動畫播完自動進主介面，無點擊/按鍵門檻 */
 })();
 window.addEventListener("beforeunload",function(){
   if(NET.mode!=="solo")NET.leave(true);
