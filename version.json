@@ -1,7 +1,7 @@
 {
-  "version": "2.5.2",
-  "versionCode": 14,
+  "version": "2.5.3",
+  "versionCode": 15,
   "htmlUrl": "https://raw.githubusercontent.com/dtygywf/zombie-shooter/main/game.html",
-  "apkUrl": "https://github.com/dtygywf/zombie-shooter/releases/download/v2.5.2/zombie-shooter.apk",
-  "notes": "專屬暱稱防冒用升級為私鑰簽名驗證，移除密碼驗證資料。"
+  "apkUrl": "https://github.com/dtygywf/zombie-shooter/releases/download/v2.5.3/zombie-shooter.apk",
+  "notes": "修復殭屍旁邊出現不該存在的垂直線（sprite 邊界取樣殘影）。"
 }
