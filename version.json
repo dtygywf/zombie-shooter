@@ -1,7 +1,7 @@
 {
-  "version": "2.5.3",
-  "versionCode": 15,
+  "version": "2.5.4",
+  "versionCode": 16,
   "htmlUrl": "https://raw.githubusercontent.com/dtygywf/zombie-shooter/main/game.html",
-  "apkUrl": "https://github.com/dtygywf/zombie-shooter/releases/download/v2.5.3/zombie-shooter.apk",
-  "notes": "修復殭屍旁邊出現不該存在的垂直線（sprite 邊界取樣殘影）。"
+  "apkUrl": "https://github.com/dtygywf/zombie-shooter/releases/download/v2.5.4/zombie-shooter.apk",
+  "notes": "按鍵圖示改版：開火鍵子彈圖示、換彈迴轉箭頭、瞄準開鏡鏡頭圖示。"
 }

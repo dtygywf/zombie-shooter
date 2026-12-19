@@ -14,7 +14,7 @@
    注入時會在新版 <head> 最前面塞入 __ZOMBIE_HOT_APPLIED__ 標記，
    被注入的新版開機時看到標記就不再重複注入，避免無限迴圈；
    下次冷啟動標記不存在，會再次套用已下載的熱更新。 */
-window.__ZOMBIE_BUILTIN_CODE__=15;
+window.__ZOMBIE_BUILTIN_CODE__=16;
 window.__ZOMBIE_HOT_KEY__="zombie-hot-update";
 window.__zombieHotValid=function(html){
   return typeof html==="string"&&html.length>20000&&
@@ -299,6 +299,12 @@ if(window.__ZOMBIE_HOT_APPLIED__){
   .tbtn::after{content:"";position:absolute;inset:-11px;border-radius:50%}
   .tbtn.pressed{transform:scale(.9);opacity:1;background:rgba(255,255,255,.34);
     border-color:#fff;box-shadow:0 0 0 3px rgba(255,255,255,.35),0 0 24px rgba(255,255,255,.45)}
+  /* 按鍵圖示（內嵌 SVG，currentColor 跟隨按鍵配色與透明度設定） */
+  .tbtn svg{display:block;flex:0 0 auto;pointer-events:none;
+    filter:drop-shadow(0 2px 3px rgba(0,0,0,.5))}
+  #fireBtn svg{width:calc(52px*var(--fire-scale,1));height:calc(52px*var(--fire-scale,1))}
+  #fireBtnL svg{width:calc(40px*var(--fire-scale,1));height:calc(40px*var(--fire-scale,1))}
+  #reloadBtn svg,#aimBtn svg{width:37px;height:37px}
   #fireBtn{right:26px;width:calc(104px*var(--fire-scale,1));height:calc(104px*var(--fire-scale,1));
     font-size:calc(21px*var(--fire-scale,1));letter-spacing:.1em;
     bottom:calc(34px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
@@ -799,10 +805,10 @@ if(window.__ZOMBIE_HOT_APPLIED__){
 
   <div id="touchUI">
     <div id="joyBase"><div id="joyKnob"></div></div>
-    <button class="tbtn" id="fireBtn" type="button" aria-label="開火（按住連發，可拖曳拉槍）">開火</button>
-    <button class="tbtn" id="fireBtnL" type="button" aria-label="左側開火（腰射）">開火</button>
-    <button class="tbtn" id="reloadBtn" type="button" aria-label="換彈">換彈</button>
-    <button class="tbtn" id="aimBtn" type="button" aria-label="瞄準開鏡切換">瞄準</button>
+    <button class="tbtn" id="fireBtn" type="button" title="開火" aria-label="開火（按住連發，可拖曳拉槍）"><svg viewBox="0 0 48 48" aria-hidden="true" focusable="false"><path fill="currentColor" d="M24 3.5c3.8 5.1 6 9.7 6 16H18c0-6.3 2.2-10.9 6-16z"/><path fill="currentColor" fill-opacity=".8" d="M16.5 21.5h15V36a2 2 0 0 1-2 2h-11a2 2 0 0 1-2-2z"/><rect x="14.5" y="39.5" width="19" height="4.5" rx="1.6" fill="currentColor"/><path fill="#000" fill-opacity=".18" d="M24 3.5c3.8 5.1 6 9.7 6 16h-6z"/><path fill="#000" fill-opacity=".18" d="M24 21.5h7.5V36a2 2 0 0 1-2 2H24z"/><rect x="16.5" y="34.6" width="15" height="2.1" fill="#000" fill-opacity=".3"/></svg></button>
+    <button class="tbtn" id="fireBtnL" type="button" title="開火" aria-label="左側開火（腰射）"><svg viewBox="0 0 48 48" aria-hidden="true" focusable="false"><path fill="currentColor" d="M24 3.5c3.8 5.1 6 9.7 6 16H18c0-6.3 2.2-10.9 6-16z"/><path fill="currentColor" fill-opacity=".8" d="M16.5 21.5h15V36a2 2 0 0 1-2 2h-11a2 2 0 0 1-2-2z"/><rect x="14.5" y="39.5" width="19" height="4.5" rx="1.6" fill="currentColor"/><path fill="#000" fill-opacity=".18" d="M24 3.5c3.8 5.1 6 9.7 6 16h-6z"/><path fill="#000" fill-opacity=".18" d="M24 21.5h7.5V36a2 2 0 0 1-2 2H24z"/><rect x="16.5" y="34.6" width="15" height="2.1" fill="#000" fill-opacity=".3"/></svg></button>
+    <button class="tbtn" id="reloadBtn" type="button" title="換彈" aria-label="換彈"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M17.65 6.35C16.2 4.9 14.21 4 12 4c-4.42 0-8 3.58-8 8s3.58 8 8 8 8-3.58 8-8h-2c0 3.31-2.69 6-6 6s-6-2.69-6-6 2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"/></svg></button>
+    <button class="tbtn" id="aimBtn" type="button" title="瞄準開鏡" aria-label="瞄準開鏡切換"><svg viewBox="0 0 48 48" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-linecap="round"><circle cx="24" cy="24" r="13.5" stroke-width="4.4"/><circle cx="24" cy="24" r="8.6" stroke-width="1.8" stroke-opacity=".45"/><path d="M24 3.5v13M24 31.5v13M3.5 24h13M31.5 24h13" stroke-width="3.6"/><circle cx="24" cy="24" r="2.3" fill="currentColor" stroke="none"/></svg></button>
     <button class="tbtn" id="swapBtn" type="button" aria-label="換槍">換槍</button>
   </div>
 
@@ -854,7 +860,7 @@ if(window.__ZOMBIE_HOT_APPLIED__){
           <p class="nameHint" id="nameHint" role="status"></p>
           <p class="fine" style="text-align:left;margin-top:6px">聯機支援 2–4 人合作打殭屍：開房後把邀請碼給朋友，對方在其他裝置輸入邀請碼即可加入同一房間。開遊戲會自動檢查 GitHub 上的新版本，有新版可在遊戲內直接下載套用，不用重裝。</p>
           <div class="versionRow">
-            <span id="versionTag">v2.5.3</span>
+            <span id="versionTag">v2.5.4</span>
             <button id="checkUpdateBtn" type="button">檢查更新</button>
             <span id="updateStatus" role="status"></span>
           </div>
@@ -884,7 +890,7 @@ if(window.__ZOMBIE_HOT_APPLIED__){
       </div>
       <div class="menuExtra hidden" id="menuExtra">
         <ul class="howto">
-          <li><b>手機操作（橫屏）</b><br>左半邊下半部任意落指就是搖桿（推到底疾跑），右半邊拖曳轉視角；左右兩顆「開火」按住連射，開火時拖曳同顆按鍵即可邊打邊拉槍；點「瞄準」切換開鏡，再點一次取消。</li>
+          <li><b>手機操作（橫屏）</b><br>左半邊下半部任意落指就是搖桿（推到底疾跑），右半邊拖曳轉視角；左右兩顆子彈圖示開火鍵按住連射，開火時拖曳同顆按鍵即可邊打邊拉槍；點鏡頭圖示切換開鏡，再點一次取消；迴轉箭頭圖示是換彈。</li>
           <li><b>電腦操作</b><br>WASD 移動、滑鼠轉向、按住左鍵開火、按住右鍵開鏡瞄準；R 換彈、B 開商店、1–6 切槍、Shift 疾跑；抽到職業後按 F 或空白鍵施放技能（手機點技能按鈕）。</li>
           <li><b>賺錢升級</b><br>擊殺得金幣（坦克與 Boss 給更多）。每 3 波提高升級上限，記得回商店強化。開局金幣 400，可直接買衝鋒槍（350）。醫療包每買一包要等 3 波才能再買，省著用。</li>
           <li><b>職業系統</b><br>打敗第 10 波殭屍王會掉落職業抽獎箱，開啟隨機抽 1 個職業（共 10 種：醫療兵、狙擊手、工程師、狂戰士、冰霜法師、火焰兵、刺客、守護者、賭徒、引力術士），每個都有被動、主動技能與一個缺點。之後每再打敗一次殭屍王（20、30…波）可再抽一次換職業。</li>
@@ -1125,15 +1131,15 @@ window.__ZOMBIE_MAIN_RAN__=true;
       發版時 versionCode +1，並同步改三處：<head> 的 __ZOMBIE_BUILTIN_CODE__、
       這裡的 UPDATE.version / UPDATE.versionCode、主菜單 versionTag 預設字串。
    2. 更新 repo 根目錄的 version.json，格式：
-      {"version":"2.5.3","versionCode":15,
+      {"version":"2.5.4","versionCode":16,
        "htmlUrl":"https://raw.githubusercontent.com/dtygywf/zombie-shooter/main/game.html",
-       "apkUrl":"https://github.com/dtygywf/zombie-shooter/releases/download/v2.5.3/zombie-shooter.apk",
+       "apkUrl":"https://github.com/dtygywf/zombie-shooter/releases/download/v2.5.4/zombie-shooter.apk",
        "notes":"更新說明，一行一項"}
    3. 玩家開遊戲會自動讀 checkUrl 的 version.json；versionCode 比本機大就跳
       更新視窗，按「立即下載更新」下載 game.html 存入 localStorage 並重新
       載入套用（熱更新，不用重裝 APK）。沒有 htmlUrl 時改開 apkUrl 外部下載。
    版本比較用 versionCode 數字，不要只改 version 字串。 */
-var UPDATE={version:"2.5.3",versionCode:15,
+var UPDATE={version:"2.5.4",versionCode:16,
   checkUrl:"https://raw.githubusercontent.com/dtygywf/zombie-shooter/main/version.json",
   downloadUrl:"https://github.com/dtygywf/zombie-shooter/releases"};
 /* ================= 資料 ================= */
