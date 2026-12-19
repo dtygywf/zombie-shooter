@@ -14,7 +14,7 @@
    注入時會在新版 <head> 最前面塞入 __ZOMBIE_HOT_APPLIED__ 標記，
    被注入的新版開機時看到標記就不再重複注入，避免無限迴圈；
    下次冷啟動標記不存在，會再次套用已下載的熱更新。 */
-window.__ZOMBIE_BUILTIN_CODE__=16;
+window.__ZOMBIE_BUILTIN_CODE__=17;
 window.__ZOMBIE_HOT_KEY__="zombie-hot-update";
 window.__zombieHotValid=function(html){
   return typeof html==="string"&&html.length>20000&&
@@ -305,6 +305,9 @@ if(window.__ZOMBIE_HOT_APPLIED__){
   #fireBtn svg{width:calc(52px*var(--fire-scale,1));height:calc(52px*var(--fire-scale,1))}
   #fireBtnL svg{width:calc(40px*var(--fire-scale,1));height:calc(40px*var(--fire-scale,1))}
   #reloadBtn svg,#aimBtn svg{width:37px;height:37px}
+  /* 開火子彈圖示往左傾斜 15°（左右開火鍵一致） */
+  #fireBtn svg,#fireBtnL svg{transform:rotate(-15deg)}
+  #swapBtn svg{width:42px;height:42px}
   #fireBtn{right:26px;width:calc(104px*var(--fire-scale,1));height:calc(104px*var(--fire-scale,1));
     font-size:calc(21px*var(--fire-scale,1));letter-spacing:.1em;
     bottom:calc(34px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
@@ -809,7 +812,7 @@ if(window.__ZOMBIE_HOT_APPLIED__){
     <button class="tbtn" id="fireBtnL" type="button" title="開火" aria-label="左側開火（腰射）"><svg viewBox="0 0 48 48" aria-hidden="true" focusable="false"><path fill="currentColor" d="M24 3.5c3.8 5.1 6 9.7 6 16H18c0-6.3 2.2-10.9 6-16z"/><path fill="currentColor" fill-opacity=".8" d="M16.5 21.5h15V36a2 2 0 0 1-2 2h-11a2 2 0 0 1-2-2z"/><rect x="14.5" y="39.5" width="19" height="4.5" rx="1.6" fill="currentColor"/><path fill="#000" fill-opacity=".18" d="M24 3.5c3.8 5.1 6 9.7 6 16h-6z"/><path fill="#000" fill-opacity=".18" d="M24 21.5h7.5V36a2 2 0 0 1-2 2H24z"/><rect x="16.5" y="34.6" width="15" height="2.1" fill="#000" fill-opacity=".3"/></svg></button>
     <button class="tbtn" id="reloadBtn" type="button" title="換彈" aria-label="換彈"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M17.65 6.35C16.2 4.9 14.21 4 12 4c-4.42 0-8 3.58-8 8s3.58 8 8 8 8-3.58 8-8h-2c0 3.31-2.69 6-6 6s-6-2.69-6-6 2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"/></svg></button>
     <button class="tbtn" id="aimBtn" type="button" title="瞄準開鏡" aria-label="瞄準開鏡切換"><svg viewBox="0 0 48 48" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-linecap="round"><circle cx="24" cy="24" r="13.5" stroke-width="4.4"/><circle cx="24" cy="24" r="8.6" stroke-width="1.8" stroke-opacity=".45"/><path d="M24 3.5v13M24 31.5v13M3.5 24h13M31.5 24h13" stroke-width="3.6"/><circle cx="24" cy="24" r="2.3" fill="currentColor" stroke="none"/></svg></button>
-    <button class="tbtn" id="swapBtn" type="button" aria-label="換槍">換槍</button>
+    <button class="tbtn" id="swapBtn" type="button" title="換槍" aria-label="換槍（切換到下一把槍）"><svg viewBox="0 0 48 48" aria-hidden="true" focusable="false"><path fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round" d="M35.5 12.5A13.5 13.5 0 0 0 12 15"/><path fill="currentColor" d="M8.2 8.6l4.6 7.4-8.6.6z"/><path fill="currentColor" d="M4.5 29.5l8.5-1 2.2-3.4h13.6l1.8 2.4h12.9v3.6H32l-1.7 5.6h-4.6l1.5-5.6h-7.4l-1.6 6.4h-4.8l1.4-6.4h-3.2l-2.4 3.4H4.5z"/><rect x="19" y="21.6" width="3.4" height="3.6" fill="currentColor"/><rect x="36" y="24.2" width="3" height="3.3" fill="currentColor"/></svg></button>
   </div>
 
   <!-- 局內快捷對話面板（開啟時不暫停戰鬥） -->
@@ -860,7 +863,7 @@ if(window.__ZOMBIE_HOT_APPLIED__){
           <p class="nameHint" id="nameHint" role="status"></p>
           <p class="fine" style="text-align:left;margin-top:6px">聯機支援 2–4 人合作打殭屍：開房後把邀請碼給朋友，對方在其他裝置輸入邀請碼即可加入同一房間。開遊戲會自動檢查 GitHub 上的新版本，有新版可在遊戲內直接下載套用，不用重裝。</p>
           <div class="versionRow">
-            <span id="versionTag">v2.5.4</span>
+            <span id="versionTag">v2.6.0</span>
             <button id="checkUpdateBtn" type="button">檢查更新</button>
             <span id="updateStatus" role="status"></span>
           </div>
@@ -890,8 +893,8 @@ if(window.__ZOMBIE_HOT_APPLIED__){
       </div>
       <div class="menuExtra hidden" id="menuExtra">
         <ul class="howto">
-          <li><b>手機操作（橫屏）</b><br>左半邊下半部任意落指就是搖桿（推到底疾跑），右半邊拖曳轉視角；左右兩顆子彈圖示開火鍵按住連射，開火時拖曳同顆按鍵即可邊打邊拉槍；點鏡頭圖示切換開鏡，再點一次取消；迴轉箭頭圖示是換彈。</li>
-          <li><b>電腦操作</b><br>WASD 移動、滑鼠轉向、按住左鍵開火、按住右鍵開鏡瞄準；R 換彈、B 開商店、1–6 切槍、Shift 疾跑；抽到職業後按 F 或空白鍵施放技能（手機點技能按鈕）。</li>
+          <li><b>手機操作（橫屏）</b><br>左半邊下半部任意落指就是搖桿（推到底疾跑），右半邊拖曳轉視角；左右兩顆子彈圖示開火鍵按住連射，開火時拖曳同顆按鍵即可邊打邊拉槍；點鏡頭圖示切換開鏡，再點一次取消；迴轉箭頭圖示是換彈；槍枝圖示是換槍（舊槍收下、新槍升起）。</li>
+          <li><b>電腦操作（鍵鼠）</b><br>點畫面鎖定滑鼠轉視角；左鍵開火（按住連發）、右鍵點一下開鏡、再點一下取消；WASD 移動、Shift 疾跑、空白鍵跳躍；R 換彈、Q 或滑鼠滾輪換槍、1–6 直接選槍；F 施放職業技能、B 開關商店、T 快捷對話（再按 1–6 選句）、M 靜音、Esc 暫停／關閉面板。商店、暫停等面板開啟時自動解除滑鼠鎖定，關閉後點畫面重新鎖定。</li>
           <li><b>賺錢升級</b><br>擊殺得金幣（坦克與 Boss 給更多）。每 3 波提高升級上限，記得回商店強化。開局金幣 400，可直接買衝鋒槍（350）。醫療包每買一包要等 3 波才能再買，省著用。</li>
           <li><b>職業系統</b><br>打敗第 10 波殭屍王會掉落職業抽獎箱，開啟隨機抽 1 個職業（共 10 種：醫療兵、狙擊手、工程師、狂戰士、冰霜法師、火焰兵、刺客、守護者、賭徒、引力術士），每個都有被動、主動技能與一個缺點。之後每再打敗一次殭屍王（20、30…波）可再抽一次換職業。</li>
           <li><b>新威脅</b><br>第 15 波起出現殭屍狗（約佔每波 10–15%）：體型小、會跳躍撲咬，速度介於普通與快速殭屍之間，血少但咬人更痛。第 20 波（之後每 20 波）由通體紅色的狂暴殭屍王取代殭屍王：血量 3 倍，只要牠還在場，每 20 秒全體殭屍速度 +30%、傷害 +10% 且可疊加——優先集火牠，打敗一樣掉職業抽獎箱。</li>
@@ -1073,7 +1076,7 @@ if(window.__ZOMBIE_HOT_APPLIED__){
         <h2 id="classGuideTitle">職業介紹</h2>
         <button class="btn ghost guideClose" id="classGuideCloseTop" type="button">返回</button>
       </div>
-      <p class="guideIntro">打敗<b>第 10 波殭屍王</b>會掉落<b>職業抽獎箱</b>，開啟後隨機抽取 1 個職業；之後每再打敗一次殭屍王（第 20、30…波）可再抽一次換職業。每個職業都有被動效果、主動技能（手機點技能按鈕、電腦按 F 或空白鍵施放）與一個缺點。</p>
+      <p class="guideIntro">打敗<b>第 10 波殭屍王</b>會掉落<b>職業抽獎箱</b>，開啟後隨機抽取 1 個職業；之後每再打敗一次殭屍王（第 20、30…波）可再抽一次換職業。每個職業都有被動效果、主動技能（手機點技能按鈕、電腦按 F 施放（空白鍵是跳躍））與一個缺點。</p>
       <div class="guideGrid" id="classGuideGrid"></div>
       <div class="guideFoot">
         <button class="btn green" id="classGuideClose" type="button">返回主選單</button>
@@ -1131,15 +1134,15 @@ window.__ZOMBIE_MAIN_RAN__=true;
       發版時 versionCode +1，並同步改三處：<head> 的 __ZOMBIE_BUILTIN_CODE__、
       這裡的 UPDATE.version / UPDATE.versionCode、主菜單 versionTag 預設字串。
    2. 更新 repo 根目錄的 version.json，格式：
-      {"version":"2.5.4","versionCode":16,
+      {"version":"2.6.0","versionCode":17,
        "htmlUrl":"https://raw.githubusercontent.com/dtygywf/zombie-shooter/main/game.html",
-       "apkUrl":"https://github.com/dtygywf/zombie-shooter/releases/download/v2.5.4/zombie-shooter.apk",
+       "apkUrl":"https://github.com/dtygywf/zombie-shooter/releases/download/v2.6.0/zombie-shooter.apk",
        "notes":"更新說明，一行一項"}
    3. 玩家開遊戲會自動讀 checkUrl 的 version.json；versionCode 比本機大就跳
       更新視窗，按「立即下載更新」下載 game.html 存入 localStorage 並重新
       載入套用（熱更新，不用重裝 APK）。沒有 htmlUrl 時改開 apkUrl 外部下載。
    版本比較用 versionCode 數字，不要只改 version 字串。 */
-var UPDATE={version:"2.5.4",versionCode:16,
+var UPDATE={version:"2.6.0",versionCode:17,
   checkUrl:"https://raw.githubusercontent.com/dtygywf/zombie-shooter/main/version.json",
   downloadUrl:"https://github.com/dtygywf/zombie-shooter/releases"};
 /* ================= 資料 ================= */
@@ -1184,7 +1187,7 @@ function upCap(wave){return Math.ceil(wave/3);}
 
 /* ================= 職業系統（10 職業） =================
    打敗殭屍王（第 10/20/30…波）掉落職業抽獎箱，開啟隨機抽 1 個。
-   每個職業：被動 + 主動技能（冷卻，HUD 技能按鈕 / F / 空白鍵）+ 明確缺點。 */
+   每個職業：被動 + 主動技能（冷卻，HUD 技能按鈕 / F）+ 明確缺點。 */
 var CLASSES=[
  {id:"medic",name:"醫療兵",icon:"✚",color:"#37d67a",cd:25,
   passive:"治療光環：站著不動滿 3 秒後開始回復生命，每秒回復 2 點（移動即重置）；身邊隊友站在光環內不動滿 3 秒同樣回復",
@@ -1294,7 +1297,9 @@ function resize(){
 }
 window.addEventListener("resize",resize);resize();
 if(window.matchMedia&&window.matchMedia("(pointer:coarse)").matches)document.body.classList.add("touch");
-window.addEventListener("touchstart",function(){document.body.classList.add("touch");},{once:true,passive:true});
+window.addEventListener("touchstart",function(){document.body.classList.add("touch");},{passive:true});
+/* 電腦鍵鼠環境：用滑鼠/鍵盤操作就隱藏觸控按鍵（觸控再摸就回來） */
+window.addEventListener("pointerdown",function(e){if(e.pointerType==="mouse")document.body.classList.remove("touch");},true);
 
 var G=null;
 function newGame(){
@@ -1309,6 +1314,7 @@ function newGame(){
     particles:[],floaters:[],tracers:[],casings:[],shake:0,bobPhase:0,moving:0,strafe:0,
     muzzle:0,muzzleSeed:0,recoil:0,hitmark:0,hitmarkKill:false,hitmarkCrit:false,hurt:0,
     aiming:false,adsT:0,zoom:1,kickPitch:0,kickYaw:0,bloom:0,
+    swapT:0,swapFrom:null,jumpZ:0,jumpV:0, /* 換槍動畫 / 跳躍（電腦空白鍵） */
     swayX:0,swayY:0,lookVelX:0,lookVelY:0,prevAngle:-Math.PI/2,prevPitch:0,
     muzzleScreen:{x:0,y:0},
     time:0,menuAngle:0,lastHurtFx:-9,lastCoinBump:-9,lastGroan:-9,downed:false,guestRemain:0,
@@ -1350,7 +1356,7 @@ function effRate(w){
 /* 含後座偏移的實際視角（渲染與命中判定共用，準星中心即彈著點） */
 function viewAngle(){return G.angle+G.kickYaw;}
 function viewPitch(){return G.pitch+G.kickPitch;}
-function horizonY(){return H/2+Math.tan(viewPitch())*focal;}
+function horizonY(){return H/2+Math.tan(viewPitch())*focal+(G.jumpZ||0)*focal*0.38;} /* 跳躍時視點升高、世界下移 */
 function easeOut(t){return 1-Math.pow(1-t,3);}
 /* 目前散佈（弧度）：腰射大、開鏡小，連發 bloom 擴張、移動加散 */
 function currentSpread(){
@@ -1873,7 +1879,7 @@ function tryShoot(now){
   if(G.state!=="playing"&&G.state!=="intermission")return;
   if(G.downed||shopOpen||pauseOpen||chestOpen)return;
   var w=weapon();
-  if(G.reloading>0||G.jamT>0)return;
+  if(G.reloading>0||G.jamT>0||G.swapT>0)return; /* 換槍動畫中不可開火 */
   if(now-G.lastShot<effRate(w))return;
   if(isCls("gambler")&&Math.random()<0.025){ /* 賭徒缺點：偶爾卡彈 */
     G.jamT=0.9;G.lastShot=now;SFX.empty();metalClick(0.12,0.16,2400);
@@ -2039,21 +2045,29 @@ function damageZombie(z,dmg,crit,shooterId){
 }
 function startReload(){
   var w=weapon();
-  if(G.reloading>0||G.ammo[w.id]>=w.mag)return;
+  if(G.reloading>0||G.swapT>0||G.ammo[w.id]>=w.mag)return;
   var dur=w.reload/1000*(isCls("sniper")?1.25:1); /* 狙擊手缺點：換彈慢 */
   G.reloading=dur;G.reloadTotal=dur;SFX.reload(dur,w.id);updateHUD();
 }
+/* 換槍動畫：舊槍往下收（前半）、新槍從下升起（後半），共約 0.26 秒；
+   動畫期間不可開火/換彈，開鏡中切槍自動取消開鏡。觸控、Q、滾輪、數字鍵共用。 */
+var SWAP_DUR=0.26;
 function switchWeapon(id){
   if(!G.owned[id]||G.cur===id)return;
-  G.cur=id;G.reloading=0;G.recoil=Math.max(G.recoil,0.35);
-  tone(600,0.06,"square",0.07,900);
+  /* 動畫中再切：以目前畫面上顯示的那把為起點，不跳格 */
+  G.swapFrom=(G.swapT>0&&(1-G.swapT/SWAP_DUR)<0.5&&G.swapFrom)?G.swapFrom:G.cur;
+  G.cur=id;G.reloading=0;G.swapT=SWAP_DUR;
+  if(G.aiming||aimToggle){G.aiming=false;aimToggle=false;syncAimBtn();}
+  tone(480,0.05,"square",0.06,300);
+  tone(720,0.06,"square",0.07,980,SWAP_DUR*0.55);
   updateHUD();renderSlots();
 }
-function cycleWeapon(){
+function cycleWeapon(dir){
   var owned=WEAPONS.filter(function(w){return G.owned[w.id];});
   if(owned.length<2)return;
   var i=owned.findIndex(function(w){return w.id===G.cur;});
-  switchWeapon(owned[(i+1)%owned.length].id);
+  var n=owned.length;
+  switchWeapon(owned[((i+(dir||1))%n+n)%n].id);
 }
 function hurtPlayer(dmg){
   if(G.state!=="playing"||G.downed)return;
@@ -3042,7 +3056,7 @@ function drawAdsGun(w,e,bobX,bobY,reloadDip,reloadRot){
   var u=Math.max(0.55,Math.min(1.3,Math.min(H/420,W/560)));
   var cx=W/2+G.swayX*0.35+bobX*0.25;
   var cy=H/2+G.swayY*0.35+bobY*0.25+G.recoil*11*u+reloadDip*0.85;
-  var dark="#20262b",mid="#394148",light="#59646e",grip="#4a3423";
+  var dark="#161b20",mid="#39424c",light="#68737e",grip="#4a3423";
   ctx.save();
   ctx.globalAlpha=e;
   ctx.translate(cx,cy);
@@ -3053,6 +3067,10 @@ function drawAdsGun(w,e,bobX,bobY,reloadDip,reloadRot){
     if(w.id==="pistol"){
       gunPoly([[-21,16],[21,16],[27,205],[-27,205]],mid);            // 套筒（透視）
       gunPoly([[0,16],[21,16],[27,205],[0,205]],light);
+      gunPoly([[-8,16],[8,16],[10,205],[-10,205]],"#7d8894");        // 套筒頂面亮帶
+      gunPoly([[9,86],[22,84],[24,128],[11,130]],"#aeb8bf");         // 拋殼窗
+      gunLine([[-21,16],[-27,205]],"rgba(255,255,255,.4)",2.6);      // 邊緣高光
+      gunLine([[21,16],[27,205]],"rgba(255,255,255,.3)",2.6);
       gunPoly([[-27,205],[27,205],[34,330],[-20,345]],grip);          // 握把
       ctx.fillStyle=dark;ctx.fillRect(-21,120,42,7);
       ctx.fillRect(-3,18,6,180);
@@ -3060,6 +3078,8 @@ function drawAdsGun(w,e,bobX,bobY,reloadDip,reloadRot){
       for(var si2=0;si2<4;si2++){ctx.beginPath();ctx.moveTo(-24,150+si2*13);ctx.lineTo(-9,146+si2*13);ctx.stroke();
         ctx.beginPath();ctx.moveTo(24,150+si2*13);ctx.lineTo(9,146+si2*13);ctx.stroke();}
       ctx.fillStyle="#c9a227";ctx.fillRect(-26,196,52,5);
+      ctx.strokeStyle="rgba(0,0,0,.45)";ctx.lineWidth=3;              // 握把紋路
+      for(var gi2=0;gi2<4;gi2++){ctx.beginPath();ctx.moveTo(-24,238+gi2*24);ctx.lineTo(28,232+gi2*24);ctx.stroke();}
     }else{
       gunPoly([[-13,12],[13,12],[19,225],[-19,225]],mid);             // 槍管
       gunPoly([[-30,128],[30,128],[36,205],[-36,205]],"#6e4525");     // 護木/泵動
@@ -3081,6 +3101,9 @@ function drawAdsGun(w,e,bobX,bobY,reloadDip,reloadRot){
     gunPoly([[-8,8],[8,8],[15,180],[-15,180]],dark);
     gunPoly([[-31,88],[31,88],[40,238],[-40,238]],mid);
     gunPoly([[0,88],[31,88],[40,238],[0,238]],light);
+    gunPoly([[-11,88],[11,88],[14,238],[-14,238]],"#7d8894");        // 護木頂面亮帶
+    gunLine([[-31,88],[-40,238]],"rgba(255,255,255,.38)",2.6);
+    gunLine([[31,88],[40,238]],"rgba(255,255,255,.28)",2.6);
     ctx.strokeStyle="rgba(0,0,0,.45)";ctx.lineWidth=4;
     for(var ri=0;ri<5;ri++){ctx.beginPath();ctx.moveTo(-33-ri*1.4,108+ri*27);ctx.lineTo(33+ri*1.4,108+ri*27);ctx.stroke();}
     // 機匣
@@ -3157,9 +3180,217 @@ function drawScope(e){
   ctx.beginPath();ctx.arc(cx,cy,2.4,0,6.29);ctx.fill();
   ctx.restore();
 }
+/* ---- 腰射槍身：後側 3/4 視角色塊建模 ----
+   每把槍由透視盒體（頂面亮 / 左面中 / 右面暗 / 後面中暗）疊出立體感，
+   再加照門準星、防滑紋、拋殼窗、導軌、彈匣、握把紋路與手。
+   槍口朝左上斜向畫面中心（drawGun 整體旋轉 -0.13rad）。 */
+var GUN_SH={top:"#545e68",left:"#363f48",right:"#262e36",rear:"#3a434d",dark:"#161b20",
+  grip:"#4a3423",gripD:"#2f2117",wood:"#7d5229",woodD:"#59391c",steel:"#aeb8bf",gold:"#c9a227",skin:"#c98e62"};
+function gunLine(pts,style,width){
+  ctx.strokeStyle=style;ctx.lineWidth=width;ctx.lineCap="round";ctx.lineJoin="round";
+  ctx.beginPath();ctx.moveTo(pts[0][0],pts[0][1]);
+  for(var i=1;i<pts.length;i++)ctx.lineTo(pts[i][0],pts[i][1]);
+  ctx.stroke();
+}
+/* 透視盒體：後面（近、寬）→ 槍口面（遠、窄、左移），四面不同明暗 + 邊緣高光 */
+function gunBox(yTopR,yBotR,yTopM,yBotM,lR,rR,lM,rM,sh){
+  sh=sh||GUN_SH;
+  gunPoly([[lR,yBotR],[lR,yTopR],[lM,yTopM],[lM,yBotM]],sh.left);          // 左面
+  gunPoly([[rR,yTopR],[rR,yBotR],[rM,yBotM],[rM,yTopM]],sh.right);        // 右面（最暗）
+  gunPoly([[lR,yBotR],[rR,yBotR],[rM,yBotM],[lM,yBotM]],sh.dark);         // 底面
+  gunPoly([[lR,yTopR],[rR,yTopR],[rM,yTopM],[lM,yTopM]],sh.top);          // 頂面（最亮）
+  gunPoly([[lR,yTopR],[rR,yTopR],[rR,yBotR],[lR,yBotR]],sh.rear);         // 後面（最近）
+  gunLine([[lR,yTopR],[lM,yTopM]],"rgba(255,255,255,.42)",2.2);           // 頂邊高光
+  gunLine([[rR,yTopR],[rM,yTopM]],"rgba(255,255,255,.30)",2);
+  gunLine([[lR,yTopR],[rR,yTopR]],"rgba(255,255,255,.35)",2);
+  gunPoly([[lM,yTopM],[rM,yTopM],[rM,yBotM],[lM,yBotM]],sh.dark);         // 槍口面
+}
+function gunSerr(x,y,n,dx,dy,len){ /* 滑套防滑紋：斜向刻線 */
+  ctx.strokeStyle="rgba(0,0,0,.55)";ctx.lineWidth=2.6;ctx.lineCap="round";
+  for(var i=0;i<n;i++){
+    ctx.beginPath();ctx.moveTo(x+dx*i,y+dy*i);ctx.lineTo(x+dx*i+len*0.45,y+dy*i-len);ctx.stroke();
+  }
+  ctx.strokeStyle="rgba(255,255,255,.22)";ctx.lineWidth=1.2;
+  for(var j=0;j<n;j++){
+    ctx.beginPath();ctx.moveTo(x+dx*j+1.6,y+dy*j);ctx.lineTo(x+dx*j+len*0.45+1.6,y+dy*j-len);ctx.stroke();
+  }
+}
+function gunRearSight(cx,y,w){ /* 後照門：雙柱 + 缺口 + 白點 */
+  var d=GUN_SH.dark;
+  gunPoly([[cx-w,y],[cx-3,y],[cx-3,y-17],[cx-w,y-15]],d);
+  gunPoly([[cx+3,y],[cx+w,y],[cx+w,y-15],[cx+3,y-17]],d);
+  ctx.fillStyle="#e8f5e0";
+  ctx.beginPath();ctx.arc(cx-w/2-1,y-7,2.6,0,6.29);ctx.arc(cx+w/2+1,y-7,2.6,0,6.29);ctx.fill();
+}
+function gunGrip(x,y,w,h,sh){ /* 握把：主體 + 暗側 + 紋路 + 彈匣底板 */
+  gunPoly([[x,y],[x+w,y-2],[x+w+9,y+h],[x+13,y+h+11]],sh.grip);
+  gunPoly([[x+w-7,y-1],[x+w,y-2],[x+w+9,y+h],[x+w+1,y+h+4]],sh.gripD);
+  ctx.strokeStyle="rgba(0,0,0,.4)";ctx.lineWidth=2.2;
+  for(var i=0;i<4;i++){
+    ctx.beginPath();ctx.moveTo(x+3+i*2,y+13+i*(h/4.4));ctx.lineTo(x+w+2+i*2,y+9+i*(h/4.4));ctx.stroke();
+  }
+  gunPoly([[x+11,y+h+9],[x+w+10,y+h-2],[x+w+12,y+h+9],[x+15,y+h+20]],GUN_SH.dark);
+}
+function gunHand(x,y){ /* 握槍的手：掌 + 指節分隔 + 虎口陰影 */
+  ctx.fillStyle=GUN_SH.skin;
+  ctx.beginPath();ctx.ellipse(x,y,19,24,0.32,0,6.29);ctx.fill();
+  ctx.strokeStyle="rgba(90,50,25,.55)";ctx.lineWidth=2.4;
+  for(var i=0;i<3;i++){
+    ctx.beginPath();ctx.arc(x-9+i*10,y-4+i*3,8.5,2.6,5.6);ctx.stroke();
+  }
+  ctx.fillStyle="rgba(0,0,0,.20)";
+  ctx.beginPath();ctx.ellipse(x+8,y+12,11,14,0.32,0,6.29);ctx.fill();
+  ctx.fillStyle="rgba(255,220,190,.35)";
+  ctx.beginPath();ctx.ellipse(x-7,y-11,8,11,0.32,0,6.29);ctx.fill();
+}
+function gunRedDot(cx,cy,r){ /* 紅點瞄具：支架 + 鏡環 + 鏡片 + 紅點 */
+  gunPoly([[cx-6,cy+r+16],[cx+8,cy+r+15],[cx+5,cy+r-2],[cx-3,cy+r-2]],GUN_SH.dark);
+  ctx.fillStyle="rgba(140,210,230,.16)";
+  ctx.beginPath();ctx.arc(cx,cy,r,0,6.29);ctx.fill();
+  ctx.strokeStyle=GUN_SH.dark;ctx.lineWidth=6.5;
+  ctx.beginPath();ctx.arc(cx,cy,r,0,6.29);ctx.stroke();
+  ctx.strokeStyle="rgba(255,255,255,.4)";ctx.lineWidth=2;
+  ctx.beginPath();ctx.arc(cx,cy,r,-2.5,-1.6);ctx.stroke();
+  ctx.fillStyle="#ff3b2a";ctx.beginPath();ctx.arc(cx,cy,2.6,0,6.29);ctx.fill();
+}
+function drawHipGun(id){
+  var sh=GUN_SH,mz=[-22,-220];
+  if(id==="pistol"){
+    gunBox(-56,-30,-132,-112,-15,27,-27,-7,sh);                       // 槍身下部/防塵蓋
+    gunBox(-104,-52,-214,-190,-15,25,-29,-15,sh);                     // 滑套
+    gunLine([[5,-104],[-22,-212]],"rgba(0,0,0,.4)",3);                // 滑套頂面中線
+    gunPoly([[-4,-122],[10,-120],[4,-90],[-10,-92]],sh.steel);        // 拋殼窗（亮銀）
+    gunPoly([[-1,-118],[7,-117],[3,-96],[-6,-97]],sh.dark);
+    gunSerr(15,-60,5,-4.6,-1.6,26);                                   // 後部防滑紋（右面）
+    gunSerr(-24,-66,4,1.8,-2.2,22);                                   // 左面防滑紋
+    gunLine([[-18,-78],[-29,-196]],"rgba(0,0,0,.35)",2.4);            // 滑套/槍身分界
+    ctx.fillStyle=sh.gold;ctx.beginPath();ctx.arc(20,-44,3,0,6.29);ctx.fill(); // 插銷
+    gunPoly([[-30,-48],[-13,-50],[-11,-24],[-25,-19]],sh.dark);       // 扳機護圈
+    gunLine([[-19,-46],[-16,-30]],sh.steel,2.6);                      // 扳機
+    gunRearSight(5,-104,16);
+    gunPoly([[-24,-214],[-20,-214],[-20,-227],[-24,-227]],sh.dark);   // 前準星
+    ctx.fillStyle="#e8f5e0";ctx.beginPath();ctx.arc(-22,-222,2.2,0,6.29);ctx.fill();
+    gunGrip(-14,-50,42,88,sh);
+    gunHand(15,26);
+    mz=[-22,-224];
+  }else if(id==="smg"){
+    gunBox(-58,-34,-150,-128,-13,25,-25,-6,sh);                       // 下機匣
+    gunBox(-100,-56,-226,-200,-16,26,-28,-12,sh);                     // 上機匣/護木
+    gunPoly([[-30,-226],[-10,-226],[-12,-264],[-28,-264]],sh.dark);   // 消音器
+    gunLine([[-29,-240],[-11,-240]],"rgba(255,255,255,.3)",2.4);
+    gunLine([[-28,-254],[-12,-254]],"rgba(255,255,255,.22)",2.4);
+    ctx.fillStyle="#000";ctx.beginPath();ctx.arc(-20,-263,4,0,6.29);ctx.fill();
+    for(var vi=0;vi<4;vi++) /* 護木散熱孔 */
+      gunLine([[-16-vi*2.4,-196+vi*17],[2-vi*2.4,-200+vi*17]],"rgba(0,0,0,.5)",4.5);
+    gunPoly([[-8,-108],[16,-110],[2,-182],[-14,-180]],sh.top);        // 頂部導軌面
+    for(var ri=0;ri<5;ri++)
+      gunLine([[-11+ri*1.6,-176+ri*14],[4+ri*1.6,-178+ri*14]],"rgba(0,0,0,.5)",3.4);
+    gunRedDot(0,-138,13);
+    gunSerr(16,-64,4,-4.4,-1.4,24);
+    gunPoly([[24,-52],[44,-44],[48,-16],[30,-24]],sh.gripD);          // 摺疊槍托
+    gunGrip(-12,-54,38,80,sh);
+    gunPoly([[-17,-66],[1,-68],[6,16],[-11,20]],sh.dark);             // 長彈匣
+    for(var mi=0;mi<4;mi++)gunLine([[-15+mi,-46+mi*17],[2+mi,-48+mi*17]],"rgba(255,255,255,.18)",2.4);
+    gunHand(13,22);
+    mz=[-20,-268];
+  }else if(id==="shotgun"){
+    var wsh={top:"#8a5f30",left:"#6e4525",right:"#4a2d16",rear:"#5d3a1e",dark:sh.dark,
+      grip:sh.wood,gripD:sh.woodD,steel:sh.steel,gold:sh.gold,skin:sh.skin};
+    gunBox(-84,-62,-236,-220,-11,19,-25,-11,sh);                      // 彈倉管
+    gunBox(-110,-86,-250,-232,-12,20,-26,-12,sh);                     // 槍管
+    gunBox(-146,-104,-202,-160,-21,27,-28,-10,wsh);                   // 木質泵動護木
+    for(var gi=0;gi<4;gi++)
+      gunLine([[-17+gi*1.2,-186+gi*15],[10-gi*1.2,-193+gi*15]],"rgba(0,0,0,.45)",4);
+    gunBox(-104,-56,-150,-104,-17,28,-24,2,sh);                       // 機匣
+    gunSerr(17,-64,4,-4.4,-1.4,24);
+    ctx.fillStyle="#c22e1e";                                          // 側掛備用霰彈
+    for(var si=0;si<3;si++){ctx.beginPath();ctx.arc(19-si*2.4,-94+si*12,3.6,0,6.29);ctx.fill();}
+    ctx.fillStyle=sh.gold;ctx.beginPath();ctx.arc(-19,-254,3.4,0,6.29);ctx.fill(); // 珠狀準星
+    gunGrip(-14,-54,42,86,wsh);
+    gunHand(15,24);
+    mz=[-19,-254];
+  }else if(id==="rifle"){
+    gunBox(-60,-36,-158,-134,-14,26,-26,-7,sh);                       // 下機匣
+    gunBox(-102,-58,-234,-208,-17,27,-29,-13,sh);                     // 護木/上機匣
+    gunPoly([[-31,-234],[-11,-234],[-12,-258],[-30,-258]],sh.dark);   // 槍口制退器
+    gunLine([[-30,-246],[-12,-246]],"rgba(255,255,255,.35)",3);
+    ctx.fillStyle="#000";ctx.beginPath();ctx.arc(-21,-257,3.6,0,6.29);ctx.fill();
+    for(var hi=0;hi<5;hi++) /* 護木散熱槽 */
+      gunLine([[-18-hi*1.8,-202+hi*19],[0-hi*1.8,-206+hi*19]],"rgba(0,0,0,.5)",4.6);
+    gunPoly([[-9,-110],[17,-112],[3,-190],[-15,-188]],sh.top);        // 導軌
+    for(var rj=0;rj<5;rj++)
+      gunLine([[-12+rj*1.7,-184+rj*15],[5+rj*1.7,-186+rj*15]],"rgba(0,0,0,.5)",3.4);
+    gunRedDot(1,-146,14);
+    gunPoly([[6,-96],[20,-97],[14,-72],[2,-71]],sh.steel);            // 拋殼窗
+    gunSerr(17,-66,4,-4.4,-1.4,24);
+    gunPoly([[-24,-128],[-12,-130],[-10,-102],[-22,-100]],sh.gripD);  // 前握把
+    gunGrip(-13,-54,40,82,sh);
+    gunPoly([[-15,-70],[4,-72],[14,6],[-3,14],[-11,-32]],sh.dark);    // 彎彈匣
+    gunLine([[-10,-40],[8,-42]],"rgba(255,255,255,.18)",2.6);
+    gunLine([[-7,-12],[11,-14]],"rgba(255,255,255,.18)",2.6);
+    gunHand(14,23);
+    mz=[-21,-262];
+  }else if(id==="sniper"){
+    var ssh={top:"#5d6a63",left:"#39423c",right:"#1f2622",rear:"#2b332e",dark:sh.dark,
+      grip:"#3d4a3a",gripD:"#28332a",steel:sh.steel,gold:sh.gold,skin:sh.skin};
+    gunBox(-78,-58,-196,-178,-14,24,-25,-9,ssh);                      // 槍托前段/護木
+    gunBox(-98,-74,-274,-258,-10,18,-24,-12,sh);                      // 長槍管
+    gunPoly([[-26,-274],[-10,-274],[-11,-292],[-25,-292]],sh.dark);   // 槍口制退器
+    gunLine([[-25,-284],[-11,-284]],"rgba(255,255,255,.35)",3);
+    gunBox(-104,-60,-150,-108,-16,27,-22,4,ssh);                      // 機匣
+    gunPoly([[-15,-126],[15,-128],[7,-198],[-19,-196]],sh.dark);      // 瞄準鏡筒
+    gunLine([[-13,-140],[12,-142]],"rgba(255,255,255,.28)",2.6);
+    ctx.fillStyle=sh.dark;ctx.beginPath();ctx.ellipse(-6,-200,15,10,-0.1,0,6.29);ctx.fill();
+    ctx.fillStyle="#57c7e3";ctx.beginPath();ctx.ellipse(-6,-201,10.5,6.8,-0.1,0,6.29);ctx.fill();
+    ctx.fillStyle="rgba(255,255,255,.8)";ctx.beginPath();ctx.arc(-10,-204,2.6,0,6.29);ctx.fill();
+    ctx.fillStyle=sh.dark;ctx.fillRect(-4,-158,15,12);                // 高低調整鈕
+    gunLine([[24,-86],[38,-74]],sh.steel,4.5);                         // 拉機柄
+    ctx.fillStyle=sh.dark;ctx.beginPath();ctx.arc(40,-72,6,0,6.29);ctx.fill();
+    gunPoly([[0,-66],[16,-67],[19,-26],[3,-24]],sh.dark);             // 彈匣
+    gunLine([[-18,-150],[-34,-104]],sh.dark,5);                        // 腳架
+    gunLine([[-8,-152],[2,-104]],sh.dark,5);
+    gunGrip(-14,-56,42,88,ssh);
+    gunHand(15,25);
+    mz=[-18,-296];
+  }else{ /* lmg */
+    gunBox(-62,-36,-160,-134,-16,29,-27,-6,sh);                       // 下機匣
+    gunBox(-108,-58,-230,-202,-20,32,-30,-12,sh);                     // 厚機匣/護木
+    gunPoly([[-32,-230],[-10,-230],[-11,-254],[-31,-254]],sh.dark);   // 消焰器
+    gunLine([[-31,-242],[-11,-242]],"rgba(255,255,255,.35)",3);
+    for(var di=0;di<5;di++){ /* 護木散熱孔 */
+      ctx.fillStyle="rgba(0,0,0,.55)";
+      ctx.beginPath();ctx.arc(-8-di*2.6,-196+di*20,4.4,0,6.29);ctx.fill();
+      ctx.beginPath();ctx.arc(8-di*2.6,-200+di*20,4.4,0,6.29);ctx.fill();
+    }
+    gunLine([[-4,-112],[1,-140]],sh.dark,6.5);                         // 提把
+    gunLine([[1,-140],[10,-114]],sh.dark,6.5);
+    gunRearSight(5,-106,18);
+    gunSerr(20,-66,4,-4.6,-1.4,26);
+    ctx.fillStyle=sh.gold;
+    for(var bi=0;bi<5;bi++){ctx.beginPath();ctx.arc(30-bi*4,-44-bi*7,3,0,6.29);ctx.fill();} // 彈鏈
+    gunLine([[-20,-156],[-36,-108]],sh.dark,5.5);                      // 腳架
+    gunLine([[-9,-158],[1,-108]],sh.dark,5.5);
+    gunGrip(-15,-52,40,78,sh);
+    ctx.fillStyle=sh.dark;ctx.beginPath();ctx.arc(-4,-14,32,0,6.29);ctx.fill();  // 彈鼓
+    ctx.fillStyle=sh.left;ctx.beginPath();ctx.arc(-4,-14,22,0,6.29);ctx.fill();
+    ctx.strokeStyle="rgba(255,255,255,.25)";ctx.lineWidth=2.4;
+    ctx.beginPath();ctx.arc(-4,-14,27,0,6.29);ctx.stroke();
+    ctx.fillStyle=sh.dark;ctx.beginPath();ctx.arc(-4,-14,7.5,0,6.29);ctx.fill();
+    gunHand(16,24);
+    mz=[-21,-258];
+  }
+  return mz;
+}
 function drawGun(now){
   var w=weapon();
-  var e=easeOut(G.adsT);
+  /* 換槍動畫：前半舊槍下收、後半新槍升起（期間取消開鏡畫面） */
+  var swapDip=0,swapRot=0,dispId=w.id;
+  if(G.swapT>0){
+    var sp=1-G.swapT/SWAP_DUR;
+    if(sp<0.5){dispId=G.swapFrom||w.id;var sq=sp*2;swapDip=sq*sq;swapRot=0.4*sq;}
+    else{var sq2=(sp-0.5)*2;swapDip=(1-sq2)*(1-sq2);swapRot=0.4*(1-sq2);}
+  }
+  var e=G.swapT>0?0:easeOut(G.adsT);
   var bobX=Math.sin(G.bobPhase)*9*G.moving*(1-e*0.75);
   var bobY=Math.abs(Math.cos(G.bobPhase))*7*G.moving*(1-e*0.75);
   var reloadDip=0,reloadRot=0;
@@ -3173,77 +3404,26 @@ function drawGun(now){
     vg2.addColorStop(0,"rgba(0,0,0,0)");vg2.addColorStop(1,"rgba(0,0,0,"+(0.38*e)+")");
     ctx.fillStyle=vg2;ctx.fillRect(0,0,W,H);
   }
-  /* ---- 腰射槍身（右下方；開鏡時移向中央並淡出） ---- */
-  var s=Math.max(0.55,Math.min(1.35,Math.min(H/430,W/340)));
-  var hipCx=W*0.60+(W/2-W*0.60)*e+bobX+G.swayX*(1-e*0.7);
-  var baseY=(H+24*s)+(H*0.86-(H+24*s))*e+bobY+G.swayY*(1-e*0.7)+G.recoil*15+reloadDip;
-  var scaleX=s*1.28*(1+0.10*e+G.recoil*0.04),scaleY=s*(1-0.22*e);
-  var muzzleX=0,muzzleY=-190;
+  /* ---- 腰射槍身（右下方斜向中心；開鏡時移向中央並淡出） ---- */
+  var s=Math.max(0.55,Math.min(1.62,Math.min(H/430,W/340))); /* 桌面大螢幕槍身放大 */
+  var hipCx=W*0.61+(W/2-W*0.61)*e+bobX+G.swayX*(1-e*0.7);
+  var baseY=(H+26*s)+(H*0.86-(H+26*s))*e+bobY+G.swayY*(1-e*0.7)+G.recoil*15+reloadDip+swapDip*265*s;
+  var scaleX=s*1.22*(1+0.10*e+G.recoil*0.04),scaleY=s*(1-0.22*e);
+  var gunRot=-0.09+reloadRot-G.recoil*0.04+G.strafe*0.03+swapRot;
+  var muzzleX=0,muzzleY=-220;
   if(e<0.98){
     ctx.save();
     ctx.globalAlpha=1-e;
     ctx.translate(hipCx,baseY);
-    ctx.rotate(-0.025+reloadRot-G.recoil*0.04+G.strafe*0.03);
+    ctx.rotate(gunRot);
     ctx.scale(scaleX,scaleY);
-    var dark="#23282c",mid="#394148",light="#59646e",grip="#4a3423";
-    if(w.id==="pistol"){
-      gunPoly([[-16,-8],[20,-14],[26,-120],[8,-196],[-14,-196],[-20,-110]],mid);
-      gunPoly([[8,-196],[26,-120],[20,-60],[6,-70]],light);
-      gunPoly([[-20,-60],[22,-66],[30,10],[-8,26]],grip);
-      ctx.fillStyle=dark;ctx.fillRect(-13,-210,7,18);
-      muzzleX=-4;muzzleY=-200;
-    }else if(w.id==="smg"){
-      gunPoly([[-15,-20],[17,-26],[20,-150],[6,-208],[-12,-208],[-17,-140]],mid);
-      gunPoly([[-6,-208],[6,-208],[8,-238],[-4,-238]],dark);
-      gunPoly([[2,-96],[22,-92],[30,-30],[8,-26]],dark);
-      gunPoly([[-17,-52],[14,-56],[22,14],[-10,24]],grip);
-      ctx.fillStyle=dark;ctx.fillRect(-16,-168,34,10);
-      muzzleX=1;muzzleY=-242;
-    }else if(w.id==="shotgun"){
-      gunPoly([[-17,-16],[19,-22],[21,-140],[9,-226],[-11,-226],[-18,-130]],mid);
-      gunPoly([[-13,-226],[11,-226],[12,-244],[-12,-244]],dark);
-      gunPoly([[-21,-128],[23,-132],[25,-92],[-19,-88]],"#6e4525");
-      gunPoly([[-18,-50],[16,-56],[26,18],[-10,28]],"#5a3a20");
-      muzzleX=0;muzzleY=-248;
-    }else if(w.id==="rifle"){
-      gunPoly([[-15,-18],[17,-24],[19,-158],[7,-222],[-11,-222],[-16,-146]],mid);
-      gunPoly([[-5,-222],[7,-222],[8,-252],[-4,-252]],dark);
-      gunPoly([[0,-104],[21,-98],[26,-38],[4,-34]],dark);
-      gunPoly([[-16,-54],[15,-58],[23,14],[-9,24]],grip);
-      ctx.fillStyle=dark;ctx.fillRect(-4,-196,12,26);
-      ctx.fillStyle="#7ee787";ctx.fillRect(0,-192,4,4);
-      muzzleX=2;muzzleY=-256;
-    }else if(w.id==="sniper"){
-      gunPoly([[-13,-14],[15,-20],[16,-170],[6,-248],[-9,-248],[-14,-160]],"#2c333a");
-      gunPoly([[-4,-248],[6,-248],[7,-286],[-3,-286]],dark);
-      gunPoly([[0,-96],[18,-92],[21,-44],[2,-40]],dark);
-      gunPoly([[-15,-50],[14,-54],[22,16],[-9,26]],"#3d2c1c");
-      ctx.fillStyle=dark;roundRect(ctx,-13,-206,26,44,9);ctx.fill();
-      ctx.fillStyle="#57c7e3";ctx.beginPath();ctx.arc(0,-196,7.5,0,6.29);ctx.fill();
-      ctx.fillStyle="rgba(255,255,255,.75)";ctx.beginPath();ctx.arc(-2.5,-199,2.4,0,6.29);ctx.fill();
-      muzzleX=2;muzzleY=-290;
-    }else{ // lmg
-      gunPoly([[-18,-16],[20,-24],[23,-152],[9,-216],[-13,-216],[-19,-140]],mid);
-      gunPoly([[-6,-216],[8,-216],[9,-246],[-5,-246]],dark);
-      ctx.fillStyle=dark;ctx.beginPath();ctx.arc(4,-58,30,0,6.29);ctx.fill();
-      ctx.fillStyle=light;ctx.beginPath();ctx.arc(4,-58,19,0,6.29);ctx.fill();
-      ctx.fillStyle=dark;ctx.beginPath();ctx.arc(4,-58,7,0,6.29);ctx.fill();
-      gunPoly([[-18,-44],[8,-48],[14,20],[-12,26]],grip);
-      ctx.fillStyle=dark;ctx.fillRect(-19,-176,40,11);
-      muzzleX=2;muzzleY=-250;
-    }
-    ctx.strokeStyle="rgba(0,0,0,.45)";ctx.lineWidth=3;
-    for(var gi=0;gi<4;gi++){ctx.beginPath();ctx.moveTo(-13,-78+gi*11);ctx.lineTo(15,-82+gi*11);ctx.stroke();}
-    ctx.fillStyle="#c9a227";ctx.fillRect(-14,-40,32,5);
-    ctx.fillStyle="rgba(255,255,255,.20)";ctx.fillRect(-14,-150,4,105);
-    ctx.fillStyle="#c98e62";
-    ctx.beginPath();ctx.ellipse(2,2,20,16,0.3,0,6.29);ctx.fill();
-    ctx.fillStyle="rgba(0,0,0,.18)";
-    ctx.beginPath();ctx.ellipse(8,8,13,9,0.3,0,6.29);ctx.fill();
+    var mz=drawHipGun(dispId);
+    muzzleX=mz[0];muzzleY=mz[1];
     ctx.restore();
   }
-  G.muzzleScreen.x=hipCx+muzzleX*scaleX;
-  G.muzzleScreen.y=baseY+muzzleY*scaleY;
+  var cosR=Math.cos(gunRot),sinR=Math.sin(gunRot);
+  G.muzzleScreen.x=hipCx+(muzzleX*scaleX)*cosR-(muzzleY*scaleY)*sinR;
+  G.muzzleScreen.y=baseY+(muzzleX*scaleX)*sinR+(muzzleY*scaleY)*cosR;
   /* ---- 開鏡槍身 / 狙擊鏡 ---- */
   if(e>0.02){
     if(w.id==="sniper"){
@@ -3350,6 +3530,7 @@ function update(dt,now){
   var lowOn=(G.hp>0&&G.hp<=G.maxHp*0.3&&G.state==="playing");
   if(update._low!==lowOn){update._low=lowOn;document.getElementById("lowHp").className=lowOn?"on":"";}
 
+  if(G.swapT>0)G.swapT=Math.max(0,G.swapT-dt); /* 換槍動畫計時 */
   /* 開鏡（ADS）：快速滑順舉槍；焦距放大 = FOV 縮小、物體等比放大 */
   var adsRate=G.aiming?(G.cur==="sniper"?4.2:7.5):9;
   G.adsT=Math.max(0,Math.min(1,G.adsT+(G.aiming?dt*adsRate:-dt*adsRate)));
@@ -3414,6 +3595,11 @@ function update(dt,now){
   G.moving+=((mag>0.08?mag:0)-G.moving)*Math.min(1,dt*9);
   G.strafe+=(str-G.strafe)*Math.min(1,dt*8);
   if(mag>0.08)G.bobPhase+=dt*9*sprint;
+  /* 跳躍（電腦空白鍵）：拋物線升降，落地輕微下沉感 */
+  if(G.jumpZ>0||G.jumpV>0){
+    G.jumpZ+=G.jumpV*dt;G.jumpV-=7.6*dt;
+    if(G.jumpZ<=0){G.jumpZ=0;G.jumpV=0;G.recoil=Math.max(G.recoil,0.16);}
+  }
 
   // 開火（自動武器按住；半自動需放開再按，由 firingEdge 控制）
   if(firing){
@@ -3994,7 +4180,7 @@ function showClassResult(){
   card.innerHTML=
     '<div class="ccHead"><div class="ccIcon">'+c.icon+'</div>'+
     '<div><div class="ccName">'+c.name+'</div>'+
-    '<div style="color:#9fd8b4;font-weight:700;font-size:13px">主動技能冷卻 '+c.cd+' 秒・按 F / 空白鍵或點技能按鈕施放</div></div></div>'+
+    '<div style="color:#9fd8b4;font-weight:700;font-size:13px">主動技能冷卻 '+c.cd+' 秒・按 F 或點技能按鈕施放</div></div></div>'+
     '<div class="ccRow"><b>被動</b>　'+c.passive+'</div>'+
     '<div class="ccRow"><b>主動・'+c.activeName+'</b>　'+c.active+'</div>'+
     '<div class="ccRow bad"><b>缺點</b>　'+c.drawback+'</div>';
@@ -4495,10 +4681,11 @@ $("restartBtn").addEventListener("click",function(){
 $("menuBtn").addEventListener("click",toMenu);
 $("overMenuBtn").addEventListener("click",toMenu);
 $("pauseBtn").addEventListener("click",pauseGame);
-$("resumeBtn").addEventListener("click",function(){
+function resumeGame(){
   show("pause",false);pauseOpen=false;
-  if(!isMP())G.state=G.prevState==="intermission"?"intermission":"playing";
-});
+  if(!isMP()&&G.state==="pause")G.state=G.prevState==="intermission"?"intermission":"playing";
+}
+$("resumeBtn").addEventListener("click",resumeGame);
 $("pauseShopBtn").addEventListener("click",function(){openShop("guns");});
 $("shopBtn").addEventListener("click",function(){audio();openShop("guns");});
 $("shopClose").addEventListener("click",closeShop);
@@ -4512,11 +4699,12 @@ $("nextBtn").addEventListener("click",function(){
   G.coins+=bonus;G.earned+=bonus;
   startWave(G.wave+1);updateHUD();
 });
-$("soundBtn").addEventListener("click",function(){
+function toggleMute(){
   muted=!muted;
   $("soundBtn").textContent=muted?"音效關":"音效開";
   if(!muted)SFX.coin();
-});
+}
+$("soundBtn").addEventListener("click",toggleMute);
 document.addEventListener("visibilitychange",function(){
   if(document.hidden){if(isMP())resetInputs();else pauseGame();}
 });
@@ -4524,7 +4712,16 @@ document.addEventListener("visibilitychange",function(){
 /* ================= 輸入：鍵盤 ================= */
 window.addEventListener("keydown",function(e){
   var tag=(e.target&&e.target.tagName)||"";
-  if(tag==="INPUT"||tag==="TEXTAREA")return; // 輸入暱稱/邀請碼時不觸發遊戲按鍵
+  if(tag==="INPUT"||tag==="TEXTAREA"){ /* 輸入框中 Esc = 離開輸入框，之後 Esc 關面板 */
+    if(e.code==="Escape"&&e.target.blur)e.target.blur();
+    return;
+  }
+  document.body.classList.remove("touch"); /* 鍵盤操作 = 電腦模式，隱藏觸控鍵 */
+  if(e.code==="KeyM"){toggleMute();return;}
+  if(e.code==="Escape"){ /* 面板 Esc 關閉：職業圖鑑 / 加入房間 */
+    if(!$("classGuide").classList.contains("hidden")){show("classGuide",false);return;}
+    if(!$("join").classList.contains("hidden")){$("joinBackBtn").click();return;}
+  }
   if(typeof chatOpen!=="undefined"&&chatOpen){
     if(e.code==="Escape"||e.code==="KeyT"){e.preventDefault();closeChatPanel();return;}
     var chatNum=parseInt(e.key,10);
@@ -4536,16 +4733,25 @@ window.addEventListener("keydown",function(e){
     if(G.state==="shop"||shopOpen)closeShop();else openShop("guns");return;}
   keys[e.code]=true;
   if((G.state==="shop"||shopOpen)&&(e.code==="KeyB"||e.code==="Escape")){closeShop();return;}
-  if(pauseOpen&&(e.code==="KeyP"||e.code==="Escape")){
-    show("pause",false);pauseOpen=false;return;
+  if((pauseOpen||G.state==="pause")&&(e.code==="KeyP"||e.code==="Escape")){
+    resumeGame();return;
   }
+  if(G.state==="pause"&&e.code==="KeyB"){openShop("guns");return;}
   if(G.state!=="playing"&&G.state!=="intermission")return;
   if(e.code==="KeyR")startReload();
+  if(e.code==="KeyE"&&G.chestPending)openChestOverlay(); /* 電腦開職業箱 */
+  if(e.code==="Enter"&&G.state==="intermission")$("nextBtn").click();
   if(e.code==="KeyT")toggleChatPanel();
   if(e.code==="KeyB")openShop("guns");
   if(e.code==="KeyP"||e.code==="Escape")pauseGame();
   if(e.code==="KeyQ")cycleWeapon();
-  if(e.code==="KeyF"||e.code==="Space"){if(!e.repeat)castSkill();}
+  if(e.code==="KeyF"){if(!e.repeat)castSkill();}
+  if(e.code==="Space"){ /* 空白鍵跳躍（電腦） */
+    e.preventDefault();
+    if(!e.repeat&&!G.downed&&!shopOpen&&!pauseOpen&&!chestOpen&&G.jumpZ<=0&&G.jumpV<=0){
+      G.jumpV=2.9;tone(300,0.09,"sine",0.05,520);
+    }
+  }
   var num=parseInt(e.key,10);
   if(num>=1&&num<=WEAPONS.length){
     var w=WEAPONS[num-1];
@@ -4689,12 +4895,38 @@ document.addEventListener("contextmenu",function(e){e.preventDefault();});
 document.addEventListener("touchmove",function(e){
   if(G.state==="playing"||G.state==="intermission")e.preventDefault(); // 防捲動/下拉更新
 },{passive:false});
+/* 電腦滑鼠：左鍵開火（畫布 pointerdown）、右鍵點一下開鏡/再點取消 */
 window.addEventListener("mousedown",function(e){
-  if(e.button===2&&(G.state==="playing"||G.state==="intermission")){G.aiming=true;syncAimBtn();}
+  if(e.button!==2)return;
+  if(G.state!=="playing"&&G.state!=="intermission")return;
+  if(e.target!==cv&&document.pointerLockElement!==cv)return; /* 面板上右鍵不開鏡 */
+  if(G.downed||shopOpen||pauseOpen||chestOpen)return;
+  audio();
+  aimToggle=!aimToggle;G.aiming=aimToggle;syncAimBtn();
+  tone(aimToggle?980:760,0.05,"square",0.05,aimToggle?1240:600);
 });
 window.addEventListener("mouseup",function(e){
-  if(e.button===2&&!aimToggle){G.aiming=false;syncAimBtn();}
   if(e.button===0){mouseFiring=false;syncFiring();}
+});
+/* 滑鼠滾輪換槍（下滾下一把、上滾上一把） */
+var lastWheelSwap=0;
+window.addEventListener("wheel",function(e){
+  if(G.state!=="playing"&&G.state!=="intermission")return;
+  if(shopOpen||pauseOpen||chestOpen||G.downed)return;
+  if(e.target!==cv&&document.pointerLockElement!==cv)return;
+  e.preventDefault();
+  var now=performance.now();
+  if(now-lastWheelSwap<140||Math.abs(e.deltaY)<4)return;
+  lastWheelSwap=now;
+  cycleWeapon(e.deltaY>0?1:-1);
+},{passive:false});
+/* Esc 解除滑鼠鎖定 → 自動開暫停選單（面板開啟造成的解除不觸發） */
+document.addEventListener("pointerlockchange",function(){
+  if(document.pointerLockElement)return;
+  if(G.state!=="playing"&&G.state!=="intermission")return;
+  if(shopOpen||pauseOpen||chestOpen||G.downed)return;
+  if(typeof chatOpen!=="undefined"&&chatOpen)return;
+  pauseGame();
 });
 
 /* ---- 觸控按鈕：pointerdown 立即觸發（不等 click、零延遲） ---- */
