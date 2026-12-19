@@ -14,7 +14,7 @@
    注入時會在新版 <head> 最前面塞入 __ZOMBIE_HOT_APPLIED__ 標記，
    被注入的新版開機時看到標記就不再重複注入，避免無限迴圈；
    下次冷啟動標記不存在，會再次套用已下載的熱更新。 */
-window.__ZOMBIE_BUILTIN_CODE__=21;
+window.__ZOMBIE_BUILTIN_CODE__=22;
 window.__ZOMBIE_HOT_KEY__="zombie-hot-update";
 window.__zombieHotValid=function(html){
   return typeof html==="string"&&html.length>20000&&
@@ -528,6 +528,11 @@ if(window.__ZOMBIE_HOT_APPLIED__){
   .splashSub{margin-top:14px;font-size:clamp(13px,3vw,17px);font-weight:700;color:#9fd8b4;letter-spacing:.35em;
     opacity:0;animation:fadeUp .6s ease .95s forwards;position:relative;z-index:2;text-align:center;padding-left:.35em}
   @keyframes fadeUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+  .splashTap{position:absolute;left:0;right:0;z-index:2;text-align:center;
+    bottom:calc(26px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    font-size:clamp(13px,2.6vw,16px);font-weight:700;color:#8fb59c;letter-spacing:.22em;
+    padding-left:.22em;opacity:0;animation:fadeUp .55s ease .5s forwards,splashTapPulse 1.6s ease-in-out 1.1s infinite}
+  @keyframes splashTapPulse{0%,100%{color:#7ba98c}50%{color:#c9ecd4}}
   .fogLayer{position:absolute;left:-30%;width:160%;height:34%;bottom:-6%;pointer-events:none;
     background:radial-gradient(ellipse at 30% 60%,rgba(160,220,190,.16),transparent 55%),
                radial-gradient(ellipse at 72% 45%,rgba(160,220,190,.12),transparent 55%);
@@ -744,7 +749,7 @@ if(window.__ZOMBIE_HOT_APPLIED__){
     max-height:36dvh;overflow-y:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y}
 
   @media (prefers-reduced-motion:reduce){
-    #splash .ch,#splash .eyePair,.splashSub{animation-duration:.01s;animation-delay:0s}
+    #splash .ch,#splash .eyePair,.splashSub,.splashTap{animation-duration:.01s;animation-delay:0s}
     .fogLayer,#menu .silhouettes .zfig{animation:none}
     body.menu-anim #menu .menuTitle,body.menu-anim #menu .menuBtn,
     body.menu-anim #menu .tagline,body.menu-anim #menu .nameRow{animation-duration:.01s;animation-delay:0s}
@@ -861,7 +866,7 @@ if(window.__ZOMBIE_HOT_APPLIED__){
           <p class="nameHint" id="nameHint" role="status"></p>
           <p class="fine" style="text-align:left;margin-top:6px">聯機支援 2–4 人合作打殭屍：開房後把邀請碼給朋友，對方在其他裝置輸入邀請碼即可加入同一房間。開遊戲會自動檢查 GitHub 上的新版本，有新版可在遊戲內直接下載套用，不用重裝。</p>
           <div class="versionRow">
-            <span id="versionTag">v2.6.4</span>
+            <span id="versionTag">v2.6.5</span>
             <button id="checkUpdateBtn" type="button">檢查更新</button>
             <span id="updateStatus" role="status"></span>
           </div>
@@ -1121,6 +1126,7 @@ if(window.__ZOMBIE_HOT_APPLIED__){
     <div class="fogLayer"></div><div class="fogLayer f2"></div>
     <div class="splashTitle" id="splashTitle"></div>
     <div class="splashSub">合作打殭屍・撐到最後一波</div>
+    <div class="splashTap">點按任意處進入</div>
   </div>
 </div>
 
@@ -1145,15 +1151,15 @@ window.__ZOMBIE_MAIN_RAN__=true;
       發版時 versionCode +1，並同步改三處：<head> 的 __ZOMBIE_BUILTIN_CODE__、
       這裡的 UPDATE.version / UPDATE.versionCode、主菜單 versionTag 預設字串。
    2. 更新 repo 根目錄的 version.json，格式：
-      {"version":"2.6.4","versionCode":21,
+      {"version":"2.6.5","versionCode":22,
        "htmlUrl":"https://raw.githubusercontent.com/dtygywf/zombie-shooter/main/game.html",
-       "apkUrl":"https://github.com/dtygywf/zombie-shooter/releases/download/v2.6.4/zombie-shooter.apk",
+       "apkUrl":"https://github.com/dtygywf/zombie-shooter/releases/download/v2.6.5/zombie-shooter.apk",
        "notes":"更新說明，一行一項"}
    3. 玩家開遊戲會自動讀 checkUrl 的 version.json；versionCode 比本機大就跳
       更新視窗，按「立即下載更新」下載 game.html 存入 localStorage 並重新
       載入套用（熱更新，不用重裝 APK）。沒有 htmlUrl 時改開 apkUrl 外部下載。
    版本比較用 versionCode 數字，不要只改 version 字串。 */
-var UPDATE={version:"2.6.4",versionCode:21,
+var UPDATE={version:"2.6.5",versionCode:22,
   checkUrl:"https://raw.githubusercontent.com/dtygywf/zombie-shooter/main/version.json",
   downloadUrl:"https://github.com/dtygywf/zombie-shooter/releases"};
 /* ================= 資料 ================= */
@@ -1636,7 +1642,7 @@ var SFX={
    (false)），所以頁面載入就建立 AudioContext 並 resume，逐字鼓點與主介面
    音樂直接自動播，不等任何互動；context 若仍 suspended，每 200ms 重試
    resume 直到 running。瀏覽器版若被自動播放政策擋下，逐字鼓點先排隊，
-   首次互動解鎖時依序補播，但不出現提示文字、也不擋進主介面。 */
+   首次互動解鎖時依序補播，也不擋進主介面（底部提示只寫「點按任意處進入」）。 */
 var introDone=false,pendingBoom=false,boomPlayed=false,audioUnlocked=false;
 var audioRetryTimer=0,introDrumQueue=[]; /* 解鎖前錯過的逐字鼓點 {vol,big} */
 var MUSIC={timer:0,step:0,nextTime:0,bpm:112,gain:null,playing:false,target:0,stopToken:0};
@@ -7825,14 +7831,28 @@ window.addEventListener("keydown",function(e){
     playMenuAnim(); /* 主菜單標題砸入＋按鈕依序滑入 */
     if(!boomPlayed){
       if(audioRunning()){titleBoom(true);drumTick(0.16,0.36);drumTick(0.11,0.62);}
-      else if(!introDrumQueue.length)pendingBoom=true; /* 無排隊鼓點才等解鎖補大鼓；有排隊則由 flush 補播 */
+      else pendingBoom=true; /* 等解鎖：排隊鼓點由 flush 補播，若其中已有最後一字 boom 會清掉此旗標；提早點按進場則補一聲大鼓 */
     }else{drumTick(0.14,0.05);drumTick(0.09,0.42);}
     updateMenuMusic(); /* 主介面電子樂淡入 */
     setTimeout(function(){checkForUpdate(false);},450); // 進主菜單後自動檢查更新一次
     setTimeout(function(){$("splash").style.display="none";},520);
   }
   setTimeout(function(){if(!done)vibrate(22);},1110); // 最後一字砸入的震動感（與大鼓同步）
-  setTimeout(finish,2150); /* 動畫播完自動進主介面，無點擊/按鍵門檻 */
+  /* 點按任意處立即進主介面；不點也沒關係，動畫播完自動進，不卡等點按。
+     同一次點按的 click 要吞掉，避免手指放開時誤觸底下的主菜單按鈕。 */
+  function tapEnter(){
+    if(done)return;
+    var swallow=function(e){e.stopPropagation();e.preventDefault();};
+    window.addEventListener("click",swallow,true);
+    setTimeout(function(){window.removeEventListener("click",swallow,true);},350);
+    finish();
+  }
+  $("splash").addEventListener("pointerdown",tapEnter);
+  window.addEventListener("keydown",function splashKey(){
+    window.removeEventListener("keydown",splashKey);
+    if(!done)finish();
+  });
+  setTimeout(finish,2150); /* 動畫播完自動進主介面 */
 })();
 window.addEventListener("beforeunload",function(){
   if(NET.mode!=="solo")NET.leave(true);
