@@ -1,7 +1,7 @@
 {
-  "version": "2.6.2",
-  "versionCode": 19,
+  "version": "2.6.3",
+  "versionCode": 20,
   "htmlUrl": "https://raw.githubusercontent.com/dtygywf/zombie-shooter/main/game.html",
-  "apkUrl": "https://github.com/dtygywf/zombie-shooter/releases/download/v2.6.2/zombie-shooter.apk",
-  "notes": "隊友持槍偽3D立體化：依角度透視、位置對齊雙手肩膀、開鏡抬槍至眼高。"
+  "apkUrl": "https://github.com/dtygywf/zombie-shooter/releases/download/v2.6.3/zombie-shooter.apk",
+  "notes": "主介面音效：開場標題大鼓、緊張電子背景音樂（程序合成零版權）。"
 }

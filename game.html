@@ -14,7 +14,7 @@
    注入時會在新版 <head> 最前面塞入 __ZOMBIE_HOT_APPLIED__ 標記，
    被注入的新版開機時看到標記就不再重複注入，避免無限迴圈；
    下次冷啟動標記不存在，會再次套用已下載的熱更新。 */
-window.__ZOMBIE_BUILTIN_CODE__=19;
+window.__ZOMBIE_BUILTIN_CODE__=20;
 window.__ZOMBIE_HOT_KEY__="zombie-hot-update";
 window.__zombieHotValid=function(html){
   return typeof html==="string"&&html.length>20000&&
@@ -863,7 +863,7 @@ if(window.__ZOMBIE_HOT_APPLIED__){
           <p class="nameHint" id="nameHint" role="status"></p>
           <p class="fine" style="text-align:left;margin-top:6px">聯機支援 2–4 人合作打殭屍：開房後把邀請碼給朋友，對方在其他裝置輸入邀請碼即可加入同一房間。開遊戲會自動檢查 GitHub 上的新版本，有新版可在遊戲內直接下載套用，不用重裝。</p>
           <div class="versionRow">
-            <span id="versionTag">v2.6.2</span>
+            <span id="versionTag">v2.6.3</span>
             <button id="checkUpdateBtn" type="button">檢查更新</button>
             <span id="updateStatus" role="status"></span>
           </div>
@@ -887,7 +887,7 @@ if(window.__ZOMBIE_HOT_APPLIED__){
           </button>
           <button class="btn ghost menuBtn" id="menuExtraBtn" type="button" aria-expanded="false">
             <span class="ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5 5l2.1 2.1M16.9 16.9L19 19M19 5l-2.1 2.1M7.1 16.9L5 19"/></svg></span>
-            <span>操作說明與設定<small>搖桿、開鏡、靈敏度、震動</small></span>
+            <span>操作說明與設定<small>搖桿、開鏡、靈敏度、震動、音樂</small></span>
           </button>
         </div>
       </div>
@@ -914,6 +914,13 @@ if(window.__ZOMBIE_HOT_APPLIED__){
               <span class="setVal setOpacityVal">85%</span></div>
             <div class="setRow"><label>震動回饋</label>
               <button type="button" class="setToggle setVib">震動：開</button></div>
+            <div class="setRow"><label>音效</label>
+              <button type="button" class="setToggle setSfx">音效：開</button></div>
+            <div class="setRow"><label>背景音樂</label>
+              <button type="button" class="setToggle setMusic">音樂：開</button></div>
+            <div class="setRow"><label>音樂音量</label>
+              <input type="range" class="setMusicVol" min="0" max="1" step="0.05" value="0.7" aria-label="音樂音量">
+              <span class="setVal setMusicVolVal">70%</span></div>
             <div class="setRow"><label>熱更新</label>
               <button type="button" class="setToggle" id="clearHotBtn">清除熱更新／恢復內建版本</button></div>
           </div>
@@ -1015,6 +1022,13 @@ if(window.__ZOMBIE_HOT_APPLIED__){
             <span class="setVal setOpacityVal">85%</span></div>
           <div class="setRow"><label>震動回饋</label>
             <button type="button" class="setToggle setVib">震動：開</button></div>
+          <div class="setRow"><label>音效</label>
+            <button type="button" class="setToggle setSfx">音效：開</button></div>
+          <div class="setRow"><label>背景音樂</label>
+            <button type="button" class="setToggle setMusic">音樂：開</button></div>
+          <div class="setRow"><label>音樂音量</label>
+            <input type="range" class="setMusicVol" min="0" max="1" step="0.05" value="0.7" aria-label="音樂音量">
+            <span class="setVal setMusicVolVal">70%</span></div>
         </div>
       </div>
       <button class="btn green" id="resumeBtn" type="button">繼續戰鬥</button>
@@ -1109,7 +1123,7 @@ if(window.__ZOMBIE_HOT_APPLIED__){
     <div class="fogLayer"></div><div class="fogLayer f2"></div>
     <div class="splashTitle" id="splashTitle"></div>
     <div class="splashSub">合作打殭屍・撐到最後一波</div>
-    <div class="splashSkip">點按任意處跳過</div>
+    <div class="splashSkip">點按任意處進入（開啟音效）</div>
   </div>
 </div>
 
@@ -1134,15 +1148,15 @@ window.__ZOMBIE_MAIN_RAN__=true;
       發版時 versionCode +1，並同步改三處：<head> 的 __ZOMBIE_BUILTIN_CODE__、
       這裡的 UPDATE.version / UPDATE.versionCode、主菜單 versionTag 預設字串。
    2. 更新 repo 根目錄的 version.json，格式：
-      {"version":"2.6.2","versionCode":19,
+      {"version":"2.6.3","versionCode":20,
        "htmlUrl":"https://raw.githubusercontent.com/dtygywf/zombie-shooter/main/game.html",
-       "apkUrl":"https://github.com/dtygywf/zombie-shooter/releases/download/v2.6.2/zombie-shooter.apk",
+       "apkUrl":"https://github.com/dtygywf/zombie-shooter/releases/download/v2.6.3/zombie-shooter.apk",
        "notes":"更新說明，一行一項"}
    3. 玩家開遊戲會自動讀 checkUrl 的 version.json；versionCode 比本機大就跳
       更新視窗，按「立即下載更新」下載 game.html 存入 localStorage 並重新
       載入套用（熱更新，不用重裝 APK）。沒有 htmlUrl 時改開 apkUrl 外部下載。
    版本比較用 versionCode 數字，不要只改 version 字串。 */
-var UPDATE={version:"2.6.2",versionCode:19,
+var UPDATE={version:"2.6.3",versionCode:20,
   checkUrl:"https://raw.githubusercontent.com/dtygywf/zombie-shooter/main/version.json",
   downloadUrl:"https://github.com/dtygywf/zombie-shooter/releases"};
 /* ================= 資料 ================= */
@@ -1366,7 +1380,7 @@ function currentSpread(){
   return base*(1+G.bloom*1.6)+G.moving*(G.adsT>0.5?0.004:0.012);
 }
 /* ================= 操作設定（靈敏度 / 按鍵大小 / 透明度 / 震動） ================= */
-var settings={sens:1,fireScale:1,btnOpacity:0.85,vibrate:true};
+var settings={sens:1,fireScale:1,btnOpacity:0.85,vibrate:true,music:true,musicVol:0.7};
 try{
   var savedSettings=JSON.parse(localStorage.getItem("zombie-fps-settings")||"null");
   if(savedSettings){
@@ -1374,6 +1388,8 @@ try{
     if(savedSettings.fireScale>=0.8&&savedSettings.fireScale<=1.4)settings.fireScale=savedSettings.fireScale;
     if(savedSettings.btnOpacity>=0.35&&savedSettings.btnOpacity<=1)settings.btnOpacity=savedSettings.btnOpacity;
     if(typeof savedSettings.vibrate==="boolean")settings.vibrate=savedSettings.vibrate;
+    if(typeof savedSettings.music==="boolean")settings.music=savedSettings.music;
+    if(savedSettings.musicVol>=0&&savedSettings.musicVol<=1)settings.musicVol=savedSettings.musicVol;
   }
 }catch(e){}
 function saveSettings(){
@@ -1443,14 +1459,18 @@ function tone(freq,dur,type,vol,slideTo,delaySec,verbAmt){
   o.connect(g);g.connect(outNode(0,verbAmt||0,0));o.start(t);o.stop(t+dur+0.02);
 }
 var noiseBuf=null;
-function noiseBurst(dur,vol,filterFreq,filterType,delaySec,verbAmt,echoAmt,q){
-  if(muted||!audio())return;
-  var t=AC.currentTime+(delaySec||0);
-  if(!noiseBuf){
+function ensureNoiseBuf(){
+  if(!noiseBuf&&AC){
     noiseBuf=AC.createBuffer(1,Math.max(1,AC.sampleRate*0.5|0),AC.sampleRate);
     var d=noiseBuf.getChannelData(0);
     for(var i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*(1-i/d.length*0.7);
   }
+  return noiseBuf;
+}
+function noiseBurst(dur,vol,filterFreq,filterType,delaySec,verbAmt,echoAmt,q){
+  if(muted||!audio())return;
+  var t=AC.currentTime+(delaySec||0);
+  ensureNoiseBuf();
   var src=AC.createBufferSource();src.buffer=noiseBuf;
   src.playbackRate.value=0.9+Math.random()*0.25;
   var f=AC.createBiquadFilter();f.type=filterType||"lowpass";f.frequency.value=filterFreq||2400;
@@ -1609,6 +1629,170 @@ var SFX={
   horn:function(){tone(196,0.5,"sawtooth",0.14,null,0,0.4);tone(147,0.7,"sawtooth",0.14,null,0.24,0.4);},
   clear:function(){[523,659,784,1046].forEach(function(f,i){tone(f,0.22,"triangle",0.13,null,i*0.11,0.3);});}
 };
+
+/* ================= 主介面音樂 / 開場大鼓（全程序合成，零版權、離線可用） =================
+   開場標題字逐字砸入時配太鼓式大鼓（低頻正弦下墜＋噪聲衝擊＋混響尾韻），
+   最後一字定格時一聲電影預告式 boom；主介面（主菜單/大廳/加入/商店/暫停/
+   結算）循環緊張電子樂：112 BPM、D 小調 i–VI–iv–V（Dm–B♭–Gm–A）、
+   低音脈衝＋minor pad＋鼓機＋琶音。進戰鬥淡出、回主介面淡入。
+   瀏覽器自動播放限制：音訊在首次點按/按鍵才解鎖；開場動畫若在解鎖前
+   播完，大鼓留待首次互動補上（與主菜單標題砸入同步），不報錯。 */
+var introDone=false,pendingBoom=false,boomPlayed=false,audioUnlocked=false;
+var MUSIC={timer:0,step:0,nextTime:0,bpm:112,gain:null,playing:false,target:0,stopToken:0};
+var MUSIC_CHORDS=[
+ {root:73.42,pad:[146.83,174.61,220.00],arp:[293.66,349.23,440.00,523.25]}, /* Dm */
+ {root:58.27,pad:[116.54,146.83,174.61],arp:[233.08,293.66,349.23,440.00]}, /* Bb */
+ {root:49.00,pad:[98.00,116.54,146.83], arp:[196.00,233.08,293.66,349.23]}, /* Gm */
+ {root:55.00,pad:[110.00,138.59,164.81],arp:[220.00,277.18,329.63,440.00]}  /* A  */
+];
+function audioRunning(){return !!(AC&&AC.state==="running");}
+function titleBoom(big){
+  if(muted){pendingBoom=false;return;}
+  if(!audioRunning()){pendingBoom=true;return;}
+  pendingBoom=false;boomPlayed=true;
+  var v=big?1:0.45;
+  tone(108,1.5,"sine",0.85*v,30,0,0.55);        /* 鼓皮低頻下墜 */
+  tone(54,1.9,"sine",0.72*v,26,0,0.5);          /* 次低頻轟鳴 */
+  tone(216,0.5,"sine",0.18*v,90,0,0.35);        /* 鼓身泛音 */
+  noiseBurst(0.55,0.5*v,420,"lowpass",0,0.5,0); /* 衝擊噪聲 */
+  noiseBurst(0.07,0.22*v,2600,"bandpass",0,0.3,0,1); /* 鼓槌敲擊 */
+  if(big)tone(72,1.1,"sine",0.34,34,0.32,0.45); /* 尾韻第二擊 */
+}
+function drumTick(vol,delay){
+  if(muted||!audioRunning())return;
+  tone(96,0.38,"sine",vol,44,delay||0,0.3);
+  noiseBurst(0.16,vol*0.55,520,"lowpass",delay||0,0.25,0);
+}
+SFX.boom=titleBoom;SFX.drumTick=drumTick;
+function unlockAudio(){
+  audio();
+  if(!AC)return;
+  var done=function(){
+    if(!audioRunning())return;
+    audioUnlocked=true;
+    if(pendingBoom&&introDone){ /* 開場已播完：首次互動補大鼓＋按鈕輕鼓點 */
+      titleBoom(true);drumTick(0.16,0.36);drumTick(0.11,0.62);
+    }
+    updateMenuMusic();
+  };
+  if(audioRunning())done();
+  else if(AC.resume){
+    var pr=AC.resume();
+    if(pr&&pr.then)pr.then(done).catch(function(){});
+    else setTimeout(done,60);
+  }
+}
+window.addEventListener("pointerdown",unlockAudio,true);
+window.addEventListener("keydown",unlockAudio,true);
+window.addEventListener("touchstart",unlockAudio,{capture:true,passive:true});
+function ensureMusicGain(){
+  if(MUSIC.gain||!AC||!masterGain)return;
+  MUSIC.gain=AC.createGain();MUSIC.gain.gain.value=0;
+  MUSIC.gain.connect(masterGain);
+  var verbTap=AC.createGain();verbTap.gain.value=0.16;
+  MUSIC.gain.connect(verbTap);verbTap.connect(verbSend);
+}
+function mTone(freq,t,dur,type,vol,slide,filterFreq,attack,detune){
+  var o=AC.createOscillator(),g=AC.createGain();
+  o.type=type;o.frequency.setValueAtTime(freq,t);
+  if(detune)o.detune.value=detune;
+  if(slide)o.frequency.exponentialRampToValueAtTime(Math.max(24,slide),t+dur);
+  g.gain.setValueAtTime(0.0001,t);
+  g.gain.exponentialRampToValueAtTime(Math.max(0.001,vol),t+(attack||0.006));
+  g.gain.exponentialRampToValueAtTime(0.001,t+dur);
+  if(filterFreq){
+    var f=AC.createBiquadFilter();f.type="lowpass";f.frequency.value=filterFreq;
+    o.connect(f);f.connect(g);
+  }else o.connect(g);
+  g.connect(MUSIC.gain);o.start(t);o.stop(t+dur+0.05);
+}
+function mNoise(t,dur,vol,freq,type,q){
+  ensureNoiseBuf();if(!noiseBuf)return;
+  var src=AC.createBufferSource();src.buffer=noiseBuf;
+  var f=AC.createBiquadFilter();f.type=type||"lowpass";f.frequency.value=freq;
+  if(q)f.Q.value=q;
+  var g=AC.createGain();
+  g.gain.setValueAtTime(0.0001,t);
+  g.gain.exponentialRampToValueAtTime(Math.max(0.001,vol),t+0.003);
+  g.gain.exponentialRampToValueAtTime(0.001,t+dur);
+  src.connect(f);f.connect(g);g.connect(MUSIC.gain);
+  src.start(t);src.stop(t+dur+0.03);
+}
+function scheduleMusicStep(step,t){
+  var bar=(step>>4)%4,st=step&15,ch=MUSIC_CHORDS[bar];
+  var stepDur=60/MUSIC.bpm/4,barDur=stepDur*16;
+  if(st===0)ch.pad.forEach(function(fr){ /* minor 和弦 pad（雙 detune 鋸齒） */
+    mTone(fr,t,barDur+0.15,"sawtooth",0.02,null,820,0.45,-7);
+    mTone(fr,t,barDur+0.15,"sawtooth",0.02,null,820,0.45,7);
+  });
+  var bassPat={0:0,2:0,3:12,6:0,8:0,10:12,11:0,14:10}; /* 低音脈衝（半音偏移） */
+  if(st in bassPat){
+    var bf=ch.root*Math.pow(2,bassPat[st]/12);
+    mTone(bf,t,stepDur*1.7,"sawtooth",st%8===0?0.20:0.15,null,640);
+    mTone(bf/2,t,stepDur*1.7,"square",0.07,null,320);
+  }
+  if(st%4===0)mTone(128,t,0.26,"sine",0.52,38);            /* 鼓機 kick */
+  if(bar===3&&st===14)mTone(128,t,0.22,"sine",0.40,38);    /* 小節尾加擊 */
+  if(st===4||st===12){                                      /* snare/clap */
+    mNoise(t,0.14,0.13,1900,"bandpass",0.9);
+    mTone(196,t,0.09,"triangle",0.07,150);
+  }
+  if(st%2===0)mNoise(t,st===14?0.16:0.045,st%4===2?0.075:0.04,7600,"highpass"); /* hi-hat */
+  else if(bar>=2)mNoise(t,0.03,0.022,8200,"highpass");     /* 後半段 16 分 ghost hat */
+  var arpOn=(bar<2)?(st%2===0):true;                        /* 緊張琶音：前半 8 分、後半 16 分 */
+  if(arpOn){
+    var idx=(bar<2?(st>>1):st)%4;
+    mTone(ch.arp[idx]*(st===12?2:1),t,stepDur*1.35,"square",bar<2?0.032:0.042,null,2600);
+  }
+  if(bar===3&&st===0)mTone(622.25,t,barDur*0.5,"sine",0.02,587.33,null,0.3); /* Eb→D 不協和下行 */
+}
+function musicScheduler(){
+  if(!audioRunning()||!MUSIC.gain)return;
+  var stepDur=60/MUSIC.bpm/4;
+  if(MUSIC.nextTime<AC.currentTime-0.25)MUSIC.nextTime=AC.currentTime+0.05;
+  while(MUSIC.nextTime<AC.currentTime+0.15){
+    scheduleMusicStep(MUSIC.step,MUSIC.nextTime);
+    MUSIC.step=(MUSIC.step+1)%64;MUSIC.nextTime+=stepDur;
+  }
+}
+function musicWanted(){
+  if(!introDone||muted||!settings.music)return false;
+  var ids=["menu","lobby","join","over","pause","shop","classGuide"];
+  for(var i=0;i<ids.length;i++){
+    var el=$(ids[i]);
+    if(el&&!el.classList.contains("hidden"))return true;
+  }
+  return false; /* 戰鬥中（無主介面覆蓋層）不放音樂，保留槍聲殭屍聲 */
+}
+function updateMenuMusic(fast){
+  if(!audioRunning())return;
+  ensureMusicGain();if(!MUSIC.gain)return;
+  var want=musicWanted();
+  var target=want?settings.musicVol*0.62:0;
+  if(want){
+    MUSIC.stopToken++; /* 取消待停 */
+    if(!MUSIC.timer){
+      MUSIC.step=0;MUSIC.nextTime=AC.currentTime+0.07;
+      MUSIC.timer=setInterval(musicScheduler,40);musicScheduler();
+    }
+    MUSIC.playing=true;
+  }
+  if(MUSIC.target!==target){
+    MUSIC.target=target;
+    var now=AC.currentTime;
+    MUSIC.gain.gain.cancelScheduledValues(now);
+    MUSIC.gain.gain.setValueAtTime(MUSIC.gain.gain.value,now);
+    MUSIC.gain.gain.linearRampToValueAtTime(target,now+(fast?0.15:(want?0.9:0.55)));
+  }
+  if(!want&&MUSIC.timer){
+    var token=++MUSIC.stopToken;
+    setTimeout(function(){
+      if(MUSIC.stopToken===token&&!musicWanted()&&MUSIC.timer){
+        clearInterval(MUSIC.timer);MUSIC.timer=0;MUSIC.playing=false;
+      }
+    },650);
+  }
+}
 
 /* ================= 波次 ================= */
 function waveComposition(w){
@@ -2135,6 +2319,7 @@ function gameOver(){
     $("resPlayers").classList.add("hidden");
   }
   show("over",true);show("hud",false);show("sysBtns",false);
+  updateMenuMusic(); /* 結算畫面音樂淡入 */
   tone(220,0.9,"sawtooth",0.16,55);
 }
 
@@ -4248,17 +4433,17 @@ function openShop(tab){
     if(document.pointerLockElement)document.exitPointerLock();
     shopTab=tab||shopTab;
     show("shop",true);show("pause",false);
-    renderShop();return;
+    renderShop();updateMenuMusic();return;
   }
   if(G.state!=="pause")G.prevState=G.state;
   G.state="shop";resetInputs();
   if(document.pointerLockElement)document.exitPointerLock();
   shopTab=tab||shopTab;
   show("shop",true);show("pause",false);
-  renderShop();
+  renderShop();updateMenuMusic();
 }
 function closeShop(){
-  show("shop",false);shopOpen=false;
+  show("shop",false);shopOpen=false;updateMenuMusic();
   if(!isMP())G.state=(G.prevState==="intermission")?"intermission":"playing";
   updateHUD();renderSlots();
   relockMouse(); /* 關商店自動把滑鼠鎖回遊戲 */
@@ -4868,6 +5053,7 @@ bindTouchBtn("skillBtn","skill",function(){vibrate(14);castSkill();});
 $("skillBtn").addEventListener("click",function(){castSkill();});
 /* 除錯/驗證用（主控台可呼叫，方便測試職業與寶箱流程） */
 window.__ZOMBIE_DEBUG__={classes:CLASSES,version:UPDATE,sfx:SFX,ztypes:ZTYPES,
+  music:MUSIC,updateMenuMusic:updateMenuMusic,titleBoom:titleBoom,unlockAudio:unlockAudio,
   waveComposition:waveComposition,triggerRageAura:triggerRageAura,
   getG:function(){return G;},startWave:startWave,spawnZombie:spawnZombie,
   damageZombie:damageZombie,dropChest:dropChest,castSkill:castSkill,
@@ -4902,6 +5088,7 @@ function startGame(){
   show("menu",false);show("over",false);show("pause",false);show("shop",false);
   show("lobby",false);show("join",false);
   show("hud",true);show("sysBtns",true);
+  updateMenuMusic(); /* 進戰鬥：主介面音樂淡出 */
   updateHUD();renderSlots();
   startWave(1);
   relockMouse(); /* 電腦版開始遊戲直接鎖滑鼠 */
@@ -4934,6 +5121,7 @@ function startMultiplayerGame(order){
   show("menu",false);show("over",false);show("pause",false);show("shop",false);
   show("lobby",false);show("join",false);
   show("hud",true);show("sysBtns",true);
+  updateMenuMusic(); /* 聯機開局：音樂淡出 */
   NET.syncHud();
   updateHUD();renderSlots();
   if(NET.mode==="host"){startWave(1);NET.sendSnapshot(true);}
@@ -4954,6 +5142,7 @@ function toMenu(){
   show("hud",false);show("sysBtns",false);
   if(document.pointerLockElement)document.exitPointerLock();
   playMenuAnim();
+  drumTick(0.16,0.12);updateMenuMusic(); /* 回主菜單：輕鼓點＋音樂淡入 */
   /* 每次回主菜單都重套專屬暱稱 UI 並重查 claim.json 登記狀態 */
   try{applyClaimUi();refreshClaimRemote().catch(function(){});}catch(e){}
 }
@@ -4964,11 +5153,11 @@ function pauseGame(){
   if(isMP()){ // 聯機暫停選單不暫停世界
     pauseOpen=true;resetInputs();
     if(document.pointerLockElement)document.exitPointerLock();
-    show("pause",true);return;
+    show("pause",true);updateMenuMusic();return;
   }
   G.prevState=G.state;G.state="pause";resetInputs();
   if(document.pointerLockElement)document.exitPointerLock();
-  show("pause",true);
+  show("pause",true);updateMenuMusic();
 }
 $("startBtn").addEventListener("click",startGame);
 $("againBtn").addEventListener("click",function(){
@@ -4982,7 +5171,7 @@ $("menuBtn").addEventListener("click",toMenu);
 $("overMenuBtn").addEventListener("click",toMenu);
 $("pauseBtn").addEventListener("click",pauseGame);
 function resumeGame(){
-  show("pause",false);pauseOpen=false;
+  show("pause",false);pauseOpen=false;updateMenuMusic();
   if(!isMP()&&G.state==="pause")G.state=G.prevState==="intermission"?"intermission":"playing";
   relockMouse(); /* 繼續遊戲自動鎖回滑鼠 */
 }
@@ -5003,11 +5192,18 @@ $("nextBtn").addEventListener("click",function(){
 function toggleMute(){
   muted=!muted;
   $("soundBtn").textContent=muted?"音效關":"音效開";
+  applySettings();updateMenuMusic(true); /* 靜音時音樂一併停、取消靜音恢復 */
   if(!muted)SFX.coin();
 }
 $("soundBtn").addEventListener("click",toggleMute);
 document.addEventListener("visibilitychange",function(){
-  if(document.hidden){if(isMP())resetInputs();else pauseGame();}
+  if(document.hidden){
+    if(isMP())resetInputs();else pauseGame();
+    if(AC&&AC.state==="running")AC.suspend(); /* 切背景停音樂/音效 */
+  }else if(audioUnlocked&&AC&&AC.state==="suspended"){
+    var pr=AC.resume();
+    if(pr&&pr.then)pr.then(function(){updateMenuMusic();}).catch(function(){});
+  }
 });
 
 /* ================= 輸入：鍵盤 ================= */
@@ -5314,19 +5510,35 @@ function applySettings(){
     els[i].textContent=settings.vibrate?"震動：開":"震動：關";
     els[i].classList.toggle("off",!settings.vibrate);
   }
+  els=document.querySelectorAll(".setMusic");
+  for(i=0;i<els.length;i++){
+    els[i].textContent=settings.music?"音樂：開":"音樂：關";
+    els[i].classList.toggle("off",!settings.music);
+  }
+  els=document.querySelectorAll(".setMusicVol");
+  for(i=0;i<els.length;i++)els[i].value=settings.musicVol;
+  els=document.querySelectorAll(".setMusicVolVal");
+  for(i=0;i<els.length;i++)els[i].textContent=Math.round(settings.musicVol*100)+"%";
+  els=document.querySelectorAll(".setSfx");
+  for(i=0;i<els.length;i++){
+    els[i].textContent=muted?"音效：關":"音效：開";
+    els[i].classList.toggle("off",muted);
+  }
 }
-function bindRange(cls,key){
+function bindRange(cls,key,onChange){
   var els=document.querySelectorAll(cls);
   for(var i=0;i<els.length;i++){
     els[i].addEventListener("input",function(){
       settings[key]=parseFloat(this.value);
       applySettings();saveSettings();
+      if(onChange)onChange();
     });
   }
 }
 bindRange(".setSens","sens");
 bindRange(".setFire","fireScale");
 bindRange(".setOpacity","btnOpacity");
+bindRange(".setMusicVol","musicVol",function(){updateMenuMusic(true);});
 (function(){
   var els=document.querySelectorAll(".setVib");
   for(var i=0;i<els.length;i++){
@@ -5336,6 +5548,18 @@ bindRange(".setOpacity","btnOpacity");
       if(settings.vibrate)vibrate(20);
     });
   }
+})();
+(function(){
+  var els=document.querySelectorAll(".setMusic"),i;
+  for(i=0;i<els.length;i++){
+    els[i].addEventListener("click",function(){
+      settings.music=!settings.music;
+      applySettings();saveSettings();updateMenuMusic(true);
+      if(settings.music&&!muted)drumTick(0.14);
+    });
+  }
+  els=document.querySelectorAll(".setSfx");
+  for(i=0;i<els.length;i++)els[i].addEventListener("click",toggleMute);
 })();
 applySettings();
 
@@ -6941,7 +7165,7 @@ var NET={
     show("over",false);show("hud",false);show("sysBtns",false);
     show("pause",false);show("shop",false);
     this.roster().forEach(function(p){p.kills=0;p.downed=false;p.hp=100;p.cls=null;p.invis=false;});
-    showScreen("lobby");this.renderLobby();this.sendState(true);
+    showScreen("lobby");this.renderLobby();this.sendState(true);updateMenuMusic();
     if(this.mode==="host")this.sendRoster();
   },
   hostLeft:function(){
@@ -6950,7 +7174,7 @@ var NET={
     newGame();hideChestUi();resetInputs();shopOpen=false;pauseOpen=false;
     show("lobby",false);show("over",false);show("hud",false);show("sysBtns",false);
     show("pause",false);show("shop",false);show("menu",true);
-    playMenuAnim();
+    playMenuAnim();updateMenuMusic();
   },
   leave:function(silent){
     if(this.mode==="solo"&&!this.client)return;
@@ -7441,7 +7665,7 @@ $("codeIn").addEventListener("input",function(){
 $("leaveLobbyBtn").addEventListener("click",function(){
   tone(520,0.06,"square",0.05,380);
   NET.leave(true);
-  show("lobby",false);show("menu",true);playMenuAnim();
+  show("lobby",false);show("menu",true);playMenuAnim();updateMenuMusic();
 });
 $("lobbyStartBtn").addEventListener("click",function(){
   audio();tone(880,0.09,"square",0.07,1318);vibrate(16);
@@ -7549,22 +7773,34 @@ window.addEventListener("keydown",function(e){
 (function splash(){
   var title=$("splashTitle");
   var parts=[["偽", ""],["3",""],["D",""],["殭","red"],["屍","red"],["槍","gold"],["戰","gold"]];
+  var done=false;
   parts.forEach(function(p,i){
     var sp=document.createElement("span");
     sp.className="ch "+p[1];sp.textContent=p[0];
     sp.style.animationDelay=(0.12+i*0.11)+"s";
     title.appendChild(sp);
+    /* 字體砸入定格的瞬間配鼓：逐字輕鼓漸強，最後一字（戰）大鼓 boom。
+       音訊尚未解鎖時輕鼓略過、大鼓留待首次互動補上（pendingBoom）。 */
+    setTimeout(function(){
+      if(done)return;
+      if(i===parts.length-1)titleBoom(true);
+      else drumTick(0.10+i*0.018);
+    },120+i*110+210);
   });
-  var done=false;
   function finish(){
-    if(done)return;done=true;
+    if(done)return;done=true;introDone=true;
     $("splash").classList.add("gone");
-    playMenuAnim();
+    playMenuAnim(); /* 主菜單標題砸入＋按鈕依序滑入 */
+    if(!boomPlayed){
+      if(audioRunning()){titleBoom(true);drumTick(0.16,0.36);drumTick(0.11,0.62);}
+      else pendingBoom=true; /* 等首次點按/按鍵解鎖時補大鼓 */
+    }else{drumTick(0.14,0.05);drumTick(0.09,0.42);}
+    updateMenuMusic(); /* 主介面電子樂淡入 */
     setTimeout(function(){checkForUpdate(false);},450); // 進主菜單後自動檢查更新一次
     setTimeout(function(){$("splash").style.display="none";},520);
   }
   $("splash").addEventListener("pointerdown",function(){vibrate(10);finish();});
-  setTimeout(function(){vibrate(22);},620); // 標題砸入的震動感
+  setTimeout(function(){if(!done)vibrate(22);},1110); // 最後一字砸入的震動感（與大鼓同步）
   setTimeout(finish,2150);
 })();
 window.addEventListener("beforeunload",function(){
@@ -7584,6 +7820,7 @@ function frame(now){
     else if(frameEma<12.5&&renderScale<1){renderScale=Math.min(1,renderScale+0.1);resize();}
   }
   document.body.classList.toggle("playing",G.state==="playing"||G.state==="intermission");
+  if(frameCount%20===0)updateMenuMusic(); /* 音樂依主介面覆蓋層自動淡入淡出 */
   update(dt,now);
   ctx.save();
   if(G.shake>0.1)ctx.translate((Math.random()-0.5)*G.shake,(Math.random()-0.5)*G.shake);
