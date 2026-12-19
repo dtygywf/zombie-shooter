@@ -14,7 +14,7 @@
    注入時會在新版 <head> 最前面塞入 __ZOMBIE_HOT_APPLIED__ 標記，
    被注入的新版開機時看到標記就不再重複注入，避免無限迴圈；
    下次冷啟動標記不存在，會再次套用已下載的熱更新。 */
-window.__ZOMBIE_BUILTIN_CODE__=17;
+window.__ZOMBIE_BUILTIN_CODE__=18;
 window.__ZOMBIE_HOT_KEY__="zombie-hot-update";
 window.__zombieHotValid=function(html){
   return typeof html==="string"&&html.length>20000&&
@@ -863,7 +863,7 @@ if(window.__ZOMBIE_HOT_APPLIED__){
           <p class="nameHint" id="nameHint" role="status"></p>
           <p class="fine" style="text-align:left;margin-top:6px">聯機支援 2–4 人合作打殭屍：開房後把邀請碼給朋友，對方在其他裝置輸入邀請碼即可加入同一房間。開遊戲會自動檢查 GitHub 上的新版本，有新版可在遊戲內直接下載套用，不用重裝。</p>
           <div class="versionRow">
-            <span id="versionTag">v2.6.0</span>
+            <span id="versionTag">v2.6.1</span>
             <button id="checkUpdateBtn" type="button">檢查更新</button>
             <span id="updateStatus" role="status"></span>
           </div>
@@ -894,7 +894,7 @@ if(window.__ZOMBIE_HOT_APPLIED__){
       <div class="menuExtra hidden" id="menuExtra">
         <ul class="howto">
           <li><b>手機操作（橫屏）</b><br>左半邊下半部任意落指就是搖桿（推到底疾跑），右半邊拖曳轉視角；左右兩顆子彈圖示開火鍵按住連射，開火時拖曳同顆按鍵即可邊打邊拉槍；點鏡頭圖示切換開鏡，再點一次取消；迴轉箭頭圖示是換彈；槍枝圖示是換槍（舊槍收下、新槍升起）。</li>
-          <li><b>電腦操作（鍵鼠）</b><br>點畫面鎖定滑鼠轉視角；左鍵開火（按住連發）、右鍵點一下開鏡、再點一下取消；WASD 移動、Shift 疾跑、空白鍵跳躍；R 換彈、Q 或滑鼠滾輪換槍、1–6 直接選槍；F 施放職業技能、B 開關商店、T 快捷對話（再按 1–6 選句）、M 靜音、Esc 暫停／關閉面板。商店、暫停等面板開啟時自動解除滑鼠鎖定，關閉後點畫面重新鎖定。</li>
+          <li><b>電腦操作（鍵鼠）</b><br>點畫面鎖定滑鼠轉視角；左鍵開火（按住連發）、右鍵點一下開鏡、再點一下取消；WASD 移動、Shift 疾跑、空白鍵跳躍；R 換彈、Q 或滑鼠滾輪換槍、1–6 直接選槍；F 施放職業技能、B 開關商店、T 快捷對話（再按 1–6 選句）、M 靜音、Esc 暫停／關閉面板。商店、暫停等面板開啟時自動解除滑鼠鎖定，關閉後會自動重新鎖定回遊戲，不用再點畫面。</li>
           <li><b>賺錢升級</b><br>擊殺得金幣（坦克與 Boss 給更多）。每 3 波提高升級上限，記得回商店強化。開局金幣 400，可直接買衝鋒槍（350）。醫療包每買一包要等 3 波才能再買，省著用。</li>
           <li><b>職業系統</b><br>打敗第 10 波殭屍王會掉落職業抽獎箱，開啟隨機抽 1 個職業（共 10 種：醫療兵、狙擊手、工程師、狂戰士、冰霜法師、火焰兵、刺客、守護者、賭徒、引力術士），每個都有被動、主動技能與一個缺點。之後每再打敗一次殭屍王（20、30…波）可再抽一次換職業。</li>
           <li><b>新威脅</b><br>第 15 波起出現殭屍狗（約佔每波 10–15%）：體型小、會跳躍撲咬，速度介於普通與快速殭屍之間，血少但咬人更痛。第 20 波（之後每 20 波）由通體紅色的狂暴殭屍王取代殭屍王：血量 3 倍，只要牠還在場，每 20 秒全體殭屍速度 +30%、傷害 +10% 且可疊加——優先集火牠，打敗一樣掉職業抽獎箱。</li>
@@ -1134,15 +1134,15 @@ window.__ZOMBIE_MAIN_RAN__=true;
       發版時 versionCode +1，並同步改三處：<head> 的 __ZOMBIE_BUILTIN_CODE__、
       這裡的 UPDATE.version / UPDATE.versionCode、主菜單 versionTag 預設字串。
    2. 更新 repo 根目錄的 version.json，格式：
-      {"version":"2.6.0","versionCode":17,
+      {"version":"2.6.1","versionCode":18,
        "htmlUrl":"https://raw.githubusercontent.com/dtygywf/zombie-shooter/main/game.html",
-       "apkUrl":"https://github.com/dtygywf/zombie-shooter/releases/download/v2.6.0/zombie-shooter.apk",
+       "apkUrl":"https://github.com/dtygywf/zombie-shooter/releases/download/v2.6.1/zombie-shooter.apk",
        "notes":"更新說明，一行一項"}
    3. 玩家開遊戲會自動讀 checkUrl 的 version.json；versionCode 比本機大就跳
       更新視窗，按「立即下載更新」下載 game.html 存入 localStorage 並重新
       載入套用（熱更新，不用重裝 APK）。沒有 htmlUrl 時改開 apkUrl 外部下載。
    版本比較用 versionCode 數字，不要只改 version 字串。 */
-var UPDATE={version:"2.6.0",versionCode:17,
+var UPDATE={version:"2.6.1",versionCode:18,
   checkUrl:"https://raw.githubusercontent.com/dtygywf/zombie-shooter/main/version.json",
   downloadUrl:"https://github.com/dtygywf/zombie-shooter/releases"};
 /* ================= 資料 ================= */
@@ -3615,10 +3615,9 @@ function update(dt,now){
 
   var isGuest=(typeof NET!=="undefined"&&NET&&NET.mode==="guest");
   if(isGuest){
-    /* guest：殭屍位置用 snapshot 緩衝插值（延遲 120ms 渲染，換取平滑），
-       snapshot 遲到時有限外推（上限 250ms 後減速停下），追趕速度有上限：
-       網路延遲/掉包後殭屍只能快速追上，絕不閃現到玩家面前。不本地模擬 AI。 */
-    var rt=now-NET_INTERP_DELAY;
+    /* guest：殭屍位置用寄送端時間軸的 snapshot 緩衝插值（自適應延遲
+       85~200ms），遲到時外推滑行、追趕指數平滑，絕不閃現。不本地模擬 AI。 */
+    var rt=NET._rt||(now-NET_DELAY_MIN);
     for(var gzi=0;gzi<G.zombies.length;gzi++){
       var gz=G.zombies[gzi];
       gz.flash=Math.max(0,gz.flash-dt*7);
@@ -3950,6 +3949,7 @@ var shopOpen=false,pauseOpen=false; // 聯機時商店/暫停只是覆蓋層，�
 function isMP(){return typeof NET!=="undefined"&&NET&&NET.mode!=="solo";}
 function openShop(tab){
   if(G.state!=="playing"&&G.state!=="intermission"&&G.state!=="pause")return;
+  cancelRelock();
   closeChatPanel();
   if(isMP()){
     shopOpen=true;pauseOpen=false;resetInputs();
@@ -3969,6 +3969,7 @@ function closeShop(){
   show("shop",false);shopOpen=false;
   if(!isMP())G.state=(G.prevState==="intermission")?"intermission":"playing";
   updateHUD();renderSlots();
+  relockMouse(); /* 關商店自動把滑鼠鎖回遊戲 */
 }
 function renderShop(){
   $("shopCoins").textContent=G.coins;
@@ -4109,6 +4110,7 @@ function dropChest(wave,x,y){
 }
 function openChestOverlay(){
   if(!G.chestPending)return;
+  cancelRelock();
   chestOpen=true;chestResult=null;
   resetInputs();
   if(document.pointerLockElement)document.exitPointerLock();
@@ -4127,6 +4129,7 @@ function closeChestLater(){
   chestOpen=false;
   show("chestOverlay",false);
   if(G.chestPending)$("chestBtn").classList.remove("hidden");
+  relockMouse();
 }
 function startRoulette(){
   if(!G.chestPending||chestResult)return;
@@ -4215,6 +4218,7 @@ function finishChest(equip){
   G.chestPending=false;chestResult=null;
   hideChestUi();
   updateHUD();
+  relockMouse(); /* 抽完職業自動鎖回滑鼠 */
 }
 $("chestBtn").addEventListener("click",function(){audio();openChestOverlay();});
 $("chestOpenBtn").addEventListener("click",startRoulette);
@@ -4608,6 +4612,7 @@ function startGame(){
   show("hud",true);show("sysBtns",true);
   updateHUD();renderSlots();
   startWave(1);
+  relockMouse(); /* 電腦版開始遊戲直接鎖滑鼠 */
 }
 /* 聯機開局：全員同步重置，出生點依名單順序錯開 */
 function startMultiplayerGame(order){
@@ -4631,6 +4636,7 @@ function startMultiplayerGame(order){
     var oo=offs[Math.max(0,(order||[]).indexOf(pl.id))%4];
     pl.x=pl.tx=10.5+oo[0];pl.y=pl.ty=13.6+oo[1];
     pl.angle=pl.tangle=-Math.PI/2;pl.buf=[];
+    pl._lastSq=undefined;pl._snapAt=0;
   });
   if(NET.players[NET.myId])NET.players[NET.myId].kills=0;
   show("menu",false);show("over",false);show("pause",false);show("shop",false);
@@ -4644,6 +4650,7 @@ function startMultiplayerGame(order){
     banner("第 1 波",wavePreview(1));SFX.horn();updateHUD();
   }
   NET.sendState(true);
+  relockMouse(); /* 電腦版開局直接鎖滑鼠（guest 無手勢時靠重試/點畫面） */
 }
 function toMenu(){
   closeChatPanel();
@@ -4660,6 +4667,7 @@ function toMenu(){
 }
 function pauseGame(){
   if(G.state!=="playing"&&G.state!=="intermission")return;
+  cancelRelock();
   closeChatPanel();
   if(isMP()){ // 聯機暫停選單不暫停世界
     pauseOpen=true;resetInputs();
@@ -4684,6 +4692,7 @@ $("pauseBtn").addEventListener("click",pauseGame);
 function resumeGame(){
   show("pause",false);pauseOpen=false;
   if(!isMP()&&G.state==="pause")G.state=G.prevState==="intermission"?"intermission":"playing";
+  relockMouse(); /* 繼續遊戲自動鎖回滑鼠 */
 }
 $("resumeBtn").addEventListener("click",resumeGame);
 $("pauseShopBtn").addEventListener("click",function(){openShop("guns");});
@@ -4723,7 +4732,7 @@ window.addEventListener("keydown",function(e){
     if(!$("join").classList.contains("hidden")){$("joinBackBtn").click();return;}
   }
   if(typeof chatOpen!=="undefined"&&chatOpen){
-    if(e.code==="Escape"||e.code==="KeyT"){e.preventDefault();closeChatPanel();return;}
+    if(e.code==="Escape"||e.code==="KeyT"){e.preventDefault();closeChatPanel(true);return;}
     var chatNum=parseInt(e.key,10);
     if(chatNum>=1&&chatNum<=QUICK_CHATS.length){
       e.preventDefault();sendQuickChat(QUICK_CHATS[chatNum-1]);return;
@@ -4847,6 +4856,9 @@ cv.addEventListener("pointerdown",function(e){
     if(e.button!==0)return;
     if(!document.pointerLockElement&&cv.requestPointerLock){
       try{var pr=cv.requestPointerLock();if(pr&&pr.catch)pr.catch(function(){});}catch(err){}
+      /* 這一下是「點回遊戲鎖滑鼠」，不順便開槍（鎖定曾成功過的裝置才適用；
+         鎖定永遠被拒的環境維持舊行為，滑鼠照常能開槍拖曳轉向） */
+      if(lockEverWorked&&performance.now()-(window.__lastPanelCloseAt||0)<2500)return;
     }
     activePointers[e.pointerId]={role:"mouseLook",x:e.clientX,y:e.clientY};
     mouseFiring=true;syncFiring();firingEdge=false;
@@ -4920,9 +4932,39 @@ window.addEventListener("wheel",function(e){
   lastWheelSwap=now;
   cycleWeapon(e.deltaY>0?1:-1);
 },{passive:false});
+/* ===== 電腦版滑鼠自動重新鎖定 =====
+   關閉商店/暫停/寶箱/對話面板（點關閉鈕或按 B/Esc/T）後自動把滑鼠
+   鎖回遊戲，不用再點左鍵。Chrome 在解除鎖定後約 1.25 秒內會拒絕
+   重新鎖定（尤其 Esc 解除時），所以被拒就延遲重試到約 1.9 秒；
+   面板又被打開、回到主菜單或觸控模式時立刻停止重試，絕不誤鎖。 */
+var relockTimers=[],lockEverWorked=false;
+function cancelRelock(){
+  relockTimers.forEach(function(t){clearTimeout(t);});
+  relockTimers=[];
+}
+function relockMouse(){
+  cancelRelock();
+  window.__lastPanelCloseAt=performance.now();
+  if(!cv.requestPointerLock)return;
+  if(document.body.classList.contains("touch"))return; /* 手機觸控不鎖 */
+  [0,300,650,1000,1400,1900].forEach(function(d){
+    relockTimers.push(setTimeout(function(){
+      if(document.pointerLockElement===cv){cancelRelock();return;}
+      if(G.state!=="playing"&&G.state!=="intermission")return;
+      if(shopOpen||pauseOpen||chestOpen)return;
+      if(typeof chatOpen!=="undefined"&&chatOpen)return;
+      if(document.body.classList.contains("touch"))return;
+      try{
+        var pr=cv.requestPointerLock();
+        if(pr&&pr.catch)pr.catch(function(){}); /* 冷卻被拒：等下一個重試點 */
+      }catch(e){}
+    },d));
+  });
+}
+document.addEventListener("pointerlockerror",function(){});
 /* Esc 解除滑鼠鎖定 → 自動開暫停選單（面板開啟造成的解除不觸發） */
 document.addEventListener("pointerlockchange",function(){
-  if(document.pointerLockElement)return;
+  if(document.pointerLockElement){lockEverWorked=true;cancelRelock();return;}
   if(G.state!=="playing"&&G.state!=="intermission")return;
   if(shopOpen||pauseOpen||chestOpen||G.downed)return;
   if(typeof chatOpen!=="undefined"&&chatOpen)return;
@@ -5633,14 +5675,19 @@ function refreshClaimRemote(){
 var QUICK_CHATS=["我去買東西","需要掩護","你去買東西","謝謝","小心","幹得不錯"];
 var chatOpen=false;
 var chatLastById={};
-function closeChatPanel(){
+function closeChatPanel(relock){
+  var wasOpen=chatOpen;
   chatOpen=false;
   var panel=$("chatPanel");if(panel)panel.classList.add("hidden");
   var btn=$("chatBtn");if(btn)btn.setAttribute("aria-expanded","false");
+  if(relock&&wasOpen){
+    relockMouse(); /* 關對話面板自動鎖回滑鼠 */
+  }
 }
 function toggleChatPanel(){
-  if(chatOpen){closeChatPanel();return;}
+  if(chatOpen){closeChatPanel(true);return;}
   if(G.state!=="playing"&&G.state!=="intermission")return;
+  cancelRelock();
   chatOpen=true;
   $("chatPanel").classList.remove("hidden");
   $("chatBtn").setAttribute("aria-expanded","true");
@@ -5670,7 +5717,7 @@ function sendQuickChat(text){
     return false;
   }
   chatLastById.me=now;
-  closeChatPanel();
+  closeChatPanel(true);
   showChatBubble(myName(),text,true,amVip(),true);
   tone(1046,0.07,"sine",0.09);tone(1396,0.1,"sine",0.09,null,0.06);
   vibrate(10);
@@ -5703,7 +5750,7 @@ function receiveQuickChat(msg){
     grid.appendChild(b);
   });
   $("chatBtn").addEventListener("click",function(){audio();toggleChatPanel();});
-  $("chatClose").addEventListener("click",function(){closeChatPanel();});
+  $("chatClose").addEventListener("click",function(){closeChatPanel(true);});
   // 點面板外自動關閉（不攔截該觸點：搖桿/開火照常運作）
   document.addEventListener("pointerdown",function(e){
     if(!chatOpen)return;
@@ -5902,23 +5949,63 @@ function checkForUpdate(manual){
 })();
 
 /* ================= 聯機位置插值（guest 殭屍＋隊友平滑） =================
-   每個遠端實體保存最近幾個 snapshot 位置與收到時間，渲染時取
-   「現在-120ms」在前後兩點之間插值；snapshot 遲到/掉包時用最後速度
-   有限外推（等效上限 250ms、指數減速），之後停下不亂衝。
-   渲染位置朝目標移動的速度有上限（chaseInterp），所以卡頓恢復後
-   也只是快速追趕、不會閃現；只有距離 >6 格（重生/重連）才直接定位。
-   訊息格式只加欄位（snap.seq、state/join/chat 的 vc），新舊版可同房：
-   舊房主沒有 seq 照常接受；舊 guest 忽略 seq/vc。 */
-var NET_INTERP_DELAY=120;  // ms：插值緩衝延遲
-var NET_EXTRAP_MS=250;     // ms：外推等效上限
-var NET_SNAP_DIST=6;       // 格：超過才直接定位
+   v2.6.1 根源修正：舊版用「封包到達時間」當插值時間軸，公共 MQTT
+   broker 抖動時封包成串到達（先停頓、再一串擠在一起），殭屍就
+   停頓→跳躍，正是玩家影片裡的卡頓，兩台裝置在隔壁也一樣（流量
+   繞去海外 broker 再回來）。新版：
+   1. snapshot/state 帶寄送端時間 ht，收端用最小延遲濾波估計兩端
+      時鐘偏移，把每個位置點放回寄送端時間軸（到達抖動被消除）。
+   2. 渲染延遲依實測抖動自適應 85~200ms，變化速率受限，渲染時鐘
+      永遠單調前進，不凍結、不倒退。
+   3. 追趕改指數平滑（速度連續），不再等速衝刺後急停。
+   4. 封包遲到時用最近 160ms 平均速度外推滑行（等效上限 300ms
+      指數減速），不凍結也不亂衝；距離 >6 格（重生/重連）才定位。
+   5. snapshot/state 優先走 WebRTC DataChannel 直連（同網段延遲
+      幾 ms），ICE 失敗或舊版隊友自動退回 MQTT，seq 去重。
+   相容：舊版寄送端沒有 ht → 退回舊的到達時間行為；新欄位舊版忽略。 */
+var NET_DELAY_MIN=85,NET_DELAY_MAX=200,NET_EXTRAP_MS=300,NET_SNAP_DIST=6;
+var netJitter=0,netJitterAt=0,netDelayCur=120;
 var interpOut={x:0,y:0,a:0};
+/* 把寄送端時間 ht 換算成本機 performance.now() 時間軸的位置點時間，
+   並更新抖動估計。clock 是該寄送端的偏移估計 {off}，跨封包保存。
+   沒有 ht（舊版寄送端）回傳到達時間。 */
+function netPointTime(clock,ht,arrPerf){
+  if(!ht||typeof ht!=="number"){
+    /* 舊版寄送端沒有 ht：用封包到達間隔估抖動，讓自適應延遲照常運作 */
+    if(clock.lastArr){
+      var excess0=Math.max(0,(arrPerf-clock.lastArr)-70);
+      if(netJitterAt)netJitter*=Math.exp(-Math.max(0,arrPerf-netJitterAt)/1500);
+      netJitterAt=arrPerf;
+      if(excess0*0.55>netJitter)netJitter=excess0*0.55;
+    }
+    clock.lastArr=arrPerf;
+    return arrPerf;
+  }
+  var arrWall=Date.now();
+  var sample=arrWall-ht; /* 傳輸延遲＋兩端時鐘差 */
+  if(clock.off===undefined||clock.off===null||sample<clock.off)clock.off=sample;
+  else clock.off+=Math.min(0.5,(sample-clock.off)*0.002); /* 緩慢上漂，適應路由改變 */
+  var excess=Math.max(0,sample-clock.off);
+  if(netJitterAt)netJitter*=Math.exp(-Math.max(0,arrPerf-netJitterAt)/1500);
+  netJitterAt=arrPerf;
+  if(excess*0.55>netJitter)netJitter=excess*0.55;
+  return ht+clock.off+(arrPerf-arrWall);
+}
+/* 每幀呼叫一次：渲染延遲朝目標緩慢移動（上升快、下降慢），
+   回傳渲染時間 now-delay，永遠單調前進。 */
+function netRenderTime(now,dt){
+  var target=Math.max(NET_DELAY_MIN,Math.min(NET_DELAY_MAX,65+netJitter*0.8));
+  var d=target-netDelayCur;
+  var maxStep=(d>0?55:18)*Math.max(0,dt||0);
+  netDelayCur+=Math.max(-maxStep,Math.min(maxStep,d));
+  return now-netDelayCur;
+}
 function pushInterpPoint(buf,t,x,y,a){
   var n=buf.length;
   if(n&&t<=buf[n-1].t)return; // 亂序/重複點丟棄
   buf.push({t:t,x:x,y:y,a:a||0});
-  while(buf.length>12)buf.shift();
-  var cutoff=t-NET_INTERP_DELAY-400;
+  while(buf.length>16)buf.shift();
+  var cutoff=t-NET_DELAY_MAX-500;
   while(buf.length>2&&buf[1].t<cutoff)buf.shift();
 }
 function sampleInterp(buf,rt,maxVel,out){
@@ -5927,12 +6014,14 @@ function sampleInterp(buf,rt,maxVel,out){
   var last=buf[n-1];
   if(rt<=buf[0].t){out.x=buf[0].x;out.y=buf[0].y;out.a=buf[0].a;return true;}
   if(rt>=last.t){
-    /* 外推：最後一段速度（有上限）× 指數減速的等效時間，
-       最多前進 250ms 的距離，snapshot 一直不來就慢慢停下。 */
+    /* 外推：最近 160ms 平均速度（有上限）× 指數減速的等效時間，
+       最多前進 300ms 的距離，snapshot 一直不來就慢慢停下。 */
     out.x=last.x;out.y=last.y;out.a=last.a;
     if(n>=2){
-      var p=buf[n-2],span=(last.t-p.t)/1000;
-      if(span>0.005){
+      var p=buf[0];
+      for(var i=n-1;i>=0;i--){p=buf[i];if(last.t-buf[i].t>=160)break;}
+      var span=(last.t-p.t)/1000;
+      if(span>0.02){
         var vx=(last.x-p.x)/span,vy=(last.y-p.y)/span;
         var sp=Math.hypot(vx,vy);
         if(sp>maxVel){vx*=maxVel/sp;vy*=maxVel/sp;}
@@ -5943,9 +6032,9 @@ function sampleInterp(buf,rt,maxVel,out){
     }
     return true;
   }
-  for(var i=n-1;i>0;i--){
-    if(buf[i-1].t<=rt){
-      var A=buf[i-1],B=buf[i],span2=B.t-A.t;
+  for(var j=n-1;j>0;j--){
+    if(buf[j-1].t<=rt){
+      var A=buf[j-1],B=buf[j],span2=B.t-A.t;
       var f=span2>0?(rt-A.t)/span2:1;
       out.x=A.x+(B.x-A.x)*f;out.y=A.y+(B.y-A.y)*f;
       out.a=A.a+angleDiff(B.a,A.a)*f;
@@ -5954,13 +6043,14 @@ function sampleInterp(buf,rt,maxVel,out){
   }
   out.x=last.x;out.y=last.y;out.a=last.a;return true;
 }
-/* 渲染位置朝插值目標移動，速度上限 maxSpeed（格/秒）：單幀位移有上限，
-   貼近玩家時也不會穿過玩家閃現。回傳本幀移動距離。 */
+/* 渲染位置朝插值目標指數平滑追趕（時間常數 60ms、速度上限 maxSpeed）：
+   目標停頓時滑行減速、目標跳前時平滑加速，速度連續不急停不衝刺。
+   回傳本幀移動距離。 */
 function chaseInterp(ent,desX,desY,maxSpeed,dt){
   var dx=desX-ent.x,dy=desY-ent.y,dist=Math.hypot(dx,dy);
   if(dist>NET_SNAP_DIST){ent.x=desX;ent.y=desY;return dist;}
   if(dist<1e-6)return 0;
-  var step=Math.min(dist,maxSpeed*dt);
+  var step=Math.min(dist*(1-Math.exp(-dt/0.06)),maxSpeed*dt);
   ent.x+=dx/dist*step;ent.y+=dy/dist*step;
   return step;
 }
@@ -5971,6 +6061,9 @@ var NET={
   brokerIdx:0,everConnected:false,intentionalLeave:false,joinDeadline:0,
   lastStateAt:0,lastSnapAt:0,lastRosterAt:0,lastCheckAt:0,lastHudAt:0,reconnectToastAt:0,
   _snapSeq:0,_lastSnapSeq:0,_snapHudAt:0,_snapSeen:{},_snapById:{},
+  _hostClock:{},_stateSeq:0,_nextSnapAt:0,_nextStateAt:0,_pumpTimer:0,_rt:0,
+  _statsSig:"",_statsAt:0,_hadTurrets:false,_hadBh:false,
+  _fullStateAt:0,_fullStateSig:"",_stateMqttAt:0,rtc:{},_rtcRetryAt:{},
 
   playerCount:function(){
     if(this.mode==="solo")return 1;
@@ -6064,11 +6157,36 @@ var NET={
     me.hp=Math.round(G.hp);me.maxHp=G.maxHp;me.gun=G.cur;me.kills=G.kills;
     me.downed=!!G.downed;me.lastSeen=performance.now();me.offline=false;
     me.cls=G.cls;me.invis=G.invisT>0;
-    this.send({t:"state",name:me.name,vip:amVip(),sig:identity.sig,sigTs:identity.sigTs,vc:UPDATE.versionCode,host:this.mode==="host",started:this.started,
-      x:+G.px.toFixed(2),y:+G.py.toFixed(2),a:+G.angle.toFixed(3),
+    var now=performance.now();
+    /* 瘦身：身分欄位（暱稱/簽名/職業，舊版每包都帶 ~150B）只在變更或
+       每 2.5 秒心跳時帶；平常只送位置等即時欄位＋寄送時間 ht＋序號 sq。
+       舊版收端對缺欄位都有守衛（name/vip/cls undefined 不覆寫）。 */
+    var fullSig=myName()+"|"+(amVip()?1:0)+"|"+identity.sig+"|"+(G.cls||"")+"|"+this.mode;
+    var full=!!force||fullSig!==this._fullStateSig||now-this._fullStateAt>=2500;
+    var obj={t:"state",x:+G.px.toFixed(2),y:+G.py.toFixed(2),a:+G.angle.toFixed(3),
       hp:me.hp,maxHp:me.maxHp,gun:G.cur,kills:G.kills,downed:me.downed,
-      cls:G.cls||undefined,inv:G.invisT>0?1:undefined});
-    this.lastStateAt=performance.now();
+      ht:Date.now(),sq:++this._stateSeq};
+    if(G.invisT>0)obj.inv=1;
+    if(full){
+      obj.name=me.name;obj.vip=amVip();obj.sig=identity.sig;obj.sigTs=identity.sigTs;
+      obj.vc=UPDATE.versionCode;obj.host=this.mode==="host";obj.started=this.started;
+      obj.cls=G.cls||undefined;
+      this._fullStateAt=now;this._fullStateSig=fullSig;
+    }
+    /* guest→房主優先走 WebRTC 直連；隊友位置由房主 snapshot 的 players
+       欄位同步，所以全員新版時 MQTT 只需 2.5 秒心跳。有舊版隊友時
+       維持 MQTT 廣播（舊版靠 state 看隊友）。 */
+    var dcOpen=(this.mode==="guest")&&!!this.rtcDc(this.hostId);
+    if(dcOpen)this.rtcSend(this.hostId,obj);
+    var needMqtt=!dcOpen||!!force||full||now-this._stateMqttAt>=2500;
+    if(dcOpen&&!needMqtt){
+      var self=this;
+      needMqtt=this.roster().some(function(p){
+        return p.id!==self.myId&&p.id!==self.hostId&&!p.offline&&(p.vc||0)<18;
+      });
+    }
+    if(needMqtt){this.send(obj);this._stateMqttAt=now;}
+    this.lastStateAt=now;
   },
   sendRoster:function(){
     if(this.mode!=="host")return;
@@ -6079,6 +6197,7 @@ var NET={
   },
   sendSnapshot:function(force){
     if(this.mode!=="host"||!this.started)return;
+    var now=performance.now();
     var remain=G.queue.length;
     var zs=G.zombies.map(function(z){
       if(z.dying<=0)remain++;
@@ -6089,19 +6208,206 @@ var NET={
         +(z.face||0).toFixed(2),flags,
         Math.round((z.hopH||0)*100),z.rageStacks||0]; /* 狗跳躍高度、狂暴疊層 */
     });
+    /* players：全員位置隨 snapshot 30Hz 同步（guest 隊友平滑同殭屍），
+       guest 不必再靠各自 15Hz 的 state 廣播看隊友。舊版忽略此欄位。 */
+    var self=this;
+    var players=this.roster().filter(function(p){return !p.offline;}).map(function(p){
+      if(p.id===self.myId)
+        return [p.id,+G.px.toFixed(2),+G.py.toFixed(2),+G.angle.toFixed(3),
+          Math.round(G.hp),G.maxHp,G.downed?1:0,G.cur,G.invisT>0?1:0,G.cls||""];
+      return [p.id,+(p.tx||p.x).toFixed(2),+(p.ty||p.y).toFixed(2),+(p.tangle||0).toFixed(3),
+        Math.round(p.hp||0),p.maxHp||100,p.downed?1:0,p.gun||"pistol",p.invis?1:0,p.cls||""];
+    });
+    var obj={t:"snap",seq:++this._snapSeq,ht:Date.now(),
+      wave:Math.max(1,G.wave),state:G.state,
+      inter:+Math.max(0,G.interTimer).toFixed(1),remain:remain,
+      zombies:zs,players:players};
+    /* 瘦身：stats 沒變就不送（最多 1 秒補一次）；空的 turrets/blackholes
+       不送（由有變無的那一包照送，讓 guest 清除殘影）。 */
     var stats={};
     this.roster().forEach(function(p){stats[p.id]=[p.kills||0,Math.round(p.hp||0),p.maxHp||100,p.downed?1:0];});
-    this.send({t:"snap",seq:++this._snapSeq,wave:Math.max(1,G.wave),state:G.state,
-      inter:+Math.max(0,G.interTimer).toFixed(1),remain:remain,zombies:zs,stats:stats,
-      turrets:(G.turrets||[]).map(function(t){
-        return [+t.x.toFixed(2),+t.y.toFixed(2),+(t.angle||0).toFixed(2),
-          Math.max(0,Math.round(t.life*10)/10),t.maxLife];
-      }),
-      blackholes:(G.blackHoles||[]).map(function(b){
-        return [+b.x.toFixed(2),+b.y.toFixed(2),
-          Math.max(0,Math.round((b.dur-b.t)*10)/10)];
-      })});
-    this.lastSnapAt=performance.now();
+    var statsSig=JSON.stringify(stats);
+    if(statsSig!==this._statsSig||now-this._statsAt>=1000){
+      obj.stats=stats;this._statsSig=statsSig;this._statsAt=now;
+    }
+    var turrets=(G.turrets||[]).map(function(t){
+      return [+t.x.toFixed(2),+t.y.toFixed(2),+(t.angle||0).toFixed(2),
+        Math.max(0,Math.round(t.life*10)/10),t.maxLife];
+    });
+    if(turrets.length||this._hadTurrets){obj.turrets=turrets;this._hadTurrets=turrets.length>0;}
+    var blackholes=(G.blackHoles||[]).map(function(b){
+      return [+b.x.toFixed(2),+b.y.toFixed(2),
+        Math.max(0,Math.round((b.dur-b.t)*10)/10)];
+    });
+    if(blackholes.length||this._hadBh){obj.blackholes=blackholes;this._hadBh=blackholes.length>0;}
+    /* 傳輸：WebRTC 直連優先；有任一 guest 沒有直連（舊版/ICE 失敗）
+       就同時 MQTT 廣播，guest 以 seq 去重，先到者生效。 */
+    obj.from=this.myId;
+    var text=JSON.stringify(obj);
+    var needMqtt=false;
+    this.roster().forEach(function(p){
+      if(p.id===self.myId||p.offline)return;
+      if(!self.rtcSendRaw(p.id,text))needMqtt=true;
+    });
+    if(needMqtt&&this.client&&this.client.connected){
+      try{this.client.publish(this.base+"/msg",text,{qos:0});}catch(e){}
+    }
+    this.lastSnapAt=now;
+  },
+  /* 固定間隔送出（setInterval 驅動，不被房主幀率拖累；tick 也會呼叫
+     當備援）。snapshot 30Hz、state 20Hz；全員新版時房主 state 降為
+     1Hz 心跳（位置已在 snapshot.players）。落後不補送成串封包。 */
+  pumpSends:function(){
+    if(this.mode==="solo"){
+      if(this._pumpTimer){clearInterval(this._pumpTimer);this._pumpTimer=0;}
+      return;
+    }
+    if(!this.inRoom||!this.started)return;
+    var now=performance.now();
+    if(this.mode==="host"&&now>=this._nextSnapAt){
+      this._nextSnapAt+=33;
+      if(this._nextSnapAt<=now)this._nextSnapAt=now+33;
+      this.sendSnapshot();
+    }
+    var stateMs=(this.mode==="host"&&this.allGuestsNew())?1000:50;
+    if(now>=this._nextStateAt){
+      this._nextStateAt+=stateMs;
+      if(this._nextStateAt<=now)this._nextStateAt=now+stateMs;
+      this.sendState();
+    }
+  },
+  allGuestsNew:function(){
+    var self=this;
+    return this.roster().every(function(p){
+      return p.id===self.myId||p.offline||(p.vc||0)>=18;
+    });
+  },
+  startPump:function(){
+    if(this._pumpTimer)return;
+    var self=this;
+    this._pumpTimer=setInterval(function(){self.pumpSends();},10);
+  },
+  /* ===== WebRTC 直連快車道（snapshot/state 專用，MQTT 當信令＋備援） =====
+     公共 broker 繞海外是卡頓根源；同網段直連延遲幾 ms。DataChannel
+     不可靠不排序（等同 UDP）：掉包由插值外推吸收，不塞車。ICE 失敗
+     （對稱 NAT 等）或舊版隊友就全程走 MQTT，行為與舊版相同。 */
+  rtcSupported:function(){return typeof RTCPeerConnection!=="undefined";},
+  rtcDc:function(id){
+    var e=id&&this.rtc[id];
+    return (e&&e.dc&&e.dc.readyState==="open")?e.dc:null;
+  },
+  rtcSendRaw:function(id,text){
+    var dc=this.rtcDc(id);
+    if(!dc||dc.bufferedAmount>65536)return false;
+    try{dc.send(text);return true;}catch(e){return false;}
+  },
+  rtcSend:function(id,obj){
+    obj.from=this.myId;
+    return this.rtcSendRaw(id,JSON.stringify(obj));
+  },
+  rtcClose:function(id){
+    var e=this.rtc[id];if(!e)return;
+    delete this.rtc[id];
+    try{if(e.dc)e.dc.close();}catch(err){}
+    try{e.pc.close();}catch(err){}
+  },
+  rtcCloseAll:function(){
+    for(var id in this.rtc)this.rtcClose(id);
+    this._rtcRetryAt={};
+  },
+  rtcMake:function(id){
+    var self=this;
+    this.rtcClose(id);
+    var pc;
+    try{
+      pc=new RTCPeerConnection({iceServers:[
+        {urls:"stun:stun.l.google.com:19302"},
+        {urls:"stun:stun.cloudflare.com:3478"}]});
+    }catch(e){return null;}
+    var entry={pc:pc,dc:null,pendingIce:[],remoteSet:false};
+    this.rtc[id]=entry;
+    pc.onicecandidate=function(ev){
+      if(ev.candidate)
+        self.send({t:"rtc",to:id,kind:"ice",
+          data:ev.candidate.toJSON?ev.candidate.toJSON():ev.candidate},1);
+    };
+    pc.onconnectionstatechange=function(){
+      var st=pc.connectionState;
+      if((st==="failed"||st==="closed")&&self.rtc[id]===entry)self.rtcClose(id);
+    };
+    entry.bindDc=function(dc){
+      entry.dc=dc;
+      dc.onopen=function(){};
+      dc.onclose=function(){};
+      dc.onerror=function(){};
+      dc.onmessage=function(ev){self.onFastMessage(ev.data);};
+    };
+    return entry;
+  },
+  rtcOffer:function(id){
+    if(this.mode!=="host"||!this.rtcSupported())return;
+    var p=this.players[id];
+    if(p&&(p.vc||0)<18)return; /* 舊版 guest 不懂 rtc 信令，維持 MQTT */
+    var now=performance.now();
+    if(this._rtcRetryAt[id]&&now<this._rtcRetryAt[id])return;
+    this._rtcRetryAt[id]=now+10000; /* 失敗後至少隔 10 秒才重試 */
+    var entry=this.rtcMake(id);if(!entry)return;
+    var self=this;
+    try{
+      entry.bindDc(entry.pc.createDataChannel("fast",{ordered:false,maxRetransmits:0}));
+      entry.pc.createOffer().then(function(offer){
+        return entry.pc.setLocalDescription(offer);
+      }).then(function(){
+        self.send({t:"rtc",to:id,kind:"offer",
+          data:{type:entry.pc.localDescription.type,sdp:entry.pc.localDescription.sdp}},1);
+      }).catch(function(){});
+    }catch(e){}
+  },
+  rtcFlushIce:function(entry){
+    var list=entry.pendingIce;entry.pendingIce=[];
+    list.forEach(function(c){
+      try{entry.pc.addIceCandidate(new RTCIceCandidate(c)).catch(function(){});}catch(e){}
+    });
+  },
+  rtcOnSignal:function(msg){
+    if(msg.to!==this.myId||!this.rtcSupported())return;
+    var self=this,id=msg.from;
+    try{
+      if(msg.kind==="offer"){
+        if(this.mode!=="guest")return;
+        var entry=this.rtcMake(id);if(!entry)return;
+        entry.pc.ondatachannel=function(ev){entry.bindDc(ev.channel);};
+        entry.pc.setRemoteDescription(new RTCSessionDescription(msg.data)).then(function(){
+          entry.remoteSet=true;self.rtcFlushIce(entry);
+          return entry.pc.createAnswer();
+        }).then(function(ans){
+          return entry.pc.setLocalDescription(ans);
+        }).then(function(){
+          self.send({t:"rtc",to:id,kind:"answer",
+            data:{type:entry.pc.localDescription.type,sdp:entry.pc.localDescription.sdp}},1);
+        }).catch(function(){});
+      }else if(msg.kind==="answer"){
+        if(this.mode!=="host")return;
+        var e2=this.rtc[id];if(!e2)return;
+        e2.pc.setRemoteDescription(new RTCSessionDescription(msg.data)).then(function(){
+          e2.remoteSet=true;self.rtcFlushIce(e2);
+        }).catch(function(){});
+      }else if(msg.kind==="ice"){
+        var e3=this.rtc[id];if(!e3)return;
+        if(e3.remoteSet)
+          e3.pc.addIceCandidate(new RTCIceCandidate(msg.data)).catch(function(){});
+        else e3.pendingIce.push(msg.data);
+      }
+    }catch(e){}
+  },
+  onFastMessage:function(text){
+    var msg;try{msg=JSON.parse(text);}catch(e){return;}
+    if(!msg||msg.from===this.myId)return;
+    if(msg.t==="snap"){
+      if(this.mode==="guest"&&this.started)this.applySnapshot(msg);
+    }else if(msg.t==="state"){
+      this.onMessage(msg);
+    }
   },
   syncHud:function(){
     var pill=$("netPill");
@@ -6181,6 +6487,11 @@ var NET={
     this.intentionalLeave=false;this.everConnected=false;this.connecting=true;
     this.players={};this.order=[];this.started=false;this.inRoom=false;
     this._snapSeq=0;this._lastSnapSeq=0;
+    this._hostClock={};this._nextSnapAt=0;this._nextStateAt=0;
+    this._statsSig="";this._hadTurrets=false;this._hadBh=false;
+    this._fullStateAt=0;this._fullStateSig="";
+    netJitter=0;netJitterAt=0;netDelayCur=120;
+    this.rtcCloseAll();this.startPump();
     this.hostId=(role==="host")?this.myId:null;
     var attempt=function(idx){
       self.brokerIdx=idx;
@@ -6318,6 +6629,8 @@ var NET={
     var order=this.roster().filter(function(p){return !p.offline;}).map(function(p){return p.id;});
     this.order=order.slice();
     this.send({t:"start",order:order},1);
+    var self=this;
+    order.forEach(function(id){if(id!==self.myId)self.rtcOffer(id);});
     startMultiplayerGame(order);
     this.sendSnapshot(true);
   },
@@ -6350,6 +6663,8 @@ var NET={
         this.send({t:"leave",name:myName(),vip:amVip()},1);
       }
     }catch(e){}
+    this.rtcCloseAll();
+    if(this._pumpTimer){clearInterval(this._pumpTimer);this._pumpTimer=0;}
     var c=this.client;
     this.client=null;this.mode="solo";this.code="";this.base="";
     this.players={};this.order=[];this.hostId=null;
@@ -6390,6 +6705,7 @@ var NET={
         this.send({t:"welcome",to:msg.from,started:this.started,
           players:this.roster().map(function(p){return self.rosterPayloadPlayer(p);})},1);
         this.sendRoster();this.renderLobby();
+        this.rtcOffer(msg.from); /* 直連快車道（失敗自動退回 MQTT） */
         toast((isVipIdentity(jp.name,jp.vip,jp)?"♛ ":"")+jp.name+" 加入了房間");
         tone(1046,0.1,"sine",0.1);tone(1568,0.14,"sine",0.1,null,0.08);
         break;
@@ -6440,11 +6756,20 @@ var NET={
         break;
       case "state":{
         var pl2=this.ensurePlayer(msg.from,msg.name,msg.host,msg.vip,{sig:msg.sig,sigTs:msg.sigTs},msg.vc);
+        if(typeof msg.sq==="number"){
+          if(pl2._lastSq!==undefined&&msg.sq<=pl2._lastSq)break; /* 直連/MQTT 重複或亂序 */
+          pl2._lastSq=msg.sq;
+        }
         var wasDown=pl2.downed;
         pl2.tx=msg.x;pl2.ty=msg.y;pl2.tangle=msg.a;
         if(!pl2.buf)pl2.buf=[];
         if(!pl2.buf.length){pl2.x=msg.x;pl2.y=msg.y;pl2.angle=msg.a;}
-        pushInterpPoint(pl2.buf,now,msg.x,msg.y,msg.a);
+        /* 位置點放回寄送端時間軸；snapshot.players 正在同步此玩家時
+           以 snapshot 為準（30Hz 且同一時間軸），避免兩條時間軸打架。 */
+        if(!(pl2._snapAt&&now-pl2._snapAt<600)){
+          if(!pl2._clk)pl2._clk={};
+          pushInterpPoint(pl2.buf,netPointTime(pl2._clk,msg.ht,now),msg.x,msg.y,msg.a);
+        }
         pl2.hp=msg.hp;pl2.maxHp=msg.maxHp;pl2.gun=msg.gun;
         pl2.kills=msg.kills||0;pl2.downed=!!msg.downed;
         if(msg.cls!==undefined)pl2.cls=normClsId(msg.cls);
@@ -6478,6 +6803,9 @@ var NET={
         break;
       case "snap":
         if(this.mode==="guest"&&this.started)this.applySnapshot(msg);
+        break;
+      case "rtc":
+        this.rtcOnSignal(msg);
         break;
       case "hit":
         if(this.mode!=="host"||!this.started)return;
@@ -6555,6 +6883,7 @@ var NET={
         if(this.started)onSkillMsg(msg);
         break;
       case "leave":{
+        this.rtcClose(msg.from);
         var lp=this.players[msg.from];
         var lvip=(lp&&lp.vip)||msg.vip;
         var lname=sanitizeRemoteName((lp&&lp.name)||msg.name||"玩家",lvip,lp);
@@ -6612,6 +6941,7 @@ var NET={
     if(msg.state==="intermission")G.interTimer=msg.inter||G.interTimer;
     G.guestRemain=msg.remain||0;
     var now=performance.now();
+    var pointT=netPointTime(this._hostClock,msg.ht,now); /* 寄送端時間軸，消除到達抖動 */
     var seen=this._snapSeen,byId=this._snapById,sid;
     for(sid in seen)delete seen[sid];
     for(sid in byId)delete byId[sid];
@@ -6647,7 +6977,7 @@ var NET={
       z.rageStacks=a[10]||0;
       z.speed=base.speed*Math.pow(1.3,z.rageStacks); /* 插值追趕速度跟上狂暴加速 */
       if(!z.buf)z.buf=[];
-      pushInterpPoint(z.buf,now,a[2],a[3],0);
+      pushInterpPoint(z.buf,pointT,a[2],a[3],0);
       if(a[6]&&z.dying<=0){
         z.dying=0.5;playZombieDeath(z);
         if(isBossType(type)&&G.wave%10===0)dropChest(G.wave,z.x,z.y); /* 舊版房主沒通知時的保險 */
@@ -6669,6 +6999,28 @@ var NET={
         return {x:a[0],y:a[1],t:Math.max(0,BH_DUR-(a[2]||0)),dur:BH_DUR,spin:spin};
       });
     }
+    if(msg.players){
+      var selfP=this;
+      msg.players.forEach(function(a){
+        var id=a[0];
+        if(id===selfP.myId)return;
+        var p=selfP.players[id]||selfP.ensurePlayer(id);
+        if(!p.buf)p.buf=[];
+        if(!p.buf.length){p.x=a[1];p.y=a[2];p.angle=a[3];}
+        pushInterpPoint(p.buf,pointT,a[1],a[2],a[3]);
+        p.tx=a[1];p.ty=a[2];p.tangle=a[3];
+        p.hp=a[4];p.maxHp=a[5];
+        var wasDown=p.downed;p.downed=!!a[6];
+        if(a[7])p.gun=a[7];
+        p.invis=!!a[8];
+        if(a[9])p.cls=normClsId(a[9]);
+        p.lastSeen=now;p.offline=false;p._snapAt=now;
+        if(selfP.started&&p.downed&&!wasDown)
+          toast((isVipIdentity(p.name,p.vip,p)?"♛ ":"")+p.name+" 倒下了！撐到下一波他會復活");
+        if(selfP.started&&wasDown&&!p.downed)
+          toast((isVipIdentity(p.name,p.vip,p)?"♛ ":"")+p.name+" 復活了");
+      });
+    }
     if(msg.stats){
       var self=this;
       Object.keys(msg.stats).forEach(function(id){
@@ -6684,8 +7036,8 @@ var NET={
   },
   tick:function(dt,now){
     if(this.mode==="solo")return;
-    // 隊友插值平滑：同殭屍的 snapshot 緩衝插值＋有限外推＋追趕上限，不一跳一跳
-    var rt=now-NET_INTERP_DELAY;
+    // 隊友插值平滑：寄送端時間軸緩衝＋自適應延遲＋外推滑行＋指數追趕
+    var rt=this._rt=netRenderTime(now,dt);
     this.roster().forEach(function(p){
       if(p.id===NET.myId)return;
       var mv=0;
@@ -6706,13 +7058,16 @@ var NET={
       this.joinFailed("找不到這個房間：請確認邀請碼正確，且房主還在大廳等待");
       return;
     }
-    var stateInterval=this.started?67:900; // 遊戲中約 15Hz，大廳心跳約 1Hz
-    if(this.inRoom&&now-this.lastStateAt>=stateInterval)this.sendState();
-    if(this.mode==="host"&&this.started){
-      var snapInterval=G.zombies.length<=8?50:(G.zombies.length<=12?59:67); // 約 20/17/15Hz
-      if(now-this.lastSnapAt>=snapInterval)this.sendSnapshot();
-    }
+    this.pumpSends(); /* snapshot 30Hz / state 20Hz（setInterval 驅動，tick 備援） */
+    if(!this.started&&this.inRoom&&now-this.lastStateAt>=900)this.sendState(); /* 大廳心跳 */
     if(this.mode==="host"&&!this.started&&this.inRoom&&now-this.lastRosterAt>=2500)this.sendRoster();
+    if(this.mode==="host"&&this.inRoom){
+      var selfR=this;
+      this.roster().forEach(function(p){
+        if(p.id!==selfR.myId&&!p.offline&&(p.vc||0)>=18&&!selfR.rtc[p.id])
+          selfR.rtcOffer(p.id); /* 直連失敗/斷線後自動重試（10 秒冷卻） */
+      });
+    }
     if(now-this.lastCheckAt<500)return;
     this.lastCheckAt=now;
     // 心跳逾時：玩家離線移除 / 房主離線回主菜單

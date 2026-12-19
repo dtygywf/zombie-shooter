@@ -1,7 +1,7 @@
 {
-  "version": "2.6.0",
-  "versionCode": 17,
+  "version": "2.6.1",
+  "versionCode": 18,
   "htmlUrl": "https://raw.githubusercontent.com/dtygywf/zombie-shooter/main/game.html",
-  "apkUrl": "https://github.com/dtygywf/zombie-shooter/releases/download/v2.6.0/zombie-shooter.apk",
-  "notes": "子彈圖示左傾15°、換槍圖示與切換動畫、第一人稱槍械重畫、電腦鍵鼠完整操作（左鍵開槍右鍵開鏡）。"
+  "apkUrl": "https://github.com/dtygywf/zombie-shooter/releases/download/v2.6.1/zombie-shooter.apk",
+  "notes": "聯機平滑化：WebRTC直連快車道、snapshot 30Hz瘦身、自適應插值；電腦版關商店自動鎖滑鼠。"
 }
