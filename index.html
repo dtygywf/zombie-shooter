@@ -14,7 +14,7 @@
    注入時會在新版 <head> 最前面塞入 __ZOMBIE_HOT_APPLIED__ 標記，
    被注入的新版開機時看到標記就不再重複注入，避免無限迴圈；
    下次冷啟動標記不存在，會再次套用已下載的熱更新。 */
-window.__ZOMBIE_BUILTIN_CODE__=18;
+window.__ZOMBIE_BUILTIN_CODE__=19;
 window.__ZOMBIE_HOT_KEY__="zombie-hot-update";
 window.__zombieHotValid=function(html){
   return typeof html==="string"&&html.length>20000&&
@@ -863,7 +863,7 @@ if(window.__ZOMBIE_HOT_APPLIED__){
           <p class="nameHint" id="nameHint" role="status"></p>
           <p class="fine" style="text-align:left;margin-top:6px">聯機支援 2–4 人合作打殭屍：開房後把邀請碼給朋友，對方在其他裝置輸入邀請碼即可加入同一房間。開遊戲會自動檢查 GitHub 上的新版本，有新版可在遊戲內直接下載套用，不用重裝。</p>
           <div class="versionRow">
-            <span id="versionTag">v2.6.1</span>
+            <span id="versionTag">v2.6.2</span>
             <button id="checkUpdateBtn" type="button">檢查更新</button>
             <span id="updateStatus" role="status"></span>
           </div>
@@ -1134,15 +1134,15 @@ window.__ZOMBIE_MAIN_RAN__=true;
       發版時 versionCode +1，並同步改三處：<head> 的 __ZOMBIE_BUILTIN_CODE__、
       這裡的 UPDATE.version / UPDATE.versionCode、主菜單 versionTag 預設字串。
    2. 更新 repo 根目錄的 version.json，格式：
-      {"version":"2.6.1","versionCode":18,
+      {"version":"2.6.2","versionCode":19,
        "htmlUrl":"https://raw.githubusercontent.com/dtygywf/zombie-shooter/main/game.html",
-       "apkUrl":"https://github.com/dtygywf/zombie-shooter/releases/download/v2.6.1/zombie-shooter.apk",
+       "apkUrl":"https://github.com/dtygywf/zombie-shooter/releases/download/v2.6.2/zombie-shooter.apk",
        "notes":"更新說明，一行一項"}
    3. 玩家開遊戲會自動讀 checkUrl 的 version.json；versionCode 比本機大就跳
       更新視窗，按「立即下載更新」下載 game.html 存入 localStorage 並重新
       載入套用（熱更新，不用重裝 APK）。沒有 htmlUrl 時改開 apkUrl 外部下載。
    版本比較用 versionCode 數字，不要只改 version 字串。 */
-var UPDATE={version:"2.6.1",versionCode:18,
+var UPDATE={version:"2.6.2",versionCode:19,
   checkUrl:"https://raw.githubusercontent.com/dtygywf/zombie-shooter/main/version.json",
   downloadUrl:"https://github.com/dtygywf/zombie-shooter/releases"};
 /* ================= 資料 ================= */
@@ -2620,7 +2620,7 @@ function drawZombie(z,now){
     Math.max(2,Math.min(size*0.045,26)),proj.depth,0.4*(1-dieT*0.6));
   // 離屏畫布固定解析度：殭屍貼臉時不再配置數千像素的畫布逐欄繪製
   var cw=Math.max(8,Math.min(200,Math.ceil(w))),ch=Math.max(8,Math.min(300,Math.ceil(h)));
-  if(spriteCv.width!==200){spriteCv.width=200;spriteCv.height=300;}
+  if(spriteCv.width!==280){spriteCv.width=280;spriteCv.height=300;}
   var s=spriteCtx;
   /* 整張離屏畫布清乾淨（不只 cw×ch）：cw/ch 以外不得留上一隻實體的舊像素 */
   s.setTransform(1,0,0,1,0,0);s.clearRect(0,0,spriteCv.width,spriteCv.height);
@@ -2843,7 +2843,230 @@ function roundRect(s,x,y,w,h,r){
   s.moveTo(x+r,y);s.arcTo(x+w,y,x+w,y+h,r);s.arcTo(x+w,y+h,x,y+h,r);
   s.arcTo(x,y+h,x,y,r);s.arcTo(x,y,x+w,y,r);s.closePath();
 }
-/* 隊友 billboard：士兵身形＋槍＋暱稱＋血條，倒地時躺下 */
+/* ===== 隊友持槍偽3D =====
+   rel = 隊友瞄準方向相對「隊友→觀看者」方向的角度差：
+   cos(rel)=1 槍口正對觀看者（槍身透視縮短、槍口放大）、=-1 背對觀看者
+   （槍身藏在身後、只露抵肩槍托與手肘）、sin 決定槍口偏向畫面左右，
+   側面時槍身完整露出。槍軸逐點投影＋透視縮放 k，槍身以盒體色塊
+   （頂面亮／側面中／底面暗＋邊緣高光）疊出立體感，與第一人稱槍同一風格；
+   槍托抵右肩、後手握握把、前手托護木，開鏡抬到眼高、腰射在胸前，
+   開火後座沿槍軸後移、火光對齊槍口，換彈低槍前手移向彈匣，換槍下沉再抬起。 */
+var REMOTE_GUN={
+ pistol:{id:"pistol",len:30,body:5.4,stock:0,barrelF:0.92,gripT:0.12,gripLen:15,
+   mag:0,magLen:0,fore:0.62,sight:"iron"},
+ smg:{id:"smg",len:46,body:5.6,stock:7,barrelF:0.52,gripT:0.09,gripLen:12,
+   mag:0.36,magLen:18,magW:4.4,fore:0.68,sight:"dot"},
+ shotgun:{id:"shotgun",len:58,body:6.2,stock:12,barrelF:0.74,gripT:0.07,gripLen:10,
+   mag:0,magLen:0,fore:0.57,sight:"iron",wood:true},
+ rifle:{id:"rifle",len:60,body:5.8,stock:11,barrelF:0.5,gripT:0.09,gripLen:13,
+   mag:0.37,magLen:16,magW:5.2,curve:true,fore:0.69,sight:"dot"},
+ sniper:{id:"sniper",len:69,body:5.4,stock:12,barrelF:0.44,gripT:0.08,gripLen:12,
+   mag:0.35,magLen:10,magW:4.8,fore:0.62,sight:"scope"},
+ lmg:{id:"lmg",len:64,body:7,stock:11,barrelF:0.56,gripT:0.09,gripLen:13,
+   mag:0.38,magLen:0,drum:9.5,fore:0.7,sight:"dot"}
+};
+function rPoly(c,pts,fill){
+  c.fillStyle=fill;c.beginPath();c.moveTo(pts[0][0],pts[0][1]);
+  for(var i=1;i<pts.length;i++)c.lineTo(pts[i][0],pts[i][1]);
+  c.closePath();c.fill();
+}
+function rLine(c,pts,style,width){
+  c.strokeStyle=style;c.lineWidth=width;c.lineCap="round";c.lineJoin="round";
+  c.beginPath();c.moveTo(pts[0][0],pts[0][1]);
+  for(var i=1;i<pts.length;i++)c.lineTo(pts[i][0],pts[i][1]);
+  c.stroke();
+}
+/* 槍軸投影幾何：P(t) t=0 機匣後端、t=1 槍口、t<0 槍托；k=透視縮放 */
+function remoteGunGeom(pl,rel,ads,bob,now){
+  var spec=REMOTE_GUN[pl.gun]||REMOTE_GUN.pistol;
+  var cos=Math.cos(rel),side=-Math.sin(rel); /* side>0 槍口朝畫面右 */
+  var recoil=clampNum((pl.muzzleT||0)/0.09,0,1);
+  if(pl._lastGun!==undefined&&pl._lastGun!==pl.gun)pl._gunSwapAt=now;
+  pl._lastGun=pl.gun;
+  var swapAge=pl._gunSwapAt?(now-pl._gunSwapAt)/1000:9;
+  var dip=swapAge<0.34?Math.sin(swapAge/0.34*Math.PI):0; /* 換槍下沉 */
+  var shoulderX=50-cos*13; /* 右肩：面對觀看者在畫面左、背對在右、側面居中 */
+  var pull=spec.id==="pistol"?0.45+ads*0.4:ads*0.38; /* 開鏡貼腮靠向臉中心 */
+  var anchorX=shoulderX+(50-shoulderX)*pull;
+  var gunY=70-24*ads-bob+(pl.reloading?6:0)+dip*13; /* 腰射胸前 70、開鏡眼高 46 */
+  var reloading=!!pl.reloading;
+  return {spec:spec,cos:cos,side:side,ads:ads,recoil:recoil,reloading:reloading,
+    extX:-cos*3.4,extY:-2.7, /* 盒體擠出方向（頂面/側面厚度） */
+    P:function(t){
+      return {
+        x:50+(anchorX-50)*(1+0.16*cos*t)+side*spec.len*t-side*recoil*3.5,
+        y:gunY+t*(cos*3*(1-ads*0.75)-Math.abs(side)*2.5)
+          +(reloading?t*10:0)+dip*t*7-recoil*1.6,
+        k:1+0.42*cos*t
+      };
+    }};
+}
+/* 槍身盒體段：側面（中）＋底面陰影（暗）＋頂面（亮）＋頂邊高光 */
+function paintRemoteGunSeg(c,g,t0,t1,hh,top,sideCol,yOff){
+  yOff=yOff||0;
+  var a=g.P(t0),b=g.P(t1);
+  var aT=a.y-hh*a.k+yOff,bT=b.y-hh*b.k+yOff;
+  var aB=a.y+hh*a.k+yOff,bB=b.y+hh*b.k+yOff;
+  rPoly(c,[[a.x,aT],[b.x,bT],[b.x,bB],[a.x,aB]],sideCol);
+  rPoly(c,[[a.x,aB-hh*0.55*a.k],[b.x,bB-hh*0.55*b.k],[b.x,bB],[a.x,aB]],
+    "rgba(0,0,0,.38)");
+  rPoly(c,[[a.x,aT],[a.x+g.extX*a.k,aT+g.extY*a.k],
+    [b.x+g.extX*b.k,bT+g.extY*b.k],[b.x,bT]],top);
+  rLine(c,[[a.x,aT],[b.x,bT]],"rgba(255,255,255,.4)",1.6);
+}
+function paintRemoteGrip(c,g){
+  var spec=g.spec,gp=g.P(spec.gripT),gw=4.6*gp.k,gl=spec.gripLen*gp.k;
+  var tilt=g.side*3.5;
+  rPoly(c,[[gp.x-gw,gp.y],[gp.x+gw,gp.y],
+    [gp.x+gw-tilt,gp.y+gl],[gp.x-gw-tilt,gp.y+gl]],"#3a2c1e");
+  rPoly(c,[[gp.x,gp.y],[gp.x+gw,gp.y],
+    [gp.x+gw-tilt,gp.y+gl],[gp.x-tilt/2,gp.y+gl]],"rgba(0,0,0,.3)");
+  rLine(c,[[gp.x-gw,gp.y+2],[gp.x-gw-tilt,gp.y+gl-1]],
+    "rgba(255,220,180,.28)",1.5);
+}
+/* onlyStock=true：背對觀看者時在軀幹之後只補畫抵肩槍托＋握把 */
+function paintRemoteGun(c,g,onlyStock){
+  var spec=g.spec,sideCol=g.side>=0?"#39424c":"#2c343d",top="#5d6873";
+  if(spec.stock>0){
+    var tButt=-spec.stock/spec.len;
+    paintRemoteGunSeg(c,g,tButt,0.16,spec.body*1.28,
+      spec.wood?"#7d5229":top,spec.wood?"#59391c":sideCol,1.5);
+    var bp=g.P(tButt);
+    rLine(c,[[bp.x,bp.y-spec.body*1.45*bp.k+1.5],
+      [bp.x,bp.y+spec.body*1.7*bp.k+1.5]],"#14181d",3.2*bp.k); /* 槍托底板 */
+  }
+  if(onlyStock){paintRemoteGrip(c,g);return;}
+  paintRemoteGrip(c,g);
+  /* 彈匣／彈鼓（先畫，頂端被機匣蓋住） */
+  if(spec.drum){
+    var dp=g.P(spec.mag),dr=spec.drum*dp.k;
+    var dcy=dp.y+spec.body*dp.k+dr*0.5;
+    c.fillStyle="#20262d";c.beginPath();
+    c.ellipse(dp.x,dcy,dr*(0.34+0.66*Math.abs(g.side)),dr,0,0,6.29);c.fill();
+    c.fillStyle="#39424c";c.beginPath();
+    c.ellipse(dp.x,dcy,dr*0.62*(0.34+0.66*Math.abs(g.side)),dr*0.62,0,0,6.29);c.fill();
+    c.fillStyle="#14181d";c.beginPath();c.arc(dp.x,dcy,dr*0.2,0,6.29);c.fill();
+    rLine(c,[[dp.x-dr*0.7*Math.abs(g.side),dcy-dr*0.72],
+      [dp.x+dr*0.7*Math.abs(g.side),dcy-dr*0.72]],"rgba(255,255,255,.3)",1.6);
+  }else if(spec.magLen){
+    var mp=g.P(spec.mag),mw=spec.magW*mp.k,ml=spec.magLen*mp.k;
+    var bend=g.side*(spec.curve?5.5:1.5);
+    rPoly(c,[[mp.x-mw,mp.y],[mp.x+mw,mp.y],
+      [mp.x+mw+bend,mp.y+ml],[mp.x-mw+bend,mp.y+ml]],"#23282c");
+    rPoly(c,[[mp.x,mp.y],[mp.x+mw,mp.y],
+      [mp.x+mw+bend,mp.y+ml],[mp.x+bend/2,mp.y+ml]],"rgba(0,0,0,.35)");
+    rLine(c,[[mp.x-mw+bend,mp.y+ml],[mp.x+mw+bend,mp.y+ml]],
+      "rgba(255,255,255,.28)",1.8); /* 彈匣底板 */
+  }
+  /* 機匣＋護木/泵動＋槍管 */
+  paintRemoteGunSeg(c,g,0,0.46,spec.body,top,sideCol);
+  if(spec.wood){
+    paintRemoteGunSeg(c,g,0.44,0.7,spec.body*1.18,"#8a5f30","#6e4525");
+    [0.5,0.57,0.64].forEach(function(t){
+      var pp=g.P(t);
+      rLine(c,[[pp.x,pp.y-spec.body*1.1*pp.k],[pp.x,pp.y+spec.body*1.1*pp.k]],
+        "rgba(0,0,0,.4)",2);
+    });
+  }else if(spec.id!=="pistol"){
+    paintRemoteGunSeg(c,g,0.44,0.78,spec.body*0.9,"#4d5762",
+      g.side>=0?"#313a44":"#262e36");
+    [0.52,0.62,0.72].forEach(function(t){ /* 護木散熱孔 */
+      var pp=g.P(t);
+      rLine(c,[[pp.x,pp.y-spec.body*0.5*pp.k],[pp.x,pp.y+spec.body*0.5*pp.k]],
+        "rgba(0,0,0,.45)",2.2);
+    });
+  }
+  var barrelT0=spec.id==="sniper"?0.6:(spec.id==="pistol"?0.46:0.76);
+  paintRemoteGunSeg(c,g,barrelT0,1,spec.body*spec.barrelF,"#454f59","#23282c");
+  if(spec.id==="sniper"||spec.id==="lmg")
+    paintRemoteGunSeg(c,g,0.92,1,spec.body*0.72,"#39424c","#1c2228"); /* 制退器 */
+  /* 金色飾線＋拋殼窗（與第一人稱槍同風格） */
+  var g0=g.P(0.04),g1=g.P(0.42);
+  rLine(c,[[g0.x,g0.y+spec.body*0.32*g0.k],[g1.x,g1.y+spec.body*0.32*g1.k]],
+    "rgba(201,162,39,.85)",1.8);
+  if(Math.abs(g.side)>0.35&&spec.id!=="shotgun"){
+    var ep=g.P(0.3);
+    rPoly(c,[[ep.x-4.5*ep.k,ep.y-spec.body*0.55*ep.k],
+      [ep.x+4.5*ep.k,ep.y-spec.body*0.55*ep.k],
+      [ep.x+4.5*ep.k,ep.y+spec.body*0.1*ep.k],
+      [ep.x-4.5*ep.k,ep.y+spec.body*0.1*ep.k]],"#aeb8bf");
+  }
+  /* 瞄具 */
+  if(spec.sight==="scope"){
+    paintRemoteGunSeg(c,g,0.16,0.44,3.4,"#454f59","#1c2228",-(spec.body+6.5));
+    [0.22,0.38].forEach(function(t){ /* 鏡架 */
+      var pp=g.P(t);
+      rLine(c,[[pp.x,pp.y-spec.body*pp.k],[pp.x,pp.y-spec.body-3.5]],
+        "#14181d",3*pp.k);
+    });
+    var lp=g.P(0.44),lr=3.4*lp.k;
+    c.fillStyle="#0d1418";c.beginPath();
+    c.ellipse(lp.x,lp.y-spec.body-6.5,lr*(0.3+0.7*Math.abs(g.cos)),lr,0,0,6.29);
+    c.fill();
+    c.fillStyle="rgba(130,205,225,.55)";c.beginPath();
+    c.ellipse(lp.x,lp.y-spec.body-6.5,lr*0.55*(0.3+0.7*Math.abs(g.cos)),
+      lr*0.55,0,0,6.29);c.fill(); /* 前鏡片反光 */
+  }else if(spec.sight==="dot"){
+    var dp2=g.P(0.32),dcy2=dp2.y-spec.body*dp2.k-7*dp2.k;
+    rLine(c,[[dp2.x,dp2.y-spec.body*dp2.k],[dp2.x,dcy2+3*dp2.k]],
+      "#14181d",3.4*dp2.k);
+    c.strokeStyle="#161b20";c.lineWidth=2.8*dp2.k;
+    c.beginPath();c.arc(dp2.x,dcy2,4.4*dp2.k,0,6.29);c.stroke();
+    c.fillStyle="#ff3b2a";c.beginPath();
+    c.arc(dp2.x,dcy2,1.5*dp2.k,0,6.29);c.fill();
+  }else{ /* 機瞄：前準星＋後照門 */
+    var fp=g.P(0.96);
+    rLine(c,[[fp.x,fp.y-spec.body*spec.barrelF*fp.k],
+      [fp.x,fp.y-spec.body*spec.barrelF*fp.k-5*fp.k]],"#14181d",2.4*fp.k);
+    var rp=g.P(0.06);
+    rLine(c,[[rp.x,rp.y-spec.body*rp.k],
+      [rp.x,rp.y-spec.body*rp.k-4.5*rp.k]],"#14181d",3*rp.k);
+  }
+  /* 槍口面：正對觀看者時是大圓、側面時是薄邊 */
+  var mz=g.P(1),mr=spec.body*spec.barrelF*mz.k*(1+0.3*Math.abs(g.cos));
+  c.fillStyle="#10141a";c.beginPath();
+  c.ellipse(mz.x,mz.y,mr*(0.32+0.68*Math.abs(g.cos)),mr,0,0,6.29);c.fill();
+  c.strokeStyle="rgba(255,255,255,.25)";c.lineWidth=1.4;c.stroke();
+  c.fillStyle="#000";c.beginPath();
+  c.ellipse(mz.x,mz.y,mr*0.45*(0.32+0.68*Math.abs(g.cos)),mr*0.45,0,0,6.29);
+  c.fill();
+}
+function paintRemoteHand(c,x,y,r){
+  c.fillStyle="#e0b48f";c.beginPath();c.arc(x,y,r||5.2,0,6.29);c.fill();
+  c.strokeStyle="rgba(0,0,0,.3)";c.lineWidth=1.4;c.stroke();
+  c.fillStyle="rgba(0,0,0,.14)";c.beginPath();
+  c.arc(x+1.5,y+2,(r||5.2)*0.55,0,6.29);c.fill();
+}
+function paintRemoteArm(c,sx,sy,ex,ey,hx,hy){
+  c.lineCap="round";c.lineJoin="round";
+  c.strokeStyle="#24507c";c.lineWidth=10.5;
+  c.beginPath();c.moveTo(sx,sy);c.lineTo(ex,ey);c.lineTo(hx,hy);c.stroke();
+  c.strokeStyle="rgba(140,200,255,.32)";c.lineWidth=3;
+  c.beginPath();c.moveTo(sx,sy-2.5);c.lineTo(ex,ey-2.5);c.lineTo(hx,hy-2.5);
+  c.stroke();
+  paintRemoteHand(c,hx,hy);
+}
+/* 槍口火光：位置對齊槍口、沿槍軸噴出，後座越大火光越大 */
+function paintRemoteFlash(c,g){
+  if(g.recoil<=0.02)return;
+  var mz=g.P(1);
+  var cx=mz.x+g.side*5*mz.k,cy=mz.y+(0.12*g.cos-0.05*Math.abs(g.side))*8*mz.k;
+  var R=(13+Math.random()*7)*mz.k*(g.spec.id==="shotgun"?1.35:1)*g.recoil;
+  c.fillStyle="rgba(255,170,60,.2)";
+  c.beginPath();c.arc(cx,cy,R*1.15,0,6.29);c.fill();
+  var rot=Math.atan2(0.12*g.cos,g.side||0.0001);
+  c.fillStyle="rgba(255,233,168,.95)";c.beginPath();
+  for(var k=0;k<16;k++){
+    var a=rot+k*Math.PI/8,rr=(k%2?R*0.36:(k===0?R*1.8:R));
+    var px=cx+Math.cos(a)*rr,py=cy+Math.sin(a)*rr;
+    if(k===0)c.moveTo(px,py);else c.lineTo(px,py);
+  }
+  c.closePath();c.fill();
+  c.fillStyle="#fff";c.beginPath();c.arc(cx,cy,R*0.34,0,6.29);c.fill();
+}
+/* 隊友 billboard：士兵身形＋偽3D持槍＋暱稱＋血條，倒地時躺下。
+   sprite 座標系寬 155（身體置中 x=50），左右各留槍身伸出空間；
+   本體仍逐欄深度遮擋，矮牆後露上半身、名字/血條規則照舊。 */
 function drawRemotePlayers(now){
   var list=NET.roster().filter(function(pl){return pl.id!==NET.myId&&!pl.offline;});
   list.sort(function(a,b){return Math.hypot(b.x-G.px,b.y-G.py)-Math.hypot(a.x-G.px,a.y-G.py);});
@@ -2853,57 +3076,126 @@ function drawRemotePlayers(now){
     var box=spriteBox(proj,1,0.52); /* 隊友貼臉同樣封頂＋淡出 */
     var size=box.size;
     if(size<8)return;
-    var w=box.w,h=box.h,sx=proj.sx-w/2,bottom=box.bottom;
-    if(sx>W||sx+w<0||bottom<0||bottom-h>H)return;
+    var w=box.w,h=box.h,bottom=box.bottom;
+    var wDraw=w*1.55,sxDraw=proj.sx-wDraw/2; /* 加寬容納側面槍身 */
+    if(sxDraw>W||sxDraw+wDraw<0||bottom<0||bottom-h>H)return;
     var down=!!pl.downed;
-    var cw=Math.max(8,Math.min(160,Math.ceil(w))),ch=Math.max(8,Math.min(240,Math.ceil(h)));
-    if(spriteCv.width!==200){spriteCv.width=200;spriteCv.height=300;}
+    var cw=Math.max(8,Math.min(240,Math.ceil(wDraw))),
+        ch=Math.max(8,Math.min(240,Math.ceil(h)));
+    if(spriteCv.width!==280){spriteCv.width=280;spriteCv.height=300;}
     var c=spriteCtx;
     /* 整張離屏畫布清乾淨（不只 cw×ch），不留上一隻實體的舊像素 */
     c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,spriteCv.width,spriteCv.height);
     c.save();c.globalAlpha=box.alpha;
-    c.translate(cw/2,ch);c.scale(cw/100,ch/150);c.translate(-50,-150);
+    c.translate(cw/2,ch);c.scale(cw/155,ch/150);c.translate(-50,-150);
     if(down){c.translate(0,118);c.rotate(1.35);c.translate(0,-60);}
     var walkPh=pl.walkPh||0,bob=down?0:Math.abs(Math.sin(walkPh))*2.5;
-    var facing=Math.cos(angleDiff(pl.angle||0,Math.atan2(G.py-pl.y,G.px-pl.x))); // 1=面對我
+    var rel=angleDiff(pl.angle||0,Math.atan2(G.py-pl.y,G.px-pl.x));
+    var cos=Math.cos(rel),side=-Math.sin(rel);
+    var pf=0.62+0.38*Math.abs(cos); /* 側面身形變窄 */
+    /* 開鏡姿勢平滑抬槍/放下 */
+    var dtDraw=clampNum((now-(pl._drawAt||now))/1000,0,0.1);pl._drawAt=now;
+    var adsTarget=(pl.ads&&!down)?1:0;
+    pl._adsSm=(pl._adsSm||0)+(adsTarget-(pl._adsSm||0))*Math.min(1,dtDraw*11);
+    if(Math.abs(adsTarget-pl._adsSm)<0.02)pl._adsSm=adsTarget;
+    var g=remoteGunGeom(pl,rel,pl._adsSm,bob,now);
     c.lineCap="round";
+    /* 腿＋靴 */
     c.strokeStyle="#2e3a44";c.lineWidth=12;
-    c.beginPath();c.moveTo(43,104-bob);c.lineTo(41+Math.sin(walkPh)*7,146);c.stroke();
-    c.beginPath();c.moveTo(57,104-bob);c.lineTo(59-Math.sin(walkPh)*7,146);c.stroke();
+    c.beginPath();c.moveTo(50-7*pf,104-bob);
+    c.lineTo(50-9*pf+Math.sin(walkPh)*7,146);c.stroke();
+    c.beginPath();c.moveTo(50+7*pf,104-bob);
+    c.lineTo(50+9*pf-Math.sin(walkPh)*7,146);c.stroke();
     c.fillStyle="#1c2228";
-    c.beginPath();c.ellipse(41+Math.sin(walkPh)*7,148,7.5,3.6,0,0,6.29);c.fill();
-    c.beginPath();c.ellipse(59-Math.sin(walkPh)*7,148,7.5,3.6,0,0,6.29);c.fill();
-    // 軀幹（藍色隊友服裝＋防彈背心）
-    c.fillStyle="#2b5d8a";roundRect(c,29,54-bob,42,52,9);c.fill();
-    c.fillStyle="#1d3f5e";roundRect(c,34,62-bob,32,34,6);c.fill();
-    c.fillStyle="rgba(120,200,255,.85)";c.fillRect(34,62-bob,32,4);
-    // 手臂＋槍（朝向側偏，槍口火光）
-    var gunSide=facing>0?14:-6;
-    c.strokeStyle="#2b5d8a";c.lineWidth=10;
-    c.beginPath();c.moveTo(32,64-bob);c.lineTo(46+gunSide,84-bob);c.stroke();
-    c.beginPath();c.moveTo(68,64-bob);c.lineTo(58+gunSide,86-bob);c.stroke();
-    c.strokeStyle="#23282c";c.lineWidth=6;
-    c.beginPath();c.moveTo(40+gunSide,88-bob);c.lineTo(74+gunSide,80-bob);c.stroke();
-    c.fillStyle="#394148";c.fillRect(52+gunSide,84-bob,7,10);
-    if(pl.muzzleT>0){
-      c.fillStyle="rgba(255,220,140,.95)";
-      c.beginPath();c.arc(78+gunSide,79-bob,9+Math.random()*5,0,6.29);c.fill();
-      c.fillStyle="rgba(255,140,50,.8)";
-      c.beginPath();c.arc(78+gunSide,79-bob,5,0,6.29);c.fill();
+    c.beginPath();c.ellipse(50-9*pf+Math.sin(walkPh)*7,148,7.5,3.6,0,0,6.29);c.fill();
+    c.beginPath();c.ellipse(50+9*pf-Math.sin(walkPh)*7,148,7.5,3.6,0,0,6.29);c.fill();
+    var thw=21*(0.66+0.34*Math.abs(cos)); /* 軀幹半寬 */
+    function paintTorso(){
+      c.fillStyle="#2b5d8a";roundRect(c,50-thw,54-bob,thw*2,52,9);c.fill();
+      if(cos<-0.25){ /* 背面：背包＋背帶 */
+        c.fillStyle="#33513f";
+        roundRect(c,50-thw*0.62,60-bob,thw*1.24,38,7);c.fill();
+        c.fillStyle="rgba(0,0,0,.3)";c.fillRect(50-thw*0.62,74-bob,thw*1.24,4);
+        c.fillStyle="rgba(120,200,255,.5)";
+        c.fillRect(50-thw*0.62,60-bob,thw*1.24,3.5);
+      }else{ /* 正面/側面：防彈背心 */
+        c.fillStyle="#1d3f5e";
+        roundRect(c,50-thw*0.76,62-bob,thw*1.52,34,6);c.fill();
+        c.fillStyle="rgba(120,200,255,.85)";
+        c.fillRect(50-thw*0.76,62-bob,thw*1.52,4);
+        c.fillStyle="rgba(0,0,0,.28)";
+        c.fillRect(50-thw*0.76,80-bob,thw*1.52,3);
+      }
+      /* 肩膀圓頭：手臂從這裡長出來 */
+      c.fillStyle="#2b5d8a";
+      c.beginPath();c.arc(50-cos*(thw-3),64-bob,8,0,6.29);c.fill();
+      c.beginPath();c.arc(50+cos*(thw-3),64-bob,8,0,6.29);c.fill();
     }
-    // 頭＋頭盔
-    c.fillStyle="#e0b48f";roundRect(c,36,20-bob,28,32,10);c.fill();
-    c.fillStyle="#33513f";c.beginPath();c.arc(50,24-bob,17,Math.PI,0);c.fill();c.fillRect(31,22-bob,38,5);
-    if(facing>0.15){
-      c.fillStyle="#222";c.beginPath();c.arc(44,36-bob,2.4,0,6.29);c.fill();
-      c.beginPath();c.arc(56,36-bob,2.4,0,6.29);c.fill();
+    function paintHead(){
+      var hhw=14*(0.72+0.28*Math.abs(cos));
+      c.fillStyle=cos<-0.25?"#c99a72":"#e0b48f";
+      roundRect(c,50-hhw,20-bob,hhw*2,32,10);c.fill();
+      c.fillStyle="#33513f";
+      c.beginPath();c.ellipse(50,25-bob,hhw+3,15,0,Math.PI,0);c.fill();
+      c.fillRect(50-hhw-4,22-bob,(hhw+4)*2,5);
+      c.fillStyle="rgba(255,255,255,.18)";
+      c.beginPath();c.ellipse(50-hhw*0.35,15-bob,hhw*0.45,5,-0.4,0,6.29);c.fill();
+      if(cos>0.35){ /* 正面雙眼，視線偏向瞄準側 */
+        c.fillStyle="#222";
+        c.beginPath();c.arc(44-side*2.5,36-bob,2.4,0,6.29);c.fill();
+        c.beginPath();c.arc(56-side*2.5,36-bob,2.4,0,6.29);c.fill();
+      }else if(cos>=-0.35){ /* 側面單眼 */
+        c.fillStyle="#222";
+        c.beginPath();c.arc(50+side*hhw*0.48,36-bob,2.4,0,6.29);c.fill();
+      }else{ /* 背面頭盔帶 */
+        c.fillStyle="rgba(0,0,0,.35)";c.fillRect(50-hhw,34-bob,hhw*2,4);
+      }
     }
+    /* 雙手握點：後手握把、前手托護木（換彈時前手移向彈匣/彈鼓） */
+    var gripP=g.P(g.spec.gripT);
+    var rearHand={x:gripP.x,y:gripP.y+6*gripP.k};
+    var frontHand;
+    if(g.spec.id==="pistol"){
+      frontHand={x:gripP.x+side*3.5,y:gripP.y+10*gripP.k}; /* 雙手合握 */
+    }else if(g.reloading){
+      var mp2=g.P(g.spec.mag||g.spec.fore);
+      frontHand={x:mp2.x,y:mp2.y+((g.spec.drum?g.spec.drum*1.2:
+        (g.spec.magLen||12)*0.8))*mp2.k};
+    }else{
+      var foreP=g.P(g.spec.fore);
+      frontHand={x:foreP.x,y:foreP.y+g.spec.body*0.8*foreP.k};
+    }
+    var rearSh={x:50-cos*(thw-3),y:64-bob};
+    var frontSh={x:50+cos*(thw-3),y:64-bob};
+    var rearEl={x:(rearSh.x+rearHand.x)/2-cos*11,
+      y:(rearSh.y+rearHand.y)/2+15}; /* 後手肘外張 */
+    var frontEl={x:(frontSh.x+frontHand.x)/2+cos*9,
+      y:(frontSh.y+frontHand.y)/2+15};
+    if(cos<-0.25){
+      /* 背對：槍與手臂在軀幹後，槍身被身體擋住，只露槍托與手肘 */
+      paintRemoteGun(c,g,false);
+      paintRemoteArm(c,rearSh.x,rearSh.y,rearEl.x,rearEl.y,rearHand.x,rearHand.y);
+      paintRemoteArm(c,frontSh.x,frontSh.y,frontEl.x,frontEl.y,
+        frontHand.x,frontHand.y);
+      paintTorso();paintHead();
+      paintRemoteGun(c,g,true); /* 抵肩槍托補畫在背上 */
+      paintRemoteHand(c,rearHand.x,rearHand.y,4.8);
+      paintRemoteHand(c,frontHand.x,frontHand.y,4.8);
+    }else{
+      paintTorso();paintHead();
+      paintRemoteArm(c,rearSh.x,rearSh.y,rearEl.x,rearEl.y,rearHand.x,rearHand.y);
+      paintRemoteGun(c,g,false);
+      paintRemoteArm(c,frontSh.x,frontSh.y,frontEl.x,frontEl.y,
+        frontHand.x,frontHand.y);
+      paintRemoteHand(c,rearHand.x,rearHand.y,4.8);
+    }
+    paintRemoteFlash(c,g);
     c.restore();
     drawGroundShadow(proj.sx,bottom,Math.min(w*0.4,W*0.5),
       Math.max(2,Math.min(size*0.04,22)),proj.depth,0.4);
     /* 隊友本體逐欄深度遮擋：牆頂以上畫出來、牆頂以下裁掉（矮牆後露上半身）；
        邊界欄夾在 sprite 矩形內，不取樣畫布舊像素成垂直線 */
-    drawSpriteStrips(sx,w,bottom-h,bottom,cw,ch,proj.depth,120);
+    drawSpriteStrips(sxDraw,wDraw,bottom-h,bottom,cw,ch,proj.depth,160);
     // 暱稱＋血條：頭在牆頂以上才顯示，全身被牆擋住時不隔牆顯示
     var nameRawY=bottom-h-(down?-h*0.55:26);
     if(nameRawY>=wallClipY(Math.floor(proj.sx/stripW),proj.depth))return;
@@ -6082,6 +6374,7 @@ var NET={
         x:10.5,y:13.6,tx:10.5,ty:13.6,
         angle:-Math.PI/2,tangle:-Math.PI/2,hp:100,maxHp:100,gun:"pistol",kills:0,
         downed:false,offline:false,lastSeen:performance.now(),muzzleT:0,walkPh:Math.random()*6,
+        ads:false,reloading:false,
         cls:null,invis:false};
       if(this.order.indexOf(id)<0)this.order.push(id);
     }
@@ -6156,6 +6449,7 @@ var NET={
     me.x=G.px;me.y=G.py;me.tx=G.px;me.ty=G.py;me.angle=G.angle;me.tangle=G.angle;
     me.hp=Math.round(G.hp);me.maxHp=G.maxHp;me.gun=G.cur;me.kills=G.kills;
     me.downed=!!G.downed;me.lastSeen=performance.now();me.offline=false;
+    me.ads=G.adsT>0.5;me.reloading=G.reloading>0;
     me.cls=G.cls;me.invis=G.invisT>0;
     var now=performance.now();
     /* 瘦身：身分欄位（暱稱/簽名/職業，舊版每包都帶 ~150B）只在變更或
@@ -6166,6 +6460,9 @@ var NET={
     var obj={t:"state",x:+G.px.toFixed(2),y:+G.py.toFixed(2),a:+G.angle.toFixed(3),
       hp:me.hp,maxHp:me.maxHp,gun:G.cur,kills:G.kills,downed:me.downed,
       ht:Date.now(),sq:++this._stateSeq};
+    /* 持槍姿勢同步（隊友端畫開鏡抬槍/換彈低槍）：只在成立時帶，舊版忽略 */
+    if(me.ads)obj.ads=1;
+    if(me.reloading)obj.rel=1;
     if(G.invisT>0)obj.inv=1;
     if(full){
       obj.name=me.name;obj.vip=amVip();obj.sig=identity.sig;obj.sigTs=identity.sigTs;
@@ -6214,9 +6511,11 @@ var NET={
     var players=this.roster().filter(function(p){return !p.offline;}).map(function(p){
       if(p.id===self.myId)
         return [p.id,+G.px.toFixed(2),+G.py.toFixed(2),+G.angle.toFixed(3),
-          Math.round(G.hp),G.maxHp,G.downed?1:0,G.cur,G.invisT>0?1:0,G.cls||""];
+          Math.round(G.hp),G.maxHp,G.downed?1:0,G.cur,G.invisT>0?1:0,G.cls||"",
+          G.adsT>0.5?1:0,G.reloading>0?1:0];
       return [p.id,+(p.tx||p.x).toFixed(2),+(p.ty||p.y).toFixed(2),+(p.tangle||0).toFixed(3),
-        Math.round(p.hp||0),p.maxHp||100,p.downed?1:0,p.gun||"pistol",p.invis?1:0,p.cls||""];
+        Math.round(p.hp||0),p.maxHp||100,p.downed?1:0,p.gun||"pistol",p.invis?1:0,p.cls||"",
+        p.ads?1:0,p.reloading?1:0];
     });
     var obj={t:"snap",seq:++this._snapSeq,ht:Date.now(),
       wave:Math.max(1,G.wave),state:G.state,
@@ -6771,6 +7070,7 @@ var NET={
           pushInterpPoint(pl2.buf,netPointTime(pl2._clk,msg.ht,now),msg.x,msg.y,msg.a);
         }
         pl2.hp=msg.hp;pl2.maxHp=msg.maxHp;pl2.gun=msg.gun;
+        pl2.ads=!!msg.ads;pl2.reloading=!!msg.rel;
         pl2.kills=msg.kills||0;pl2.downed=!!msg.downed;
         if(msg.cls!==undefined)pl2.cls=normClsId(msg.cls);
         pl2.invis=!!msg.inv;
@@ -7014,6 +7314,7 @@ var NET={
         if(a[7])p.gun=a[7];
         p.invis=!!a[8];
         if(a[9])p.cls=normClsId(a[9]);
+        p.ads=!!a[10];p.reloading=!!a[11];
         p.lastSeen=now;p.offline=false;p._snapAt=now;
         if(selfP.started&&p.downed&&!wasDown)
           toast((isVipIdentity(p.name,p.vip,p)?"♛ ":"")+p.name+" 倒下了！撐到下一波他會復活");
