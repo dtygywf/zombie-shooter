@@ -14,7 +14,7 @@
    注入時會在新版 <head> 最前面塞入 __ZOMBIE_HOT_APPLIED__ 標記，
    被注入的新版開機時看到標記就不再重複注入，避免無限迴圈；
    下次冷啟動標記不存在，會再次套用已下載的熱更新。 */
-window.__ZOMBIE_BUILTIN_CODE__=23;
+window.__ZOMBIE_BUILTIN_CODE__=24;
 window.__ZOMBIE_HOT_KEY__="zombie-hot-update";
 window.__zombieHotValid=function(html){
   return typeof html==="string"&&html.length>20000&&
@@ -822,7 +822,7 @@ if(window.__ZOMBIE_HOT_APPLIED__){
   <div id="burnFx"></div>
   <div id="burnTag"><span class="flame">♨</span><span id="burnText">灼燒 3.0s</span></div>
   <div id="slowFx"></div>
-  <div id="slowTag"><span>❄</span><span id="slowText">減速 -35% 2.0s</span></div>
+  <div id="slowTag"><span>❄</span><span id="slowText">移動減速 -35%・開槍攻速 -10% 2.0s</span></div>
 
   <div id="sysBtns" class="hidden">
     <button class="sbtn" id="chatBtn" type="button" aria-haspopup="true" aria-expanded="false">對話</button>
@@ -888,7 +888,7 @@ if(window.__ZOMBIE_HOT_APPLIED__){
           <p class="nameHint" id="nameHint" role="status"></p>
           <p class="fine" style="text-align:left;margin-top:6px">聯機支援 2–4 人合作打殭屍：開房後把邀請碼給朋友，對方在其他裝置輸入邀請碼即可加入同一房間。開遊戲會自動檢查 GitHub 上的新版本，有新版可在遊戲內直接下載套用，不用重裝。</p>
           <div class="versionRow">
-            <span id="versionTag">v2.6.6</span>
+            <span id="versionTag">v2.6.7</span>
             <button id="checkUpdateBtn" type="button">檢查更新</button>
             <span id="updateStatus" role="status"></span>
           </div>
@@ -1173,15 +1173,15 @@ window.__ZOMBIE_MAIN_RAN__=true;
       發版時 versionCode +1，並同步改三處：<head> 的 __ZOMBIE_BUILTIN_CODE__、
       這裡的 UPDATE.version / UPDATE.versionCode、主菜單 versionTag 預設字串。
    2. 更新 repo 根目錄的 version.json，格式：
-      {"version":"2.6.6","versionCode":23,
+      {"version":"2.6.7","versionCode":24,
        "htmlUrl":"https://raw.githubusercontent.com/dtygywf/zombie-shooter/main/game.html",
-       "apkUrl":"https://github.com/dtygywf/zombie-shooter/releases/download/v2.6.6/zombie-shooter.apk",
+       "apkUrl":"https://github.com/dtygywf/zombie-shooter/releases/download/v2.6.7/zombie-shooter.apk",
        "notes":"更新說明，一行一項"}
    3. 玩家開遊戲會自動讀 checkUrl 的 version.json；versionCode 比本機大就跳
       更新視窗，按「立即下載更新」下載 game.html 存入 localStorage 並重新
       載入套用（熱更新，不用重裝 APK）。沒有 htmlUrl 時改開 apkUrl 外部下載。
    版本比較用 versionCode 數字，不要只改 version 字串。 */
-var UPDATE={version:"2.6.6",versionCode:23,
+var UPDATE={version:"2.6.7",versionCode:24,
   checkUrl:"https://raw.githubusercontent.com/dtygywf/zombie-shooter/main/version.json",
   downloadUrl:"https://github.com/dtygywf/zombie-shooter/releases"};
 /* ================= 資料 ================= */
@@ -1208,7 +1208,7 @@ var ZTYPES={
  /* 狂暴殭屍王（第 20/40/60…波取代一般殭屍王）：通體紅、血量為殭屍王 3 倍；
     在場時每 20 秒加速全體殭屍（見 triggerRageAura），打敗照樣掉職業抽獎箱 */
  rageBoss:{name:"狂暴殭屍王",hp:4500,speed:0.58,dmg:46,reward:1300,scale:2.05,radius:0.72,skin:"#c93a26",cloth:"#a52a1c",pants:"#8a2015",eye:"#ffd23e"},
- /* 冰凍殭屍（第 25 波起，約佔生成量 10%）：近戰命中附帶減速 -35% 持續 2 秒 */
+ /* 冰凍殭屍（第 25 波起，約佔生成量 10%）：近戰命中附帶移動減速 -35%＋開槍攻速 -10%，持續 2 秒 */
  frost:{name:"冰凍殭屍",hp:90,speed:1.2,dmg:12,reward:45,scale:1.06,radius:0.36,skin:"#9fd4e8",cloth:"#e8f2f5",pants:"#4a6a7d",eye:"#7ce7ff"}
 };
 function isBossType(t){return t==="boss"||t==="rageBoss";}
@@ -1247,7 +1247,7 @@ var CLASSES=[
   activeName:"狂怒",active:"6 秒射速與移動速度大增",
   drawback:"受到的傷害 +20%"},
  {id:"frost",name:"冰霜法師",icon:"❄",color:"#8fe3ff",cd:26,
-  passive:"子彈附帶緩速，命中殭屍移動變慢；受到的移動減速效果降低 90%（只吃 10%，如移速 -35% 變 -3.5%）",
+  passive:"子彈附帶緩速，命中殭屍移動變慢；受到的移動減速效果降低 90%（只吃 10%，如移速 -35% 變 -3.5%），免疫冰凍的開槍攻速降低",
   activeName:"冰霜新星",active:"凍結周圍殭屍 2.5 秒並造成傷害（對殭屍王凍結減半）",
   drawback:"開槍速度 -15%"},
  {id:"flame",name:"火焰兵",icon:"♨",color:"#ff8a3c",cd:24,
@@ -1388,10 +1388,12 @@ function moneyMult(){
   if(isCls("guardian"))m*=0.9;
   return m;
 }
-/* 實際射擊間隔：狂戰士層數/狂怒/賭徒增益加速，冰霜法師射速 -15% */
+/* 實際射擊間隔：狂戰士層數/狂怒/賭徒增益加速，冰霜法師射速 -15%；
+   冰凍殭屍減速期間開槍攻速 -10%（間隔 /0.9，約 +11.1%），冰霜法師免疫這部分 */
 function effRate(w){
   var r=w.rate;
   if(isCls("frost"))r*=1.15;
+  if(G.slowT>0&&!isCls("frost"))r/=1-SLOW_FIRE_PCT;
   if(isCls("berserker"))r/=1+G.berserkStacks*0.04;
   if(G.rageT>0)r/=1.6;
   if(G.rateBuffT>0)r/=1.5;
@@ -1917,7 +1919,7 @@ function waveHealAmount(wave){
 function wavePreview(w){
   if(w%20===0)return "狂暴殭屍王降臨！牠會加速全體屍群，先集火牠";
   if(w%10===0)return "殭屍王降臨！先買好槍與補給";
-  if(w===25)return "冰凍殭屍出現！被牠打中會被減速";
+  if(w===25)return "冰凍殭屍出現！被牠打中移動與開槍攻速都被降低";
   if(w===15)return "殭屍狗出現！體型小、會跳躍撲咬";
   if(w===3)return "疾行殭屍出現，小心牠們的速度";
   if(w===5)return "坦克殭屍登場，血厚攻高";
@@ -2460,12 +2462,18 @@ function tickBurn(dt){
   if(G.burnT<=0){G.burnT=0;G.burnAcc=0;}
   updateBurnUi();
 }
-/* 冰凍殭屍減速：移速 -35% 持續 2 秒（可刷新不疊加）；冰霜法師免疫 90%
-   → 只吃 10% 效果（-3.5%）。聯機房主判定、送 slow 訊息，snapshot 帶旗標。 */
-var SLOW_DUR=2,SLOW_PCT=0.35;
+/* 冰凍殭屍減速：移動速度 -35%＋開槍攻速 -10%，持續 2 秒（可刷新不疊加）。
+   冰霜法師：受到的移動減速效果降低 90%（只吃 10%，-3.5%），
+   且免疫冰凍的開槍攻速降低（攻速完全不受影響）。
+   聯機房主判定、送 slow 訊息，snapshot 帶旗標；兩種效果共用 slowT 計時。 */
+var SLOW_DUR=2,SLOW_PCT=0.35,SLOW_FIRE_PCT=0.10;
 function slowFactor(){ /* 目前移速倍率（驗證/顯示共用） */
   if(!G.slowT||G.slowT<=0)return 1;
   return 1-SLOW_PCT*(isCls("frost")?0.1:1);
+}
+function slowFireFactor(){ /* 目前開槍攻速倍率（冰法免疫＝1） */
+  if(!G.slowT||G.slowT<=0||isCls("frost"))return 1;
+  return 1-SLOW_FIRE_PCT;
 }
 function applySlow(dur){
   if(G.state!=="playing"||G.downed)return;
@@ -2479,7 +2487,9 @@ function updateSlowUi(){
   if(tag){
     tag.className=on?"on":"";
     if(on)document.getElementById("slowText").textContent=
-      "移動減速 -"+Math.round((1-slowFactor())*1000)/10+"% "+Math.max(0,G.slowT).toFixed(1)+"s";
+      "移動減速 -"+Math.round((1-slowFactor())*1000)/10+"%"+
+      (slowFireFactor()<1?"・開槍攻速 -"+Math.round(SLOW_FIRE_PCT*100)+"%":"")+
+      " "+Math.max(0,G.slowT).toFixed(1)+"s";
   }
 }
 function tickSlow(dt){
@@ -4636,7 +4646,7 @@ function update(dt,now){
   if(isCls("guardian"))speed*=0.85;
   if(G.rageT>0)speed*=1.3;
   if(G.invisT>0)speed*=1.15;
-  speed*=slowFactor(); /* 冰凍殭屍減速（冰法只吃 10%） */
+  speed*=slowFactor(); /* 冰凍殭屍移動減速（冰法只吃 10%）；開槍攻速 -10% 在 effRate，冰法免疫 */
   var dirX=Math.cos(G.angle),dirY=Math.sin(G.angle);
   var vx=(dirX*fwd-dirY*str)*speed,vy=(dirY*fwd+dirX*str)*speed;
   var np=moveCircle(G.px,G.py,vx*dt,vy*dt,0.32);
@@ -5717,7 +5727,7 @@ window.__ZOMBIE_DEBUG__={classes:CLASSES,version:UPDATE,sfx:SFX,ztypes:ZTYPES,
   setClass:setClass,startGame:startGame,drawGroundShadow:drawGroundShadow,
   openChestOverlay:openChestOverlay,hurtPlayer:hurtPlayer,startReload:startReload,
   applyBurn:applyBurn,tickBurn:tickBurn,paintZombie:paintZombie,fireBossShots:fireBossShots,
-  applySlow:applySlow,slowFactor:slowFactor,assassinDashDamage:assassinDashDamage,
+  applySlow:applySlow,slowFactor:slowFactor,slowFireFactor:slowFireFactor,effRate:effRate,assassinDashDamage:assassinDashDamage,
   spawnBlackHole:spawnBlackHole,blackHolePoint:blackHolePoint,updateBlackHoles:updateBlackHoles,normClsId:normClsId,
   collideCircle:collideCircle,moveCircle:moveCircle,displaceZombie:displaceZombie,
   guardBounds:guardBounds,isLegalPos:isLegalPos,nearestLegalPos:nearestLegalPos,

@@ -1,7 +1,7 @@
 {
-  "version": "2.6.6",
-  "versionCode": 23,
+  "version": "2.6.7",
+  "versionCode": 24,
   "htmlUrl": "https://raw.githubusercontent.com/dtygywf/zombie-shooter/main/game.html",
-  "apkUrl": "https://github.com/dtygywf/zombie-shooter/releases/download/v2.6.6/zombie-shooter.apk",
-  "notes": "殭屍外觀照參考圖重做、殭屍王遠程技能（綠毒液/紅火焰灼燒）、新增冰凍殭屍（25波）、刺客穿透傷害。"
+  "apkUrl": "https://github.com/dtygywf/zombie-shooter/releases/download/v2.6.7/zombie-shooter.apk",
+  "notes": "殭屍外觀照參考圖重做、殭屍王遠程技能（綠毒液/紅火焰灼燒）、新增冰凍殭屍（25波，移速+攻速減速）、刺客穿透傷害。"
 }
