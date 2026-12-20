@@ -1,7 +1,7 @@
 {
-  "version": "2.7.0",
-  "versionCode": 26,
+  "version": "2.7.1",
+  "versionCode": 27,
   "htmlUrl": "https://raw.githubusercontent.com/dtygywf/zombie-shooter/main/game.html",
-  "apkUrl": "https://github.com/dtygywf/zombie-shooter/releases/download/v2.7.0/zombie-shooter.apk",
-  "notes": "血量基準重做、殭屍王近戰劈砍、怪物圖鑑、殭屍高清化、矮牆命中修復。"
+  "apkUrl": "https://github.com/dtygywf/zombie-shooter/releases/download/v2.7.1/zombie-shooter.apk",
+  "notes": "修復殭屍王劍裁切與握持、爆頭判定放大至整個頭部。"
 }
