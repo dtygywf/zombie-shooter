@@ -1,7 +1,7 @@
 {
-  "version": "2.6.8",
-  "versionCode": 25,
+  "version": "2.7.0",
+  "versionCode": 26,
   "htmlUrl": "https://raw.githubusercontent.com/dtygywf/zombie-shooter/main/game.html",
-  "apkUrl": "https://github.com/dtygywf/zombie-shooter/releases/download/v2.6.8/zombie-shooter.apk",
-  "notes": "刺客被動改版：移除背後攻擊，改為隱身/衝刺後第一擊必暴擊2.5倍。"
+  "apkUrl": "https://github.com/dtygywf/zombie-shooter/releases/download/v2.7.0/zombie-shooter.apk",
+  "notes": "血量基準重做、殭屍王近戰劈砍、怪物圖鑑、殭屍高清化、矮牆命中修復。"
 }

@@ -14,7 +14,7 @@
    注入時會在新版 <head> 最前面塞入 __ZOMBIE_HOT_APPLIED__ 標記，
    被注入的新版開機時看到標記就不再重複注入，避免無限迴圈；
    下次冷啟動標記不存在，會再次套用已下載的熱更新。 */
-window.__ZOMBIE_BUILTIN_CODE__=25;
+window.__ZOMBIE_BUILTIN_CODE__=26;
 window.__ZOMBIE_HOT_KEY__="zombie-hot-update";
 window.__zombieHotValid=function(html){
   return typeof html==="string"&&html.length>20000&&
@@ -228,6 +228,28 @@ if(window.__ZOMBIE_HOT_APPLIED__){
     .guideCard .gcName{font-size:18px}
     .guideCard .gcRow{font-size:13px;margin:4px 0}
     .guideFoot{bottom:-12px;margin:11px -20px -12px;padding:9px 20px 12px}
+  }
+  /* 怪物圖鑑（主畫面，全部直接可看、非解鎖制） */
+  #monsterBook{z-index:30;background:rgba(3,7,6,.78)}
+  #monsterBook .panel{width:min(980px,100%)}
+  .monCard{border:1.5px solid var(--mon-color,#ffd76a);border-radius:15px;padding:12px 14px 10px;
+    background:linear-gradient(180deg,rgba(40,58,48,.85),rgba(12,22,17,.92));
+    display:flex;gap:13px;align-items:flex-start}
+  .monCard canvas{flex:0 0 auto;width:84px;height:126px;border-radius:11px;
+    background:radial-gradient(ellipse at 50% 88%,rgba(90,140,100,.4),rgba(8,18,13,.9) 72%)}
+  .monCard .monBody{min-width:0;flex:1}
+  .monCard .monName{font-size:20px;font-weight:900;color:#fff;line-height:1.2}
+  .monCard .monWave{font-size:12px;font-weight:700;color:#9fd8b4;margin:2px 0 6px}
+  .monCard .monStats{display:flex;flex-wrap:wrap;gap:5px 12px;font-size:13px;color:#d8ecdd;margin:4px 0}
+  .monCard .monStats b{color:#ffe9a8}
+  .monCard .monAbility{font-size:13.5px;line-height:1.55;color:#d8ecdd;margin:5px 0 2px}
+  .monCard .monAbility b{color:#ffe9a8}
+  @media (orientation:landscape){
+    .monCard{padding:9px 12px 8px;gap:11px}
+    .monCard canvas{width:70px;height:105px}
+    .monCard .monName{font-size:18px}
+    .monCard .monAbility{font-size:12.5px}
+    .monCard .monStats{font-size:12px}
   }
   #cross{position:absolute;left:50%;top:50%;width:0;height:0;z-index:6;pointer-events:none}
   #cross i{position:absolute;background:rgba(255,255,255,.92);box-shadow:0 0 4px #000;border-radius:2px}
@@ -896,7 +918,7 @@ if(window.__ZOMBIE_HOT_APPLIED__){
           <p class="nameHint" id="nameHint" role="status"></p>
           <p class="fine" style="text-align:left;margin-top:6px">聯機支援 2–4 人合作打殭屍：開房後把邀請碼給朋友，對方在其他裝置輸入邀請碼即可加入同一房間。開遊戲會自動檢查 GitHub 上的新版本，有新版可在遊戲內直接下載套用，不用重裝。</p>
           <div class="versionRow">
-            <span id="versionTag">v2.6.8</span>
+            <span id="versionTag">v2.7.0</span>
             <button id="checkUpdateBtn" type="button">檢查更新</button>
             <span id="updateStatus" role="status"></span>
           </div>
@@ -917,6 +939,10 @@ if(window.__ZOMBIE_HOT_APPLIED__){
           <button class="btn menuBtn" id="classGuideBtn" type="button" aria-haspopup="dialog">
             <span class="ico"><svg viewBox="0 0 24 24"><path d="M12 5c-2-1.6-4.8-2-8-2v16c3.2 0 6 .4 8 2 2-1.6 4.8-2 8-2V3c-3.2 0-6 .4-8 2zM12 5v16"/></svg></span>
             <span>職業介紹<small>10 種職業的被動、主動技能與缺點</small></span>
+          </button>
+          <button class="btn menuBtn" id="monsterBookBtn" type="button" aria-haspopup="dialog">
+            <span class="ico"><svg viewBox="0 0 24 24"><path d="M5 3h13a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H5zM5 3v18M8.5 7.5h7M8.5 11h7"/><circle cx="12" cy="16.5" r="1.6"/></svg></span>
+            <span>怪物圖鑑<small>8 種殭屍的血量倍率與特殊能力</small></span>
           </button>
           <button class="btn ghost menuBtn" id="menuExtraBtn" type="button" aria-expanded="false">
             <span class="ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5 5l2.1 2.1M16.9 16.9L19 19M19 5l-2.1 2.1M7.1 16.9L5 19"/></svg></span>
@@ -1130,6 +1156,20 @@ if(window.__ZOMBIE_HOT_APPLIED__){
       </div>
     </div>
   </div>
+  <!-- 怪物圖鑑（主畫面，全部直接可看、非解鎖制；內容由 ZTYPES 渲染） -->
+  <div class="overlay hidden" id="monsterBook" role="dialog" aria-modal="true" aria-labelledby="monsterBookTitle">
+    <div class="panel">
+      <div class="guideHead">
+        <h2 id="monsterBookTitle">怪物圖鑑</h2>
+        <button class="btn ghost guideClose" id="monsterBookCloseTop" type="button">返回</button>
+      </div>
+      <p class="guideIntro" id="monsterBookIntro"></p>
+      <div class="guideGrid" id="monsterBookGrid"></div>
+      <div class="guideFoot">
+        <button class="btn green" id="monsterBookClose" type="button">返回主選單</button>
+      </div>
+    </div>
+  </div>
   <!-- 版本更新對話框 -->
   <div class="overlay hidden" id="updateDialog" role="dialog" aria-modal="true" aria-labelledby="updateTitle">
     <div class="panel">
@@ -1181,43 +1221,43 @@ window.__ZOMBIE_MAIN_RAN__=true;
       發版時 versionCode +1，並同步改三處：<head> 的 __ZOMBIE_BUILTIN_CODE__、
       這裡的 UPDATE.version / UPDATE.versionCode、主菜單 versionTag 預設字串。
    2. 更新 repo 根目錄的 version.json，格式：
-      {"version":"2.6.8","versionCode":25,
+      {"version":"2.7.0","versionCode":26,
        "htmlUrl":"https://raw.githubusercontent.com/dtygywf/zombie-shooter/main/game.html",
-       "apkUrl":"https://github.com/dtygywf/zombie-shooter/releases/download/v2.6.8/zombie-shooter.apk",
+       "apkUrl":"https://github.com/dtygywf/zombie-shooter/releases/download/v2.7.0/zombie-shooter.apk",
        "notes":"更新說明，一行一項"}
    3. 玩家開遊戲會自動讀 checkUrl 的 version.json；versionCode 比本機大就跳
       更新視窗，按「立即下載更新」下載 game.html 存入 localStorage 並重新
       載入套用（熱更新，不用重裝 APK）。沒有 htmlUrl 時改開 apkUrl 外部下載。
    版本比較用 versionCode 數字，不要只改 version 字串。 */
-var UPDATE={version:"2.6.8",versionCode:25,
+var UPDATE={version:"2.7.0",versionCode:26,
   checkUrl:"https://raw.githubusercontent.com/dtygywf/zombie-shooter/main/version.json",
   downloadUrl:"https://github.com/dtygywf/zombie-shooter/releases"};
 /* ================= 資料 ================= */
 var WEAPONS=[
- {id:"pistol", name:"手槍",       price:0,    dmg:24,  rate:250,  mag:12, reload:950,  spread:0.011, pellets:1, auto:false, kick:0.55, desc:"開局武器，穩定可靠，爆頭兩發解決普通殭屍。"},
- {id:"smg",    name:"衝鋒槍",     price:350,  dmg:15,  rate:82,   mag:34, reload:1250, spread:0.034, pellets:1, auto:true,  kick:0.32, desc:"射速極快，近距離掃射殭屍群的最佳選擇。"},
- {id:"shotgun",name:"散彈槍",     price:750,  dmg:13,  rate:820,  mag:6,  reload:1900, spread:0.085, pellets:8, auto:false, kick:1.5,  desc:"一次噴出 8 顆彈丸，貼臉一槍轟飛坦克。"},
- {id:"rifle",  name:"突擊步槍",   price:1300, dmg:34,  rate:128,  mag:30, reload:1550, spread:0.017, pellets:1, auto:true,  kick:0.6,  desc:"傷害與射速兼具，中後期的主力武器。"},
- {id:"sniper", name:"狙擊槍",     price:1900, dmg:190, rate:1350, mag:5,  reload:2200, spread:0.0015,pellets:1, auto:false, kick:1.9,  desc:"一槍貫穿整排殭屍，配合瞄準爆頭秒殺坦克。", pierce:true},
- {id:"lmg",    name:"輕機槍",     price:2700, dmg:23,  rate:68,   mag:85, reload:2900, spread:0.042, pellets:1, auto:true,  kick:0.42, desc:"85 發大彈匣火力壓制，後期屍潮的終結者。"}
+ {id:"pistol", name:"手槍",       price:0,    dmg:48,  rate:250,  mag:12, reload:950,  spread:0.011, pellets:1, auto:false, kick:0.55, desc:"開局武器，穩定可靠，爆頭兩發解決普通殭屍。"},
+ {id:"smg",    name:"衝鋒槍",     price:350,  dmg:30,  rate:82,   mag:34, reload:1250, spread:0.034, pellets:1, auto:true,  kick:0.32, desc:"射速極快，近距離掃射殭屍群的最佳選擇。"},
+ {id:"shotgun",name:"散彈槍",     price:750,  dmg:26,  rate:820,  mag:6,  reload:1900, spread:0.085, pellets:8, auto:false, kick:1.5,  desc:"一次噴出 8 顆彈丸，貼臉一槍轟散屍群。"},
+ {id:"rifle",  name:"突擊步槍",   price:1300, dmg:68,  rate:128,  mag:30, reload:1550, spread:0.017, pellets:1, auto:true,  kick:0.6,  desc:"傷害與射速兼具，中後期的主力武器。"},
+ {id:"sniper", name:"狙擊槍",     price:1900, dmg:95, rate:1350, mag:5,  reload:2200, spread:0.0015,pellets:1, auto:false, kick:1.9,  desc:"一槍貫穿整排殭屍，爆頭一發秒殺普通殭屍（血量基準 x）。", pierce:true},
+ {id:"lmg",    name:"輕機槍",     price:2700, dmg:46,  rate:68,   mag:85, reload:2900, spread:0.042, pellets:1, auto:true,  kick:0.42, desc:"85 發大彈匣火力壓制，後期屍潮的終結者。"}
 ];
 /* 開鏡倍率：縮小 FOV 造成的真實放大（狙擊最強） */
 var ADS_ZOOM={pistol:1.6,smg:1.75,shotgun:1.45,rifle:1.85,sniper:3.0,lmg:1.7};
 WEAPONS.forEach(function(w){w.zoom=ADS_ZOOM[w.id]||1.7;});
 var ZTYPES={
- normal:{name:"殭屍",     hp:46,  speed:1.05, dmg:7,  reward:18,  scale:1.0,  radius:0.34, skin:"#93b573", cloth:"#ece9dc", pants:"#3c4148", eye:"#ff7a2e"},
- fast:  {name:"疾行殭屍", hp:32,  speed:1.95, dmg:6,  reward:26,  scale:0.92, radius:0.30, skin:"#93b573", cloth:"#dda63c", pants:"#35322d", eye:"#ff6a2e"},
- tank:  {name:"坦克殭屍", hp:260, speed:0.62, dmg:24, reward:60,  scale:1.28, radius:0.46, skin:"#87a95e", cloth:"#8a4a3a", pants:"#4a5a68", eye:"#ffd23e"},
- brute: {name:"狂暴殭屍", hp:150, speed:1.45, dmg:18, reward:95,  scale:1.12, radius:0.40, skin:"#a58fd0", cloth:"#6d4a9e", pants:"#3a3348", eye:"#ff9a3c"},
- boss:  {name:"殭屍王",   hp:1500,speed:0.55, dmg:40, reward:650, scale:1.75, radius:0.62, skin:"#93b573", cloth:"#7a1f2b", pants:"#4a2a26", eye:"#ff8a2e"},
+ normal:{name:"殭屍",     hpX:1.0,  speed:1.05, dmg:7,  reward:18,  scale:1.0,  radius:0.34, skin:"#93b573", cloth:"#ece9dc", pants:"#3c4148", eye:"#ff7a2e"},
+ fast:  {name:"疾行殭屍", hpX:0.7,  speed:1.95, dmg:6,  reward:26,  scale:0.92, radius:0.30, skin:"#93b573", cloth:"#dda63c", pants:"#35322d", eye:"#ff6a2e"},
+ tank:  {name:"坦克殭屍", hpX:5.7, speed:0.62, dmg:24, reward:60,  scale:1.28, radius:0.46, skin:"#87a95e", cloth:"#8a4a3a", pants:"#4a5a68", eye:"#ffd23e"},
+ brute: {name:"狂暴殭屍", hpX:3.3, speed:1.45, dmg:18, reward:95,  scale:1.12, radius:0.40, skin:"#a58fd0", cloth:"#6d4a9e", pants:"#3a3348", eye:"#ff9a3c"},
+ boss:  {name:"殭屍王",   hpX:33,speed:0.55, dmg:40, reward:650, scale:1.75, radius:0.62, skin:"#93b573", cloth:"#7a1f2b", pants:"#4a2a26", eye:"#ff8a2e"},
  /* 殭屍狗（第 15 波起）：體積小、四足跳躍前進；速度介於普通(1.05)與快速(1.95)之間，
     血量約普通 60%、傷害約普通 +25% */
- dog:   {name:"殭屍狗",   hp:28,  speed:1.45, dmg:9,  reward:24,  scale:0.55, radius:0.30, skin:"#a9c184", cloth:"#7d9a5c", pants:"#6d7f4e", eye:"#ffe9a8"},
+ dog:   {name:"殭屍狗",   hpX:0.6,  speed:1.45, dmg:9,  reward:24,  scale:0.55, radius:0.30, skin:"#a9c184", cloth:"#7d9a5c", pants:"#6d7f4e", eye:"#ffe9a8"},
  /* 狂暴殭屍王（第 20/40/60…波取代一般殭屍王）：通體紅、血量為殭屍王 3 倍；
     在場時每 20 秒加速全體殭屍（見 triggerRageAura），打敗照樣掉職業抽獎箱 */
- rageBoss:{name:"狂暴殭屍王",hp:4500,speed:0.58,dmg:46,reward:1300,scale:2.05,radius:0.72,skin:"#c93a26",cloth:"#a52a1c",pants:"#8a2015",eye:"#ffd23e"},
+ rageBoss:{name:"狂暴殭屍王",hpX:98,speed:0.58,dmg:46,reward:1300,scale:2.05,radius:0.72,skin:"#c93a26",cloth:"#a52a1c",pants:"#8a2015",eye:"#ffd23e"},
  /* 冰凍殭屍（第 25 波起，約佔生成量 10%）：近戰命中附帶移動減速 -35%＋開槍攻速 -10%，持續 2 秒 */
- frost:{name:"冰凍殭屍",hp:90,speed:1.2,dmg:12,reward:45,scale:1.06,radius:0.36,skin:"#9fd4e8",cloth:"#e8f2f5",pants:"#4a6a7d",eye:"#7ce7ff"}
+ frost:{name:"冰凍殭屍",hpX:2.0,speed:1.2,dmg:12,reward:45,scale:1.06,radius:0.36,skin:"#9fd4e8",cloth:"#e8f2f5",pants:"#4a6a7d",eye:"#7ce7ff"}
 };
 function isBossType(t){return t==="boss"||t==="rageBoss";}
 var UPGRADES=[
@@ -1233,6 +1273,30 @@ var UPGRADES=[
 ];
 function upCost(u,lvl){return Math.round(u.base*Math.pow(u.growth,lvl)/5)*5;}
 function upCap(wave){return Math.ceil(wave/3);}
+/* ===== 血量基準 x（v2.7.0） =====
+   普通殭屍血量 x = 狙擊槍爆頭傷害（基礎 95 × 爆頭 2.0 倍）×
+   「當下波次傷害升級上限格數 - 1 格」的傷害倍率（每格 +15%）。
+   即傷害升到上限前一格時狙擊爆頭剛好秒掉普通殭屍，升滿則溢出；
+   不再有舊的 1.13^(wave-1) 波次血量成長。x 取 floor 保證整數且
+   不超過該格狙擊爆頭傷害（218.5 → 218，爆頭必殺）。
+   其他種類 = x × hpX 倍率（疾行 0.7、狗 0.6、冰凍 2.0、狂暴 3.3、
+   坦克 5.7、殭屍王 33、狂暴殭屍王 98）；聯機再依人數加成。
+   槍械/技能傷害同步校準（狙擊 95、其餘槍與技能約 ×2），
+   讓 x 基準下整體擊殺時間與舊版相近。 */
+function sniperBaseDmg(){
+  for(var i=0;i<WEAPONS.length;i++)if(WEAPONS[i].id==="sniper")return WEAPONS[i].dmg;
+  return 95;
+}
+function dmgMultAtLevel(lvl){return 1+Math.max(0,lvl)*0.15;}
+function normalZombieHp(wave){
+  var lvl=Math.max(0,upCap(Math.max(1,wave||1))-1); /* 上限格數 - 1 */
+  return Math.floor(sniperBaseDmg()*2.0*dmgMultAtLevel(lvl));
+}
+function zombieHpFor(type,wave,playerCount){
+  var ratio=(ZTYPES[type]&&ZTYPES[type].hpX)||1;
+  var pcMult=1+0.28*(Math.max(1,playerCount||1)-1); /* 聯機人數加成 */
+  return Math.max(1,Math.round(normalZombieHp(wave)*ratio*pcMult));
+}
 
 /* ================= 職業系統（10 職業） =================
    打敗殭屍王（第 10/20/30…波）掉落職業抽獎箱，開啟隨機抽 1 個。
@@ -1248,7 +1312,7 @@ var CLASSES=[
   drawback:"腰射散佈大增、換彈速度 -25%"},
  {id:"engineer",name:"工程師",icon:"⚙",color:"#ffb84d",cd:35,
   passive:"商店全部商品 8 折",
-  activeName:"部署炮台",active:"在腳邊部署自動炮台 25 秒，自動射擊附近殭屍（每發 22.5 傷害）",
+  activeName:"部署炮台",active:"在腳邊部署自動炮台 25 秒，自動射擊附近殭屍（每發 45 傷害）",
   drawback:"自身槍械傷害 -15%"},
  {id:"berserker",name:"狂戰士",icon:"⚔",color:"#ff5340",cd:28,
   passive:"擊殺疊加狂怒層數（攻速與傷害提升）並吸血回復",
@@ -1264,7 +1328,7 @@ var CLASSES=[
   drawback:"遠距離傷害大幅衰減（貼身最強）"},
  {id:"assassin",name:"刺客",icon:"☾",color:"#b18cff",cd:22,
   passive:"影遁衝刺後第一擊必定暴擊 2.5 倍（第一發命中才消耗，霰彈整發命中皆暴擊）；腳步安靜，殭屍較不會優先盯上你",
-  activeName:"影遁衝刺",active:"向前衝刺穿透殭屍（每隻造成 60 點傷害、吃傷害升級倍率，同一次衝刺每隻只結算一次）並隱身 3 秒，殭屍失去目標；衝刺後第一擊必定暴擊 2.5 倍",
+  activeName:"影遁衝刺",active:"向前衝刺穿透殭屍（每隻造成 120 點傷害、吃傷害升級倍率，同一次衝刺每隻只結算一次）並隱身 3 秒，殭屍失去目標；衝刺後第一擊必定暴擊 2.5 倍",
   drawback:"生命上限 -20%"},
  {id:"guardian",name:"守護者",icon:"⛨",color:"#ffd76a",cd:32,
   passive:"能量護盾自動再生，格擋一半受到的傷害",
@@ -1297,8 +1361,8 @@ function calcMaxHp(){
   var base=100+G.up.hp*25;
   return Math.round(base*(isCls("assassin")?0.8:1));
 }
-/* 引力術士黑洞參數：半徑 3.5 格、持續 5 秒、每秒 25 點傷害（0.2 秒跳 5 點，整數） */
-var BH_RADIUS=3.5,BH_DUR=5,BH_DPS=25,BH_CAST_DIST=4;
+/* 引力術士黑洞參數：半徑 3.5 格、持續 5 秒、每秒 50 點傷害（0.2 秒跳 10 點，整數） */
+var BH_RADIUS=3.5,BH_DUR=5,BH_DPS=50,BH_CAST_DIST=4;
 
 /* ================= 地圖 ================= */
 var MW=21,MH=17,map=[];
@@ -1374,6 +1438,7 @@ function newGame(){
     medkitLastWave:-99,chestPending:false,chestWave:0,lastChestWave:0,
     turrets:[],remoteTurrets:[],fxRings:[],blackHoles:[],remoteBlackHoles:[],lastRoar:-9,auraFxT:0,
     bossShots:[],remoteBossShots:[], /* 殭屍王投射物（房主權威 / guest 同步視覺） */
+    slashFx:[], /* 殭屍王劍光特效（房主產生、guest 由 meleeP 轉換產生） */
     burnT:0,burnAcc:0, /* 狂暴王火焰彈灼燒：剩餘秒數/傷害累積 */
     slowT:0, /* 冰凍殭屍減速剩餘秒數 */
     moveMag:0,stillT:0,medicHealT:0, /* 醫療兵站立回血：站滿 3 秒後每秒 +2 */
@@ -1566,6 +1631,22 @@ function zombieVoice(o){
   /* 氣聲 */
   noiseBurst(dur*0.9,(o.vol||0.2)*0.32,900,"bandpass",o.delay||0,0.3,0,1.2);
 }
+/* 噪聲掃頻（揮劍破風）：帶通濾波頻率由高掃到低/由低掃到高 */
+function noiseSweep(dur,vol,f0,f1,delaySec,verbAmt,q){
+  if(muted||!audio())return;
+  var t=AC.currentTime+(delaySec||0);
+  ensureNoiseBuf();
+  var src=AC.createBufferSource();src.buffer=noiseBuf;src.loop=true;
+  var f=AC.createBiquadFilter();f.type="bandpass";f.Q.value=q||2.2;
+  f.frequency.setValueAtTime(f0,t);
+  f.frequency.exponentialRampToValueAtTime(Math.max(40,f1),t+dur);
+  var g=AC.createGain();
+  g.gain.setValueAtTime(0.001,t);
+  g.gain.exponentialRampToValueAtTime(vol,t+dur*0.35);
+  g.gain.exponentialRampToValueAtTime(0.001,t+dur);
+  src.connect(f);f.connect(g);g.connect(outNode(0,verbAmt||0,0));
+  src.start(t);src.stop(t+dur+0.03);
+}
 function distVol(dist,maxVol,range){
   return Math.max(0,maxVol*(1-dist/(range||13)));
 }
@@ -1647,6 +1728,25 @@ var SFX={
     var vol=distVol(dist,0.4,18);if(vol<0.012)return;
     tone(rage?880:660,0.32,"sawtooth",vol*0.6,rage?180:140,0,0.3);
     noiseBurst(0.28,vol*0.7,rage?2400:1800,"bandpass",0,0.25,0,1.5);
+  },
+  /* 殭屍王劍招：揮劍破風掃頻；豎劈加低頻重擊轟鳴，橫揮銳利風切；
+     命中玩家再疊受擊悶響。依距離衰減，guest 同步聽得到。 */
+  bossSlash:function(dist,kind,rage,hit){
+    var vol=distVol(dist,0.5,18);if(vol<0.012)return;
+    if(kind===1){ /* 豎劈：高→低破風 + 落地重擊 */
+      noiseSweep(0.22,vol*0.9,4200,500,0,0.3,2.6);
+      tone(rage?72:64,0.55,"sine",vol*0.95,30,0.10,0.45);
+      noiseBurst(0.34,vol*0.75,380,"lowpass",0.10,0.4,0);
+      metalClick(0.10,vol*0.35,1900);
+    }else{ /* 橫揮：銳利風切橫掃 */
+      noiseSweep(0.30,vol*0.85,900,5200,0,0.3,3.2);
+      noiseSweep(0.24,vol*0.5,5200,1100,0.06,0.3,3.6);
+      tone(rage?1180:980,0.16,"triangle",vol*0.28,rage?420:360,0.02,0.3);
+    }
+    if(hit){ /* 命中受擊 */
+      tone(150,0.22,"sawtooth",vol*0.7,62,0.08,0.25);
+      noiseBurst(0.18,vol*0.65,700,"lowpass",0.08,0.2,0);
+    }
   },
   bossShotHit:function(dist,rage){
     var vol=distVol(dist,0.42,16);if(vol<0.012)return;
@@ -1848,7 +1948,7 @@ function musicScheduler(){
 }
 function musicWanted(){
   if(!introDone||muted||!settings.music)return false;
-  var ids=["menu","lobby","join","over","pause","shop","classGuide"];
+  var ids=["menu","lobby","join","over","pause","shop","classGuide","monsterBook"];
   for(var i=0;i<ids.length;i++){
     var el=$(ids[i]);
     if(el&&!el.classList.contains("hidden"))return true;
@@ -1949,7 +2049,7 @@ function startWave(w){
 function spawnZombie(type){
   var base=ZTYPES[type],w=G.wave;
   var pc2=(typeof NET!=="undefined"&&NET)?NET.playerCount():1;
-  var hpMult=Math.pow(1.13,w-1)*(1+0.28*(pc2-1));
+  var hpVal=zombieHpFor(type,w,pc2); /* 血量基準 x × 種類倍率（見 normalZombieHp） */
   var pts=SPAWNS.filter(function(p){
     var dx=p[0]-G.px,dy=p[1]-G.py;return dx*dx+dy*dy>20;
   });
@@ -1957,7 +2057,7 @@ function spawnZombie(type){
   G.zombies.push({
     id:++zombieSeq,
     type:type,x:p[0]+(Math.random()-0.5)*0.7,y:p[1]+(Math.random()-0.5)*0.7,
-    hp:base.hp*hpMult,maxHp:base.hp*hpMult,
+    hp:hpVal,maxHp:hpVal,
     speed:base.speed*(0.92+Math.random()*0.16)+Math.min(0.45,(w-1)*0.018),
     dmg:base.dmg*(1+(w-1)*0.08),
     reward:Math.round(base.reward*(1+(w-1)*0.04)),
@@ -1966,7 +2066,8 @@ function spawnZombie(type){
     groan:2+Math.random()*6,sepX:0,sepY:0,los:true,losTimer:Math.random()*0.15,
     slowT:0,frozenT:0,burnT:0,burnDps:0,burnTick:0,burnOwner:null,gravT:0,gravSlow:false,face:0,deathSfx:false,
     hopT:Math.random()*0.9,hopH:0,rageStacks:0,rageFxT:0, /* 狗跳躍相位/高度、狂暴光環疊層與紅光 */
-    castCd:2.4+Math.random()*1.6,castT:0,castDur:0.85,castP:0,burstLeft:0,burstT:0 /* 殭屍王遠程蓄力/三連發 */
+    castCd:2.4+Math.random()*1.6,castT:0,castDur:0.85,castP:0,burstLeft:0,burstT:0, /* 殭屍王遠程蓄力/三連發 */
+    meleeCd:1.2,meleeT:0,meleeKind:0,meleeP:0,meleeAlt:0,meleeFace:0,meleeWindup:0,meleeStruck:false /* 殭屍王近戰劍招 */
   });
   /* 生成嘶吼：Boss 必吼（大聲），一般殭屍靠近時隨機吼（全域冷卻防洗版） */
   var sdist=Math.hypot(G.zombies[G.zombies.length-1].x-G.px,G.zombies[G.zombies.length-1].y-G.py);
@@ -2002,8 +2103,10 @@ function triggerRageAura(){
   }
 }
 /* ===== 殭屍王遠程技能（房主/單機權威） =====
-   普通王：蓄力 0.85 秒後射 1 顆綠色毒液球（20 點直接傷害、無毒傷）；
-   狂暴王：三連發紅色火焰彈（每顆 30 點、間隔 0.24 秒逐發瞄準，命中附灼燒）。
+   左手魔法球施放：普通王綠球直傷 = 目標滿血總血量（maxHp）的 15%，
+   無附加效果（無毒傷）；狂暴王三連發紅色火焰彈，每顆直傷 maxHp 的
+   10%＋灼燒（3 秒每秒 5 點，火焰兵受到的灼燒傷害降低 20%）。
+   % 傷害以目標玩家 maxHp 計算（升級生命後絕對傷害變高）。
    投射物高度 0.8：飛越矮牆(0.62)、撞全高牆(1.0)消失；有飛行速度可走位閃避。
    前搖期間王停下舉手蓄力（paintZombie 依 castP 畫姿勢+手部光球），不被打斷。
    聯機：snapshot 同步 castP 與投射物位置/速度/種類，guest 只畫視覺，
@@ -2013,27 +2116,101 @@ function fireBossShots(z,tgtX,tgtY){
   var rage=z.type==="rageBoss";
   var baseAng=Math.atan2(tgtY-z.y,tgtX-z.x);
   var speed=rage?5.9:5.3;
-  var waveScale=1+Math.max(0,G.wave-(rage?20:10))*0.03;
-  var dmg=(rage?30:20)*waveScale; /* 狂暴每顆 30 點三連發，逐發間隔可閃、全中不秒殺滿血 */
+  var pct=rage?0.10:0.15; /* 綠球 15% maxHp 直傷；紅彈每顆 10% maxHp＋灼燒 */
   var offs=[0];
   offs.forEach(function(off){
     var a=baseAng+off;
     G.bossShots.push({id:++bossShotSeq,kind:rage?1:0,
       x:z.x+Math.cos(a)*0.75,y:z.y+Math.sin(a)*0.75,
       vx:Math.cos(a)*speed,vy:Math.sin(a)*speed,
-      dmg:dmg,age:0,life:4,trail:[]});
+      pct:pct,age:0,life:4,trail:[]});
   });
   SFX.bossShoot(Math.hypot(z.x-G.px,z.y-G.py),rage);
   spawnParticles(z.x,z.y,1.15,10,rage?"#ff7a1a":"#7ee787");
 }
 function bossShotImpact(sh){
-  spawnParticles(sh.x,sh.y,0.8,12,sh.kind?"#ff7a1a":"#7ee787");
+  /* 命中爆裂：能量粒子四散 + 白色閃核 + 地面光環 */
+  spawnParticles(sh.x,sh.y,0.8,24,sh.kind?"#ff7a1a":"#7ee787");
+  spawnParticles(sh.x,sh.y,0.85,8,sh.kind?"#ffe9a8":"#eaffd8");
+  G.fxRings.push({x:sh.x,y:sh.y,maxR:0.85,
+    color:sh.kind?"#ff7a1a":"#7ee787",t:0,dur:0.4});
   SFX.bossShotHit(Math.hypot(sh.x-G.px,sh.y-G.py),!!sh.kind);
+}
+function bossShotTrailParticle(sh){
+  if(G.particles.length>170||Math.random()>0.75)return;
+  G.particles.push({x:sh.x+(Math.random()-0.5)*0.14,
+    y:sh.y+(Math.random()-0.5)*0.14,z:0.8+(Math.random()-0.5)*0.16,
+    vx:-sh.vx*0.06+(Math.random()-0.5)*0.5,
+    vy:-sh.vy*0.06+(Math.random()-0.5)*0.5,
+    vz:sh.kind?0.55:0.12, /* 紅火星上飄、綠毒霧緩沉 */
+    life:0.32+Math.random()*0.25,
+    color:sh.kind?(Math.random()<0.5?"#ff8a3c":"#ffd23e")
+                 :(Math.random()<0.5?"#5ad97a":"#b8f5c8"),
+    size:0.028+Math.random()*0.03});
+}
+/* ===== 殭屍王近戰劍招（房主/單機權威，右手持劍） =====
+   豎劈（kind=1）：單體，傷害 = 目標 maxHp 的 20%，舉劍過頭前搖 0.65 秒；
+   橫向揮擊（kind=2）：前方扇形範圍，每人傷害 = 其 maxHp 的 10%，
+   橫拉劍前搖 0.55 秒。觸發距離 1.9 格、冷卻 2.5 秒；附近 ≥2 名玩家
+   用橫掃，否則兩招交替。前搖可走位閃避（揮擊瞬間才判定範圍/角度）。
+   聯機：snapshot 同步 meleeKind/meleeP，guest 看得到前搖與揮擊，
+   傷害由房主以 hurt 訊息送給各 guest（% 以各自 maxHp 計算）。 */
+var BOSS_MELEE_RANGE=1.9,BOSS_MELEE_CD=2.5;
+function bossMeleeTargets(z){
+  var list=[];
+  function add(id,x,y,maxHp,downed,invis){
+    if(downed||invis)return;
+    var dx=x-z.x,dy=y-z.y;
+    list.push({id:id,x:x,y:y,maxHp:maxHp||100,dist:Math.hypot(dx,dy),
+      angDiff:angleDiff(Math.atan2(dy,dx),z.face||0)});
+  }
+  add(null,G.px,G.py,G.maxHp,G.downed,G.invisT>0);
+  if(typeof NET!=="undefined"&&NET&&NET.mode==="host"&&NET.started){
+    NET.roster().forEach(function(pl){
+      if(pl.id===NET.myId||pl.offline)return;
+      add(pl.id,pl.x,pl.y,pl.maxHp,pl.downed,pl.invis);
+    });
+  }
+  return list;
+}
+function spawnSlashFx(z){
+  if(!G.slashFx)G.slashFx=[];
+  G.slashFx.push({x:z.x,y:z.y,face:z.face||0,kind:z.meleeKind,
+    rage:z.type==="rageBoss",scale:z.scale||1.75,t:0,dur:0.42,
+    seed:Math.random()*100});
+  if(G.slashFx.length>6)G.slashFx.shift();
+  if(z.meleeKind===1){ /* 豎劈落地衝擊波：地面光環擴散 */
+    G.fxRings.push({x:z.x+Math.cos(z.face||0)*1.3,
+      y:z.y+Math.sin(z.face||0)*1.3,maxR:1.7,
+      color:z.type==="rageBoss"?"#ff7a1a":"#bfe8c8",t:0,dur:0.5});
+  }
+}
+function bossMeleeStrike(z){
+  var kind=z.meleeKind,pct=kind===1?0.20:0.10;
+  var range=kind===1?2.15:2.35,sector=kind===1?0.9:1.25;
+  var cands=bossMeleeTargets(z).filter(function(t){
+    return t.dist<=range&&Math.abs(t.angDiff)<=sector;
+  }).sort(function(a,b){return a.dist-b.dist;});
+  if(kind===1)cands=cands.slice(0,1); /* 豎劈單體：只打最近一人 */
+  spawnSlashFx(z); /* 劍光弧線/裂地（guest 由 meleeP 同步產生） */
+  SFX.bossSlash(Math.hypot(z.x-G.px,z.y-G.py),kind,z.type==="rageBoss",cands.length>0);
+  spawnParticles(z.x+Math.cos(z.face||0)*1.1,z.y+Math.sin(z.face||0)*1.1,
+    0.8,cands.length?18:8,z.type==="rageBoss"?"#ff7a1a":"#cfe8d8");
+  cands.forEach(function(t){
+    var dmg=pct*t.maxHp; /* % 傷害以目標 maxHp 計算 */
+    if(t.id===null)hurtPlayer(dmg);
+    else NET.send({t:"hurt",to:t.id,dmg:Math.round(dmg*10)/10},1);
+  });
+  if(cands.length)
+    addFloater(z.x,z.y,z.scale*1.02,(kind===1?"豎劈 ":"橫掃 ")+Math.round(pct*100)+"%!",
+      z.type==="rageBoss"?"#ff8a5a":"#ffe9a8",18);
+  return cands.length;
 }
 function updateBossShots(dt){
   if(!G.bossShots||!G.bossShots.length)return;
   for(var i=G.bossShots.length-1;i>=0;i--){
     var sh=G.bossShots[i];sh.age+=dt;sh.life-=dt;
+    bossShotTrailParticle(sh); /* 飛行拖尾粒子（毒霧/火星） */
     sh.trail.push([sh.x,sh.y]);if(sh.trail.length>9)sh.trail.shift();
     var dead=sh.life<=0,steps=3;
     for(var k=0;k<steps&&!dead;k++){
@@ -2044,7 +2221,7 @@ function updateBossShots(dt){
       /* 命中判定：房主自己 + 聯機隊友（房主權威） */
       if(!G.downed&&G.invisT<=0&&
          (sh.x-G.px)*(sh.x-G.px)+(sh.y-G.py)*(sh.y-G.py)<0.24){
-        hurtPlayer(sh.dmg);
+        hurtPlayer((sh.pct||0.15)*G.maxHp); /* % 傷害以目標 maxHp 計算 */
         if(sh.kind)applyBurn(BURN_DUR); /* 紅色火焰彈附帶灼燒 */
         bossShotImpact(sh);dead=true;break;
       }
@@ -2054,7 +2231,7 @@ function updateBossShots(dt){
           var pl=roster[ri];
           if(pl.id===NET.myId||pl.offline||pl.downed||pl.invis)continue;
           if((sh.x-pl.x)*(sh.x-pl.x)+(sh.y-pl.y)*(sh.y-pl.y)<0.24){
-            NET.send({t:"hurt",to:pl.id,dmg:Math.round(sh.dmg*10)/10},1);
+            NET.send({t:"hurt",to:pl.id,dmg:Math.round((sh.pct||0.15)*(pl.maxHp||100)*10)/10},1);
             if(sh.kind){ /* 紅彈灼燒：通知該 guest 上灼燒，房主記旗標同步全員 */
               NET.send({t:"burn",to:pl.id,dur:BURN_DUR},1);
               if(!NET._burnUntil)NET._burnUntil={};
@@ -2075,6 +2252,7 @@ function updateRemoteBossShots(dt){
     var sh=G.remoteBossShots[i];
     sh.trail.push([sh.x,sh.y]);if(sh.trail.length>9)sh.trail.shift();
     sh.x+=sh.vx*dt;sh.y+=sh.vy*dt;sh.life-=dt;
+    bossShotTrailParticle(sh);
     if(sh.life<=0||isWall(sh.x,sh.y)&&wallHeight(isWall(sh.x,sh.y))>=0.95)
       G.remoteBossShots.splice(i,1);
   }
@@ -2292,18 +2470,25 @@ function pelletHit(w,shotCrit){
   var spreadA=(Math.random()*2-1)*spread;
   var spreadY=(Math.random()*2-1)*spread*focal; // 垂直散佈與水平同角度
   var aimAngle=viewAngle()+spreadA;
-  /* 彈道高度判定：子彈飛越矮牆牆頂（0.62）就能打到後方高個子殭屍的
-     上半身；彈道低於牆頂才被掩體擋下，與畫面遮擋一致。 */
+  /* 彈道高度判定：子彈飛越牆頂就能打到後方高個子殭屍露出的上半身
+     （紅色高牆高 1.0，殭屍王 1.75/狂暴王 2.05 露出牆頂以上可打）；
+     彈道低於牆頂才被擋下，與畫面遮擋（wallClipY）一致。
+     v2.7.0 修：舊版用「殭屍中心距離 > 牆距+0.25 就跳過」，但殭屍王
+     半徑大、中心永遠在牆面 0.5 格之後，露出上半身也永遠打不到。
+     改為逐目標判定：彈道在牆面處的高度高於牆頂、且殭屍身體入口
+     在阻擋牆之前（或彈道越過牆頂）才命中。 */
   var bulletSlope=Math.tan(viewPitch()-spreadY/focal);
-  var wallHits=castRayAll(Math.cos(aimAngle),Math.sin(aimAngle));
-  var wallDist=wallHits[wallHits.length-1].perp;
+  var aimCos=Math.cos(aimAngle),aimSin=Math.sin(aimAngle);
+  var wallHits=castRayAll(aimCos,aimSin);
+  var blockDist=Infinity; /* 第一面真正擋住彈道的牆距 */
   for(var wh=0;wh<wallHits.length;wh++){
     if(0.5+bulletSlope*wallHits[wh].perp<=wallHeight(wallHits[wh].wall)){
-      wallDist=wallHits[wh].perp;break;
+      blockDist=wallHits[wh].perp;break;
     }
   }
-  var end={x:G.px+Math.cos(aimAngle)*wallDist,y:G.py+Math.sin(aimAngle)*wallDist,
-           z:Math.max(0.04,Math.min(0.96,0.5-(spreadY/focal)*wallDist+Math.tan(viewPitch())*wallDist))};
+  var endDist=Math.min(blockDist,wallHits[wallHits.length-1].perp);
+  var end={x:G.px+aimCos*endDist,y:G.py+aimSin*endDist,
+           z:Math.max(0.04,Math.min(2.2,0.5+bulletSlope*endDist))};
   // 依距離排序，狙擊可貫穿
   var targets=G.zombies.filter(function(z){return z.dying<=0;})
     .map(function(z){
@@ -2314,7 +2499,15 @@ function pelletHit(w,shotCrit){
   for(var i=0;i<targets.length;i++){
     var t=targets[i];
     t.dist=Math.sqrt(t.dist2);
-    if(t.dist>wallDist+0.25)break;
+    /* 牆後判定：殭屍身體入口（沿彈道方向）若在阻擋牆之後 → 被牆擋住；
+       入口在牆前（身體貼牆露出）或彈道已越過牆頂（blockDist=Infinity
+       或入口在牆前）→ 可命中。普通殭屍全躲在高牆後入口在牆後，打不到。 */
+    var tdx=t.z.x-G.px,tdy=t.z.y-G.py;
+    var along=tdx*aimCos+tdy*aimSin;
+    var lateral=-tdx*aimSin+tdy*aimCos;
+    var rEff=t.z.radius*1.15;
+    var entry=along-Math.sqrt(Math.max(0,rEff*rEff-lateral*lateral));
+    if(entry>blockDist+0.02)continue;
     var da=angleDiff(t.ang,aimAngle);
     var angRad=Math.atan((t.z.radius*1.15)/Math.max(0.4,t.dist));
     if(Math.abs(da)>angRad)continue;
@@ -2333,7 +2526,9 @@ function pelletHit(w,shotCrit){
     var zoneMult=headshot?(isCls("sniper")?3.2:2.0):(frac>0.72?0.75:1.0);
     var falloff=w.id==="shotgun"?Math.max(0.35,1-t.dist*0.09):1;
     if(isCls("flame")&&t.dist>4.5)falloff*=Math.max(0.3,1-(t.dist-4.5)*0.11); // 火焰兵遠距衰減
-    var dmg=w.dmg*dmgMult()*zoneMult*falloff*(0.9+Math.random()*0.2);
+    /* 狙擊爆頭傷害不向下浮動（1.0~1.1 倍），保證上限-1 格剛好秒普通殭屍 */
+    var dmgRoll=(w.id==="sniper"&&headshot)?(1+Math.random()*0.1):(0.9+Math.random()*0.2);
+    var dmg=w.dmg*dmgMult()*zoneMult*falloff*dmgRoll;
     var classCrit=false,assassinCrit=false;
     if(shotCrit){dmg*=2.5;classCrit=true;assassinCrit=true;} /* 影遁後第一擊必暴擊 */
     if(isCls("gambler")){
@@ -2459,13 +2654,10 @@ function tickBurn(dt){
   var whole=Math.floor(G.burnAcc);
   if(whole>0){
     G.burnAcc-=whole;
-    G.hp=Math.max(0,Math.round(G.hp-whole)); /* 整數扣血 */
-    G.lastHurtAt=G.time;
-    if(G.time-G.lastHurtFx>0.22){
-      G.lastHurtFx=G.time;G.hurt=Math.max(G.hurt,0.55);SFX.hurt();vibrate(25);
-    }
-    updateHUD();
-    if(G.hp<=0){G.burnT=0;G.burnAcc=0;updateBurnUi();hurtPlayer(0.01);return;}
+    /* 灼燒扣血統一走 hurtPlayer（與其他傷害同一入口：減傷/護盾/
+       倒地判定都一致，灼燒標籤照常顯示）；不再直接扣 G.hp。 */
+    hurtPlayer(whole);
+    if(G.hp<=0||G.downed){G.burnT=0;G.burnAcc=0;updateBurnUi();return;}
   }
   if(G.burnT<=0){G.burnT=0;G.burnAcc=0;}
   updateBurnUi();
@@ -2811,6 +3003,7 @@ function render(now){
   for(var szj=0;szj<sortedZ.length;szj++)drawZombie(sortedZ[szj],now);
   if(typeof NET!=="undefined"&&NET&&NET.mode!=="solo")drawRemotePlayers(now);
   drawBossShots(now);
+  drawSlashFx(now);
   drawTurrets(now);
   drawFxRings();
   drawBlackHoles(now);
@@ -2822,6 +3015,7 @@ function render(now){
   if(now-lastMmDraw>100){lastMmDraw=now;drawMinimap();}
 }
 var spriteCv=document.createElement("canvas"),spriteCtx=spriteCv.getContext("2d");
+var spriteCache={},spriteCacheCount=0; /* 高清 sprite 快取（見 drawZombie） */
 /* 地面橢圓陰影（逐欄深度遮擋）：只畫在牆面 z-buffer 比實體遠的欄位，
    實體完全在牆後時陰影完全不可見，不會再透牆畫到牆面上。 */
 function drawGroundShadow(sx,bottom,rx,ry,depth,alpha){
@@ -2851,7 +3045,7 @@ function drawGroundShadow(sx,bottom,rx,ry,depth,alpha){
    共用離屏畫布 cw 之外、上一隻較大殭屍/隊友留下的舊像素，在實體旁邊
    畫出一條不該存在的垂直線（白/黃分段，沒技能也會出現）；左緣取樣 x
    也可能為負。現在邊界欄只畫 sprite 矩形內的部分，線條根源消失。 */
-function drawSpriteStrips(sx,w,top,bottom,cw,ch,depth,maxCols){
+function drawSpriteStrips(sx,w,top,bottom,cw,ch,depth,maxCols,srcCv){
   var h=bottom-top;
   if(w<=0||h<=0)return;
   var x0=Math.max(0,Math.floor(sx)),x1=Math.min(W,Math.ceil(sx+w));
@@ -2876,7 +3070,7 @@ function drawSpriteStrips(sx,w,top,bottom,cw,ch,depth,maxCols){
     if(srcY<0){srcH+=srcY;srcY=0;}
     if(srcY+srcH>ch)srcH=ch-srcY;
     if(srcH<=0)continue;
-    ctx.drawImage(spriteCv,srcX,srcY,srcW,srcH,dx0,y0,dw,clipY-y0);
+    ctx.drawImage(srcCv||spriteCv,srcX,srcY,srcW,srcH,dx0,y0,dw,clipY-y0);
   }
 }
 /* 地面技能光環：世界座標逐段投影＋逐段深度遮擋（見 drawGroundRing），
@@ -2975,13 +3169,79 @@ function drawBlackHoles(now){
 /* 工程師炮台（自己的 + 房主同步來的隊友炮台） */
 /* 殭屍王投射物：光暈＋核心＋拖尾，高度 0.8 逐欄遮擋（矮牆後上方可見、
    全高牆後不透牆）；房主權威與 guest 同步視覺共用 */
+/* 殭屍王劍光特效：豎劈垂直劍光弧＋裂地線＋衝擊波（fxRing），
+   橫揮扇形劍光橫掃。房主揮擊瞬間產生，guest 由 meleeP 轉換產生。 */
+function drawSlashFx(now){
+  if(!G.slashFx||!G.slashFx.length)return;
+  G.slashFx.forEach(function(fx){
+    var proj=project(fx.x,fx.y);
+    if(!proj)return;
+    var p=Math.min(1,fx.t/fx.dur),fade=1-p;
+    var size=focal/Math.max(proj.depth,0.4)*fx.scale;
+    var bottom=proj.bottom,cx=proj.sx;
+    var col=fx.rage?"255,122,26":"170,230,190";
+    ctx.save();ctx.lineCap="round";
+    if(fx.kind===1){
+      /* 豎劈：劍光由上往下掃的垂直新月弧 */
+      var sweep=0.25+p*0.75;
+      var topY=bottom-size*1.32,botY=bottom-size*0.05;
+      var midY=topY+(botY-topY)*sweep;
+      for(var layer=0;layer<3;layer++){
+        ctx.strokeStyle="rgba("+(layer===0?"255,255,255":col)+","+
+          (fade*(layer===0?0.95:0.55-layer*0.16))+")";
+        ctx.lineWidth=Math.max(2,size*(0.055-layer*0.014));
+        ctx.beginPath();
+        ctx.moveTo(cx-size*0.06,topY);
+        ctx.quadraticCurveTo(cx+size*(0.34+layer*0.05),midY,cx+size*0.10,botY);
+        ctx.stroke();
+      }
+      /* 裂地：朝王面方向的鋸齒發光裂紋（地面投影） */
+      ctx.strokeStyle="rgba("+col+","+(fade*0.9)+")";
+      ctx.lineWidth=Math.max(1.5,size*0.02);
+      ctx.beginPath();
+      var started=false;
+      for(var ci=0;ci<=6;ci++){
+        var cd=0.5+ci*0.32;
+        var jitter=Math.sin(fx.seed+ci*2.7)*0.13*(ci/6);
+        var wx=fx.x+Math.cos(fx.face)*cd-Math.sin(fx.face)*jitter;
+        var wy=fx.y+Math.sin(fx.face)*cd+Math.cos(fx.face)*jitter;
+        var cp=project(wx,wy);
+        if(!cp)continue;
+        if(!started){ctx.moveTo(cp.sx,cp.bottom);started=true;}
+        else ctx.lineTo(cp.sx,cp.bottom);
+      }
+      if(started)ctx.stroke();
+    }else{
+      /* 橫揮：扇形劍光由右掃到左 */
+      var cy=bottom-size*0.62;
+      var a0=-0.5-p*1.9,a1=a0+1.15;
+      for(var layer2=0;layer2<3;layer2++){
+        ctx.strokeStyle="rgba("+(layer2===0?"255,255,255":col)+","+
+          (fade*(layer2===0?0.95:0.55-layer2*0.16))+")";
+        ctx.lineWidth=Math.max(2,size*(0.06-layer2*0.015));
+        ctx.beginPath();
+        ctx.arc(cx,cy,size*(0.52+layer2*0.07),a0,a1);
+        ctx.stroke();
+      }
+      /* 扇形殘影填充 */
+      ctx.fillStyle="rgba("+col+","+(fade*0.16)+")";
+      ctx.beginPath();ctx.moveTo(cx,cy);
+      ctx.arc(cx,cy,size*0.62,a0,a1);ctx.closePath();ctx.fill();
+    }
+    ctx.restore();
+  });
+}
+/* 殭屍王魔法球投射物：能量外焰不規則尖刺＋漸層本體＋白熱內核＋
+   旋轉電弧＋環繞粒子＋脈動光暈，沿飛行方向拉伸形變。
+   綠球偏液態滴狀毒霧、紅彈偏火焰彗星。 */
 function drawBossShots(now){
   var list=(G.bossShots||[]).concat(G.remoteBossShots||[]);
   list.forEach(function(sh){
     var rage=!!sh.kind;
-    var core=rage?"#ff5a2a":"#4ade5a",glow=rage?"255,110,30":"90,230,110",
-        inner=rage?"#ffe9a8":"#eaffd8";
-    /* 拖尾 */
+    var glow=rage?"255,110,30":"90,230,110";
+    var coreC=rage?"#ff5a2a":"#3ecf62",darkC=rage?"#8a1c08":"#14632e",
+        inner=rage?"#fff3c4":"#f2ffe8";
+    /* 拖尾：漸細能量尾跡 */
     ctx.save();ctx.lineCap="round";
     for(var ti=1;ti<sh.trail.length;ti++){
       var p0=project(sh.trail[ti-1][0],sh.trail[ti-1][1]),
@@ -2990,23 +3250,73 @@ function drawBossShots(now){
       var y0=horizonY()+focal*(0.5-0.8)/Math.max(p0.depth,0.4),
           y1=horizonY()+focal*(0.5-0.8)/Math.max(p1.depth,0.4);
       var f=ti/sh.trail.length;
-      ctx.strokeStyle="rgba("+glow+","+(0.34*f)+")";
-      ctx.lineWidth=clampNum((rage?0.17:0.15)*focal/Math.max(p1.depth,0.4)*f,1,26);
+      ctx.strokeStyle="rgba("+glow+","+(0.38*f)+")";
+      ctx.lineWidth=clampNum((rage?0.19:0.165)*focal/Math.max(p1.depth,0.4)*f,1,30);
       ctx.beginPath();ctx.moveTo(p0.sx,y0);ctx.lineTo(p1.sx,y1);ctx.stroke();
     }
     var proj=project(sh.x,sh.y);
     if(!proj){ctx.restore();return;}
     var sy=horizonY()+focal*(0.5-0.8)/Math.max(proj.depth,0.4);
     if(sy>=wallClipY(Math.floor(proj.sx/stripW),proj.depth)){ctx.restore();return;}
-    var r=clampNum((rage?0.19:0.165)*focal/Math.max(proj.depth,0.4),2.5,64)*
-      (1+Math.sin(now*0.03+sh.id)*0.1);
-    var g=ctx.createRadialGradient(proj.sx,sy,1,proj.sx,sy,r*2.6);
-    g.addColorStop(0,"rgba("+glow+",.55)");
+    var pulse=1+Math.sin(now*0.028+sh.id*1.7)*0.13;
+    var r=clampNum((rage?0.20:0.175)*focal/Math.max(proj.depth,0.4),2.5,68)*pulse;
+    /* 飛行方向（螢幕空間）：投影前方一點取角度，形變拉伸沿此軸 */
+    var ahead=project(sh.x+sh.vx*0.12,sh.y+sh.vy*0.12);
+    var ang=0;
+    if(ahead){
+      var ay=horizonY()+focal*(0.5-0.8)/Math.max(ahead.depth,0.4);
+      ang=Math.atan2(ay-sy,ahead.sx-proj.sx);
+    }
+    /* 脈動光暈 */
+    var g=ctx.createRadialGradient(proj.sx,sy,1,proj.sx,sy,r*3.1);
+    g.addColorStop(0,"rgba("+glow+",.6)");
+    g.addColorStop(0.45,"rgba("+glow+",.22)");
     g.addColorStop(1,"rgba("+glow+",0)");
-    ctx.fillStyle=g;ctx.beginPath();ctx.arc(proj.sx,sy,r*2.6,0,6.29);ctx.fill();
-    ctx.fillStyle=core;ctx.beginPath();ctx.arc(proj.sx,sy,r,0,6.29);ctx.fill();
+    ctx.fillStyle=g;ctx.beginPath();ctx.arc(proj.sx,sy,r*3.1,0,6.29);ctx.fill();
+    ctx.translate(proj.sx,sy);ctx.rotate(ang);
+    ctx.scale(rage?1.45:1.28,rage?0.82:0.92); /* 彗星/滴狀拉伸 */
+    /* 不規則能量外焰：尖刺長度隨時間竄動 */
+    ctx.beginPath();
+    var spikes=rage?12:10;
+    for(var si=0;si<=spikes;si++){
+      var sa=si/spikes*6.283;
+      var sr=r*(1.18+0.38*Math.abs(Math.sin(now*0.02+si*2.4+sh.id)));
+      var sx2=Math.cos(sa)*sr,sy2=Math.sin(sa)*sr;
+      if(si===0)ctx.moveTo(sx2,sy2);
+      else{
+        var ma=sa-6.283/spikes/2;
+        ctx.quadraticCurveTo(Math.cos(ma)*r*0.92,Math.sin(ma)*r*0.92,sx2,sy2);
+      }
+    }
+    ctx.closePath();
+    ctx.fillStyle="rgba("+glow+",.42)";ctx.fill();
+    /* 本體漸層（暗緣→亮核） */
+    var bg=ctx.createRadialGradient(-r*0.3,-r*0.35,r*0.1,0,0,r*1.15);
+    bg.addColorStop(0,inner);bg.addColorStop(0.35,coreC);
+    bg.addColorStop(0.8,darkC);bg.addColorStop(1,darkC);
+    ctx.fillStyle=bg;ctx.beginPath();ctx.arc(0,0,r,0,6.29);ctx.fill();
+    /* 旋轉電弧：三段弧線繞球轉動 */
+    ctx.lineCap="round";
+    for(var ai=0;ai<3;ai++){
+      var rot=now*0.012*(rage?1.4:1)+ai*2.09+sh.id;
+      ctx.strokeStyle="rgba(255,255,255,"+(0.75-ai*0.18)+")";
+      ctx.lineWidth=Math.max(1,r*0.09);
+      ctx.beginPath();ctx.arc(0,0,r*(1.12+ai*0.1),rot,rot+1.25);ctx.stroke();
+    }
+    /* 白熱內核（偏飛行前方） */
     ctx.fillStyle=inner;ctx.beginPath();
-    ctx.arc(proj.sx-r*0.25,sy-r*0.3,r*0.45,0,6.29);ctx.fill();
+    ctx.arc(r*0.22,-r*0.12,r*0.42,0,6.29);ctx.fill();
+    ctx.fillStyle="rgba(255,255,255,.95)";ctx.beginPath();
+    ctx.arc(r*0.3,-r*0.2,r*0.2,0,6.29);ctx.fill();
+    ctx.restore();
+    /* 環繞粒子：繞球公轉的小光點 */
+    ctx.save();
+    for(var oi=0;oi<5;oi++){
+      var oa=now*0.008+oi*1.257+sh.id*2;
+      var ox=proj.sx+Math.cos(oa)*r*1.65,oy=sy+Math.sin(oa)*r*1.1;
+      ctx.fillStyle="rgba("+glow+","+(0.55+0.4*Math.sin(now*0.02+oi))+")";
+      ctx.beginPath();ctx.arc(ox,oy,Math.max(1,r*0.13),0,6.29);ctx.fill();
+    }
     ctx.restore();
   });
 }
@@ -3094,9 +3404,36 @@ function drawZombie(z,now){
   // 影子（尺寸封頂＋逐欄深度遮擋，牆後不可見）
   drawGroundShadow(proj.sx,groundBottom,Math.min(w*0.42,W*0.55),
     Math.max(2,Math.min(size*0.045,26)),proj.depth,0.4*(1-dieT*0.6));
-  // 離屏畫布固定解析度：殭屍貼臉時不再配置數千像素的畫布逐欄繪製
-  var cw=Math.max(8,Math.min(200,Math.ceil(w))),ch=Math.max(8,Math.min(300,Math.ceil(h)));
-  if(spriteCv.width!==280){spriteCv.width=280;spriteCv.height=300;}
+  /* 高清 sprite（v2.7.0）：離屏解析度約 2 倍（快取 260×390），
+     一般狀態走快取（依步伐/蓄力/劍招分桶，命中直接貼圖不重繪），
+     受擊閃白/凍結/燃燒/死亡等即時狀態才逐幀繪製，避免卡頓。 */
+  var useCache=dieT===0&&!(z.frozenT>0)&&!(z.slowT>0)&&!(z.burnT>0)&&
+    !(z.gravT>0)&&!z.gravSlow&&!(z.flash>0)&&!(z.rageFxT>0);
+  if(useCache){
+    var walkBucket=Math.floor(((z.walk%(Math.PI*2))+Math.PI*2)/(Math.PI*2)*12)%12;
+    var animBucket=(z.type==="boss"||z.type==="rageBoss"||z.type==="frost"||z.type==="dog")
+      ?Math.floor(now/140)%4:0; /* 火焰/魔法球/寒氣/搖尾保持活著 */
+    var cacheKey=z.type+"|"+walkBucket+"|"+Math.round((z.castP||0)*6)+"|"+
+      (z.meleeKind||0)+"|"+Math.round((z.meleeP||0)*8)+"|"+
+      Math.round((z.hopH||0)*8)+"|"+animBucket;
+    var cached=spriteCache[cacheKey];
+    if(!cached){
+      if(spriteCacheCount>240){spriteCache={};spriteCacheCount=0;}
+      cached=document.createElement("canvas");
+      cached.width=260;cached.height=390;
+      var cc=cached.getContext("2d");
+      cc.translate(130,390);cc.scale(2.6,2.6);cc.translate(-50,-150);
+      paintZombie(cc,z,now);
+      spriteCache[cacheKey]=cached;spriteCacheCount++;
+    }
+    if(Math.min(H,bottom)<=Math.max(0,bottom-h))return;
+    ctx.globalAlpha=box.alpha;
+    drawSpriteStrips(sx,w,bottom-h,bottom,260,390,proj.depth,140,cached);
+    ctx.globalAlpha=1;
+  }else{
+  var cw=Math.max(8,Math.min(360,Math.ceil(w*1.6))),
+      ch=Math.max(8,Math.min(540,Math.ceil(h*1.6)));
+  if(spriteCv.width!==400){spriteCv.width=400;spriteCv.height=560;}
   var s=spriteCtx;
   /* 整張離屏畫布清乾淨（不只 cw×ch）：cw/ch 以外不得留上一隻實體的舊像素 */
   s.setTransform(1,0,0,1,0,0);s.clearRect(0,0,spriteCv.width,spriteCv.height);
@@ -3135,6 +3472,7 @@ function drawZombie(z,now){
   // 邊界欄夾在 sprite 矩形內（drawSpriteStrips），不取樣畫布舊像素成線。
   if(Math.min(H,bottom)<=Math.max(0,bottom-h))return;
   drawSpriteStrips(sx,w,bottom-h,bottom,cw,ch,proj.depth,140);
+  } /* end non-cache paint */
   // 血條/名字：血條位置在牆頂以上（頭露出來）才顯示，全身被擋時不隔牆顯示
   var centerCol=Math.floor(proj.sx/stripW);
   var centerVisible=(bottom-h-12)<wallClipY(centerCol,proj.depth);
@@ -3175,29 +3513,119 @@ function zEyes(s,t,dx,y,r){
   [-1,1].forEach(function(sd){
     s.fillStyle="rgba(20,12,8,.85)";
     s.beginPath();s.ellipse(sd*dx,y,r*1.45,r*1.25,0,0,6.29);s.fill();
-    s.shadowColor=t.eye;s.shadowBlur=9;s.fillStyle=t.eye;
+    s.shadowColor=t.eye;s.shadowBlur=9;
+    var ig=s.createRadialGradient(sd*dx-r*0.25,y-r*0.3,r*0.15,sd*dx,y,r*1.05);
+    ig.addColorStop(0,"#fff3c4");ig.addColorStop(0.45,t.eye);
+    ig.addColorStop(1,"rgba(40,8,4,.95)"); /* 虹膜漸層：亮核→眼色→暗緣 */
+    s.fillStyle=ig;
     s.beginPath();s.arc(sd*dx,y,r,0,6.29);s.fill();s.shadowBlur=0;
-    s.fillStyle="#fff3c4";s.beginPath();s.arc(sd*dx-r*0.3,y-r*0.35,r*0.34,0,6.29);s.fill();
-    s.fillStyle="rgba(60,10,0,.9)";s.beginPath();s.arc(sd*dx,y,r*0.3,0,6.29);s.fill();
+    s.strokeStyle="rgba(120,20,16,.55)";s.lineWidth=0.9; /* 血絲 */
+    s.beginPath();s.moveTo(sd*dx-r*1.25,y+r*0.5);
+    s.quadraticCurveTo(sd*dx-r*0.6,y+r*0.25,sd*dx-r*0.25,y+r*0.55);s.stroke();
+    s.beginPath();s.moveTo(sd*dx+r*1.2,y-r*0.55);
+    s.quadraticCurveTo(sd*dx+r*0.55,y-r*0.2,sd*dx+r*0.3,y-r*0.5);s.stroke();
+    s.fillStyle="#fff";s.beginPath();s.arc(sd*dx-r*0.32,y-r*0.38,r*0.3,0,6.29);s.fill();
+    s.fillStyle="rgba(255,255,255,.75)";s.beginPath();
+    s.arc(sd*dx+r*0.34,y+r*0.36,r*0.16,0,6.29);s.fill(); /* 次高光 */
+    s.fillStyle="rgba(20,4,2,.95)";s.beginPath();s.arc(sd*dx,y,r*0.34,0,6.29);s.fill();
+    s.strokeStyle="rgba(24,18,12,.65)";s.lineWidth=1.6; /* 下眼瞼 */
+    s.beginPath();s.arc(sd*dx,y+r*0.15,r*1.18,0.35,Math.PI-0.35);s.stroke();
     /* 怒眉 */
     s.strokeStyle="rgba(24,18,12,.9)";s.lineWidth=3;s.lineCap="round";
     s.beginPath();s.moveTo(sd*(dx+r*1.5),y-r*2.1);s.lineTo(sd*(dx-r*0.9),y-r*1.35);s.stroke();
   });
 }
-function zMouth(s,x,y,w,h,big){
-  s.fillStyle="#380f0c";roundRect(s,x-w/2,y,w,h,h*0.42);s.fill();zOut(s,1.8);
-  s.fillStyle="#7d2430"; /* 舌頭 */
-  s.beginPath();s.ellipse(x,y+h*0.82,w*0.3,h*0.24,0,0,6.29);s.fill();
-  s.fillStyle="#f2ead2";
-  var n=big?5:4;
-  for(var i=0;i<n;i++){
-    var fx=x-w/2+w*(i+0.5)/n,fw=w/n*0.42;
-    var fl=h*(i===0||i===n-1?0.62:0.42);
-    s.beginPath();s.moveTo(fx-fw,y+0.5);s.lineTo(fx+fw,y+0.5);s.lineTo(fx,y+fl);
-    s.closePath();s.fill();
-    s.beginPath();s.moveTo(fx-fw*0.8,y+h-0.5);s.lineTo(fx+fw*0.8,y+h-0.5);
-    s.lineTo(fx,y+h-h*0.34);s.closePath();s.fill();
+/* 牙齒（v2.7.0 重做）：不再是一排均勻鋸齒三角。依種類有大小/間距
+   不一的獠牙＋門牙組合、牙齦、口腔內陰影、舌頭、牙齒微黃漸層與
+   高光，上下排錯落。狗=犬齒、狂暴=尖牙、坦克=粗獠牙、殭屍王=獠牙、
+   狂暴王=惡魔獠牙、冰凍=冰晶牙。位置以固定種子決定，每幀穩定不抖。 */
+function zTooth(s,cx,topY,tw,len,dir,fang,tint){
+  var tipY=topY+dir*len;
+  var g=s.createLinearGradient(cx,topY,cx,tipY);
+  g.addColorStop(0,tint||"#f7efD8");g.addColorStop(0.65,"#efe3c2");
+  g.addColorStop(1,"#d9c491"); /* 微黃漸層：牙根亮→牙尖黃 */
+  s.fillStyle=g;s.beginPath();
+  if(fang){ /* 獠牙：彎曲尖牙 */
+    var bend=(cx<50?1:-1)*tw*0.22;
+    s.moveTo(cx-tw/2,topY);
+    s.quadraticCurveTo(cx-tw*0.42,topY+dir*len*0.55,cx+bend,tipY);
+    s.quadraticCurveTo(cx+tw*0.30,topY+dir*len*0.5,cx+tw/2,topY);
+  }else{ /* 門牙：方中帶圓、長短不一 */
+    s.moveTo(cx-tw/2,topY);
+    s.lineTo(cx-tw/2,tipY-dir*len*0.22);
+    s.quadraticCurveTo(cx-tw/2,tipY,cx,tipY);
+    s.quadraticCurveTo(cx+tw/2,tipY,cx+tw/2,tipY-dir*len*0.22);
+    s.lineTo(cx+tw/2,topY);
   }
+  s.closePath();s.fill();
+  s.strokeStyle="rgba(90,70,40,.45)";s.lineWidth=0.8;s.stroke();
+  s.strokeStyle="rgba(255,255,255,.75)";s.lineWidth=1.1;s.lineCap="round";
+  s.beginPath(); /* 牙面高光 */
+  s.moveTo(cx-tw*0.22,topY+dir*len*0.14);
+  s.lineTo(cx-tw*0.16,topY+dir*len*0.62);s.stroke();
+}
+function zMouth(s,x,y,w,h,big,style){
+  style=style||"normal";
+  /* 口腔：深色漸層內陰影＋嘴唇描邊 */
+  var mg=s.createLinearGradient(x,y,x,y+h);
+  mg.addColorStop(0,"#2a0a08");mg.addColorStop(0.55,"#47120e");
+  mg.addColorStop(1,"#300d0a");
+  s.fillStyle=mg;roundRect(s,x-w/2,y,w,h,h*0.42);s.fill();zOut(s,1.8);
+  s.save();roundRect(s,x-w/2+0.8,y+0.8,w-1.6,h-1.6,h*0.4);s.clip();
+  /* 舌頭（下半部，帶高光與中線） */
+  s.fillStyle="#8a2a36";s.beginPath();
+  s.ellipse(x,y+h*0.92,w*0.34,h*0.34,0,0,6.29);s.fill();
+  s.fillStyle="rgba(255,170,170,.4)";s.beginPath();
+  s.ellipse(x-w*0.1,y+h*0.82,w*0.16,h*0.12,-0.3,0,6.29);s.fill();
+  s.strokeStyle="rgba(70,10,16,.6)";s.lineWidth=1.1;
+  s.beginPath();s.moveTo(x,y+h*0.74);s.lineTo(x,y+h*0.98);s.stroke();
+  /* 牙齦：上下暗紅帶 */
+  s.fillStyle="#7d2430";s.fillRect(x-w/2,y,w,h*0.2);
+  s.fillRect(x-w/2,y+h*0.84,w,h*0.16);
+  s.fillStyle="rgba(255,150,150,.28)";s.fillRect(x-w/2,y+h*0.16,w,1.4);
+  var seed=0;for(var ci=0;ci<style.length;ci++)seed+=style.charCodeAt(ci)*(ci+3);
+  function rnd(i){var v=Math.sin(seed*12.9898+i*78.233)*43758.5453;return v-Math.floor(v);}
+  var tint=style==="frost"?"#eaf7fb":null;
+  /* 上排牙：兩側獠牙＋中間門牙，寬度/長度/間距不一 */
+  var nU=(style==="dog"||style==="rageBoss"||style==="brute")?7:
+         (style==="tank"||style==="boss"||style==="frost")?6:5;
+  var fangLen=style==="rageBoss"?0.78:style==="dog"?0.72:
+              style==="brute"?0.68:style==="tank"?0.6:style==="boss"?0.62:0.5;
+  var cursor=x-w/2+w*0.05,usable=w*0.9;
+  for(var i=0;i<nU;i++){
+    var frac=(i+0.5)/nU;
+    var isFang=(i===0||i===nU-1||(nU===7&&(i===1||i===5)&&style!=="dog"));
+    var tw=usable/nU*(isFang?0.92:0.78)*(0.85+rnd(i)*0.35);
+    var cx=cursor+usable/nU/2+(rnd(i+20)-0.5)*1.6;
+    var len=h*(isFang?fangLen*(0.88+rnd(i+40)*0.24)
+                     :0.34+rnd(i+60)*0.16);
+    if(style==="fast"&&i===2)len*=0.55; /* 疾行缺一顆門牙（破損感） */
+    zTooth(s,cx,y+h*0.1,tw,len,1,isFang,tint);
+    cursor+=usable/nU;
+  }
+  /* 下排牙：與上排錯落，兩側小獠牙向上 */
+  var nL=nU-1;
+  cursor=x-w/2+w*0.09;usable=w*0.82;
+  for(var j=0;j<nL;j++){
+    var isFangL=(j===0||j===nL-1)&&style!=="normal"&&style!=="fast";
+    var twL=usable/nL*0.74*(0.85+rnd(j+80)*0.3);
+    var cxL=cursor+usable/nL/2+(rnd(j+100)-0.5)*1.4;
+    var lenL=h*(isFangL?0.42+rnd(j+120)*0.14:0.24+rnd(j+140)*0.12);
+    zTooth(s,cxL,y+h*0.94,twL,lenL,-1,isFangL,tint);
+    cursor+=usable/nL;
+  }
+  /* 口水/毒液垂滴（狗與狂暴王） */
+  if(style==="dog"||style==="rageBoss"){
+    s.strokeStyle=style==="dog"?"rgba(200,240,255,.75)":"rgba(255,180,90,.8)";
+    s.lineWidth=1.6;s.lineCap="round";
+    s.beginPath();s.moveTo(x-w*0.3,y+h*0.55);
+    s.quadraticCurveTo(x-w*0.32,y+h*0.85,x-w*0.29,y+h*1.02);s.stroke();
+  }
+  s.restore();
+  /* 嘴角陰影 */
+  s.strokeStyle="rgba(30,10,8,.7)";s.lineWidth=1.8;s.lineCap="round";
+  s.beginPath();s.moveTo(x-w/2-1.5,y+h*0.32);s.lineTo(x-w/2+2,y+h*0.5);s.stroke();
+  s.beginPath();s.moveTo(x+w/2+1.5,y+h*0.32);s.lineTo(x+w/2-2,y+h*0.5);s.stroke();
 }
 function zHand(s,x,y,r,skin,claw,flame,now){
   if(flame){ /* 火焰爪：外焰橘、內焰黃，隨時間竄動 */
@@ -3275,13 +3703,21 @@ function paintDog(s,z,now){
   zEll(s,0,4.5,6.2,4.6,"#2b2019"); /* 鼻頭 */
   s.fillStyle="rgba(255,255,255,.5)";
   s.beginPath();s.ellipse(-2,3,2,1.3,-0.4,0,6.29);s.fill();
-  zMouth(s,0,11,21,11,true); /* 張嘴獠牙 */
+  zMouth(s,0,11,21,11,true,"dog"); /* 犬齒獠牙 */
   s.restore();
   /* 紅項圈＋金吊牌（頭下方、胸前） */
   s.fillStyle="#b3271e";roundRect(s,29,95+bobY,42,8,4);s.fill();zOut(s,2);
   s.fillStyle="rgba(255,255,255,.28)";s.fillRect(31,96.5+bobY,38,2);
+  s.fillStyle="#e8bc4a"; /* 項圈鉚釘 */
+  [36,43,57,64].forEach(function(sx3){
+    s.beginPath();s.arc(sx3,99+bobY,1.7,0,6.29);s.fill();
+  });
   zEll(s,50,107+bobY,5,5,"#f2c94c");
-  s.fillStyle="#b8860b";s.beginPath();s.arc(50,107+bobY,2,0,6.29);s.fill();
+  s.strokeStyle="#b8860b";s.lineWidth=1.2; /* 吊牌刻紋 */
+  s.beginPath();s.arc(50,107+bobY,3.1,0,6.29);s.stroke();
+  s.fillStyle="#b8860b";s.beginPath();s.arc(50,107+bobY,1.5,0,6.29);s.fill();
+  s.fillStyle="rgba(255,255,255,.85)";s.beginPath();
+  s.arc(48.4,105.4+bobY,1.1,0,6.29);s.fill();
 }
 var ZLOOK={
  normal:{skin:"#93b573",skinD:"#6f9151",skinL:"#b3cc92",cloth:"#ece9dc",clothD:"#c9c4b2",
@@ -3306,6 +3742,8 @@ function paintZombie(s,z,now){
   var bob=Math.abs(Math.sin(z.walk))*3;
   var castP=isBossType(type)?Math.max(0,Math.min(1,z.castP||0)):0; /* 王蓄力前搖進度 */
   var castE=castP*castP*(3-2*castP); /* smoothstep */
+  var meleeKind=isBossType(type)?(z.meleeKind||0):0; /* 王劍招：1 豎劈 2 橫掃 */
+  var meleeP=Math.max(0,Math.min(1,z.meleeP||0)); /* 0~0.7 前搖、0.7~1 揮擊 */
   var top=54-bob-castE*3.5,waist=106-bob; /* 軀幹上/下緣（蓄力時後仰上抬） */
   s.lineCap="round";s.lineJoin="round";
   /* 殭屍王深紅披風（身體後方，金邊） */
@@ -3356,17 +3794,44 @@ function paintZombie(s,z,now){
       s.fillStyle="rgba(255,255,255,.35)";s.fillRect(fx-8,148.6,16,1.8);
     }
   });
-  /* 手臂：垂在身側微張、隨步伐交替擺動（參考圖姿勢）；
-     殭屍王蓄力前搖：雙手舉到頭兩側上方、手部能量球聚集變大 */
+  /* 手臂：垂在身側微張、隨步伐交替擺動（參考圖姿勢）。
+     殭屍王：左手（畫面左）持魔法球、右手持劍；遠程蓄力時左手舉高
+     魔法球發光變大，近戰劍招右手依前搖/揮擊擺姿勢。 */
   var reach=Math.sin(now*0.006+z.walk)*2.5;
   [[-1,walk2],[1,walk]].forEach(function(cfg){
     var sd=cfg[0],ph=cfg[1];
     var shX=50+sd*L.sw,shY=top+7;
     var elX=50+sd*(L.sw+6.5),elY=82-bob+ph*3.5;
     var haX=50+sd*(L.sw+8.5),haY=103-bob+ph*4.5+(sd<0?reach:-reach);
-    if(castE>0){
+    if(castE>0&&sd<0){ /* 左手魔法球蓄力：舉到頭側上方 */
       elX+=(50+sd*(L.sw+11)-elX)*castE; elY+=(top+4-elY)*castE;
       haX+=(50+sd*(L.sw+3)-haX)*castE;  haY+=(top-27-castE*3-haY)*castE;
+    }
+    var swordAng=null; /* 右手劍刃方向（弧度，0=向右、-PI/2=向上） */
+    if(isBossType(type)&&sd>0){
+      swordAng=1.15; /* 平時劍尖朝下外側 */
+      if(meleeKind===1){ /* 豎劈：舉劍過頭 → 劈下 */
+        if(meleeP<0.7){var mp1=meleeP/0.7,me1=mp1*mp1*(3-2*mp1);
+          haX+=(58-haX)*me1;haY+=(top-34-haY)*me1;
+          elX+=(50+L.sw+9-elX)*me1;elY+=(top-12-elY)*me1;
+          swordAng=1.15+(-1.45-1.15)*me1;
+        }else{var mp2=(meleeP-0.7)/0.3,me2=mp2*mp2;
+          haX=58+(52-58)*me2;haY=(top-34)+(top+34-(top-34))*me2;
+          elX=50+L.sw+9;elY=top+2;
+          swordAng=-1.45+(1.35+1.45)*me2;
+        }
+      }else if(meleeKind===2){ /* 橫掃：橫拉到右側 → 揮向左側 */
+        if(meleeP<0.7){var mp3=meleeP/0.7,me3=mp3*mp3*(3-2*mp3);
+          haX+=(50+L.sw+16-haX)*me3;haY+=(top+16-haY)*me3;
+          elX+=(50+L.sw+8-elX)*me3;elY+=(top+20-elY)*me3;
+          swordAng=1.15+(0.05-1.15)*me3;
+        }else{var mp4=(meleeP-0.7)/0.3,me4=mp4*mp4;
+          haX=(50+L.sw+16)+(50-L.sw-6-(50+L.sw+16))*me4;
+          haY=(top+16)+(top+22-(top+16))*me4;
+          elX=50+L.sw+4;elY=top+24;
+          swordAng=0.05+(Math.PI-0.15-0.05)*me4;
+        }
+      }
     }
     var sleeve=(type==="normal"||type==="rageBoss")?L.skin:L.cloth;
     var fore=(type==="normal"||type==="brute"||type==="rageBoss"||type==="frost")?L.skin:L.cloth;
@@ -3382,18 +3847,103 @@ function paintZombie(s,z,now){
       s.closePath();s.fill();zOut(s,1.8);
     }
     zHand(s,haX,haY+4,type==="rageBoss"||type==="boss"?8:7,L.skin,
-      type==="brute"||type==="rageBoss"||type==="frost",type==="rageBoss"&&castE<=0,now);
-    if(castE>0){ /* 蓄力能量球：綠毒液/紅火焰，隨進度變大發光 */
+      type==="brute"||type==="rageBoss"||type==="frost",type==="rageBoss"&&castE<=0&&meleeKind===0,now);
+    if(isBossType(type)&&sd>0&&swordAng!==null){ /* 右手劍：握柄＋護手＋劍刃 */
+      var rageS=type==="rageBoss";
+      var bx=Math.cos(swordAng),by=Math.sin(swordAng);
+      var gx=haX,gy=haY+4;
+      /* 揮擊殘影 */
+      if(meleeKind&&meleeP>=0.7){
+        s.strokeStyle=rageS?"rgba(255,122,26,.45)":"rgba(200,230,255,.45)";
+        s.lineWidth=7;s.lineCap="round";
+        s.beginPath();s.moveTo(gx+bx*8,gy+by*8);
+        s.lineTo(gx+bx*40,gy+by*40);s.stroke();
+      }
+      s.strokeStyle="#4a3423";s.lineWidth=4.6;s.lineCap="round";
+      s.beginPath();s.moveTo(gx-bx*5,gy-by*5);s.lineTo(gx+bx*5,gy+by*5);s.stroke();
+      zEll(s,gx-bx*6.5,gy-by*6.5,3,3,rageS?"#ff8a3c":"#e8bc4a"); /* 劍首 */
+      s.strokeStyle=rageS?"#b8860b":"#d9a83c";s.lineWidth=3.6;
+      s.beginPath();
+      s.moveTo(gx+bx*6-by*7,gy+by*6+bx*7);
+      s.lineTo(gx+bx*6+by*7,gy+by*6-bx*7);s.stroke(); /* 護手 */
+      var tipX=gx+bx*42,tipY=gy+by*42;
+      s.fillStyle="#dfe8ee";s.beginPath();
+      s.moveTo(gx+bx*6-by*3.4,gy+by*6+bx*3.4);
+      s.lineTo(gx+bx*34-by*2.2,gy+by*34+bx*2.2);
+      s.lineTo(tipX,tipY);
+      s.lineTo(gx+bx*34+by*2.2,gy+by*34-bx*2.2);
+      s.lineTo(gx+bx*6+by*3.4,gy+by*6-bx*3.4);
+      s.closePath();s.fill();zOut(s,1.8);
+      s.strokeStyle=rageS?"rgba(255,122,26,.9)":"rgba(120,160,190,.85)";
+      s.lineWidth=1.8;s.beginPath();
+      s.moveTo(gx+bx*8,gy+by*8);s.lineTo(gx+bx*38,gy+by*38);s.stroke(); /* 劍脊 */
+    }
+    if(isBossType(type)&&sd<0){ /* 左手魔法球：懸浮旋轉＋符文環＋電弧，蓄力發光變大 */
       var rage=type==="rageBoss";
-      var or_=(3.5+9.5*castE)*(1+Math.sin(now*0.03+sd)*0.12);
-      var og=s.createRadialGradient(haX,haY-2,1,haX,haY-2,or_*2.4);
-      og.addColorStop(0,rage?"rgba(255,160,60,.85)":"rgba(140,255,150,.85)");
-      og.addColorStop(1,rage?"rgba(255,80,20,0)":"rgba(60,220,90,0)");
-      s.fillStyle=og;s.beginPath();s.arc(haX,haY-2,or_*2.4,0,6.29);s.fill();
-      s.fillStyle=rage?"#ff5a2a":"#4ade5a";
-      s.beginPath();s.arc(haX,haY-2,or_,0,6.29);s.fill();
-      s.fillStyle=rage?"#ffe9a8":"#eaffd8";
-      s.beginPath();s.arc(haX-or_*0.25,haY-2-or_*0.3,or_*0.45,0,6.29);s.fill();
+      var hover=Math.sin(now*0.006)*1.8; /* 懸浮上下浮動 */
+      var ox2=haX,oy2=haY-6+hover;
+      var or_=(5.2+8.2*castE)*(1+Math.sin(now*0.03)*0.1);
+      var glowC=rage?"255,110,30":"90,230,110";
+      /* 脈動光暈 */
+      var og=s.createRadialGradient(ox2,oy2,1,ox2,oy2,or_*2.9);
+      og.addColorStop(0,"rgba("+glowC+",.8)");
+      og.addColorStop(0.5,"rgba("+glowC+",.25)");
+      og.addColorStop(1,"rgba("+glowC+",0)");
+      s.fillStyle=og;s.beginPath();s.arc(ox2,oy2,or_*2.9,0,6.29);s.fill();
+      /* 符文環：傾斜橢圓環＋環上符文刻點，隨時間旋轉 */
+      s.save();s.translate(ox2,oy2);s.rotate(-0.32);s.scale(1,0.36);
+      s.strokeStyle="rgba("+glowC+","+(0.55+0.35*castE)+")";
+      s.lineWidth=1.7;s.beginPath();s.arc(0,0,or_*1.55,0,6.29);s.stroke();
+      for(var ri=0;ri<8;ri++){
+        var ra=now*0.004+ri*0.785;
+        s.fillStyle="rgba(255,255,255,.85)";
+        s.beginPath();
+        s.arc(Math.cos(ra)*or_*1.55,Math.sin(ra)*or_*1.55,1.5,0,6.29);s.fill();
+      }
+      s.restore();
+      /* 不規則能量外焰 */
+      s.beginPath();
+      for(var si2=0;si2<=10;si2++){
+        var sa2=si2/10*6.283;
+        var sr2=or_*(1.15+0.35*Math.abs(Math.sin(now*0.018+si2*2.4)));
+        var px2=ox2+Math.cos(sa2)*sr2,py2=oy2+Math.sin(sa2)*sr2;
+        if(si2===0)s.moveTo(px2,py2);
+        else{
+          var ma2=sa2-0.314;
+          s.quadraticCurveTo(ox2+Math.cos(ma2)*or_*0.92,
+            oy2+Math.sin(ma2)*or_*0.92,px2,py2);
+        }
+      }
+      s.closePath();s.fillStyle="rgba("+glowC+",.4)";s.fill();
+      /* 本體漸層＋白熱內核 */
+      var bg2=s.createRadialGradient(ox2-or_*0.3,oy2-or_*0.35,or_*0.1,ox2,oy2,or_*1.15);
+      bg2.addColorStop(0,rage?"#fff3c4":"#f2ffe8");
+      bg2.addColorStop(0.35,rage?"#ff5a2a":"#3ecf62");
+      bg2.addColorStop(1,rage?"#8a1c08":"#14632e");
+      s.fillStyle=bg2;s.beginPath();s.arc(ox2,oy2,or_,0,6.29);s.fill();
+      s.fillStyle="rgba(255,255,255,.95)";s.beginPath();
+      s.arc(ox2-or_*0.22,oy2-or_*0.3,or_*0.34,0,6.29);s.fill();
+      /* 電弧：球面跳動的鋸齒閃電 */
+      s.strokeStyle="rgba(255,255,255,.8)";s.lineWidth=1.4;s.lineCap="round";
+      for(var ai2=0;ai2<2;ai2++){
+        var aa=now*0.01+ai2*3.14;
+        s.beginPath();
+        for(var aj=0;aj<=4;aj++){
+          var ar=or_*(0.35+aj*0.22);
+          var ax2=ox2+Math.cos(aa+aj*0.55)*ar+(aj%2?2.2:-2.2);
+          var ay2=oy2+Math.sin(aa+aj*0.55)*ar*0.8;
+          if(aj===0)s.moveTo(ax2,ay2);else s.lineTo(ax2,ay2);
+        }
+        s.stroke();
+      }
+      /* 環繞粒子 */
+      for(var oi2=0;oi2<4;oi2++){
+        var oa2=now*0.007+oi2*1.57;
+        s.fillStyle="rgba("+glowC+",.85)";
+        s.beginPath();
+        s.arc(ox2+Math.cos(oa2)*or_*1.7,oy2+Math.sin(oa2)*or_*1.25,1.8,0,6.29);
+        s.fill();
+      }
     }
   });
   /* 脖子 */
@@ -3517,6 +4067,37 @@ function paintZombie(s,z,now){
     s.beginPath();s.moveTo(51,top+36);s.lineTo(61,top+43);s.stroke();
     s.shadowBlur=0;
   }
+  /* 精緻化細節：衣服皺褶/縫線、皮膚傷口、配件刻痕（8 種共用＋專屬） */
+  s.lineCap="round";
+  s.strokeStyle="rgba(0,0,0,.22)";s.lineWidth=1.6;
+  [[-13,14,-9,30],[12,18,9,34],[-6,38,-2,48]].forEach(function(f){
+    s.beginPath();s.moveTo(50+f[0],top+f[1]);
+    s.quadraticCurveTo(50+f[0]+2,top+(f[1]+f[3])/2,50+f[2],top+f[3]);s.stroke();
+  }); /* 皺褶 */
+  s.strokeStyle="rgba(255,255,255,.35)";s.lineWidth=1.2;
+  s.setLineDash([3,2.6]); /* 縫線 */
+  s.beginPath();s.moveTo(50-L.tw+3,waist-5);s.lineTo(50+L.tw-3,waist-5);s.stroke();
+  s.setLineDash([]);
+  if(type==="boss"){ /* 披風褶痕 */
+    s.strokeStyle="rgba(0,0,0,.35)";s.lineWidth=2;
+    [-1,1].forEach(function(sd){
+      s.beginPath();s.moveTo(50+sd*(L.sw+2),top+16);
+      s.quadraticCurveTo(50+sd*(L.sw+7),96-bob,50+sd*(L.sw+4),134-bob*0.4);
+      s.stroke();
+    });
+  }
+  if(type==="tank"){ /* 夾克拉鍊齒 */
+    s.fillStyle="#c9c9c9";
+    for(var zi=0;zi<7;zi++)s.fillRect(49.2,top+12+zi*5.4,1.6,2.6);
+  }
+  if(type==="frost"){ /* 冰晶閃爍點 */
+    s.fillStyle="rgba(255,255,255,.85)";
+    [[38,top+20],[62,top+30],[47,top+44]].forEach(function(pt){
+      s.beginPath();s.moveTo(pt[0],pt[1]-3.4);s.lineTo(pt[0]+1.1,pt[1]);
+      s.lineTo(pt[0],pt[1]+3.4);s.lineTo(pt[0]-1.1,pt[1]);
+      s.closePath();s.fill();
+    });
+  }
   /* 頭（大頭，輕微歪頭） */
   var hy=35-bob-castE*4.5,tilt=Math.sin(z.walk*0.5)*0.055;
   s.save();s.translate(50,hy);s.rotate(tilt);
@@ -3539,7 +4120,17 @@ function paintZombie(s,z,now){
       s.closePath();s.fill();zOut(s,2);
     });
   }
-  zEll(s,0,0,L.head,20.5,L.skin);
+  var hg=s.createRadialGradient(-L.head*0.35,-9,4,0,0,L.head*1.25);
+  hg.addColorStop(0,L.skinL);hg.addColorStop(0.55,L.skin);
+  hg.addColorStop(1,L.skinD); /* 皮膚漸層：額頭亮→臉頰暗 */
+  s.fillStyle=hg;s.beginPath();s.ellipse(0,0,L.head,20.5,0,0,6.29);s.fill();
+  zOut(s,2.2);
+  s.fillStyle="rgba(0,0,0,.13)"; /* 臉頰陰影 */
+  s.beginPath();s.ellipse(L.head*0.62,8,L.head*0.34,9,0.25,0,6.29);s.fill();
+  s.fillStyle="rgba(140,20,14,.5)"; /* 臉上小傷口/血跡 */
+  s.beginPath();s.ellipse(-L.head*0.58,10.5,2.6,4.2,0.4,0,6.29);s.fill();
+  s.strokeStyle="rgba(90,14,10,.65)";s.lineWidth=1.3;
+  s.beginPath();s.moveTo(-L.head*0.66,7);s.lineTo(-L.head*0.5,13.5);s.stroke();
   s.fillStyle="rgba(0,0,0,.16)"; /* 下巴陰影 */
   s.beginPath();s.ellipse(0,15,L.head*0.72,6.5,0,0,Math.PI);s.fill();
   s.fillStyle="rgba(255,255,255,.2)"; /* 額頭高光 */
@@ -3561,12 +4152,25 @@ function paintZombie(s,z,now){
     s.lineTo(L.head*0.08,-14);s.lineTo(-L.head*0.2,-8);
     s.lineTo(-L.head*0.48,-13.5);s.lineTo(-L.head*0.72,-8);
     s.closePath();s.fill();zOut(s,2);
+    s.strokeStyle="rgba(255,255,255,.22)";s.lineWidth=1.5; /* 頭髮分束高光 */
+    [[-13,-17,-9,-9],[-5,-20,-2,-11],[4,-20,6,-11],[12,-17,13,-9]].forEach(function(hs){
+      s.beginPath();s.moveTo(hs[0],hs[1]);
+      s.quadraticCurveTo(hs[0]+2,(hs[1]+hs[3])/2,hs[2],hs[3]);s.stroke();
+    });
   }else if(type==="tank"){ /* 軍用鋼盔 */
     s.fillStyle="#5c6157";s.beginPath();
     s.ellipse(0,-9,L.head+3.5,15,0,Math.PI,0);s.closePath();s.fill();zOut(s,2.4);
     s.fillStyle="#4a4e46";roundRect(s,-L.head-5,-11,(L.head+5)*2,5.5,2.6);s.fill();zOut(s,2);
     s.fillStyle="rgba(255,255,255,.3)";
     s.beginPath();s.ellipse(-8,-18,8,4,-0.35,0,6.29);s.fill();
+    s.strokeStyle="rgba(220,225,210,.65)";s.lineWidth=1.3; /* 鋼盔刮痕 */
+    [[6,-21,12,-16],[-14,-14,-9,-11],[2,-23,5,-18]].forEach(function(sc2){
+      s.beginPath();s.moveTo(sc2[0],sc2[1]);s.lineTo(sc2[2],sc2[3]);s.stroke();
+    });
+    s.fillStyle="rgba(70,74,64,.8)"; /* 盔鉚釘 */
+    [-16,16].forEach(function(rx){
+      s.beginPath();s.arc(rx,-8.5,1.7,0,6.29);s.fill();
+    });
     s.strokeStyle="rgba(30,28,22,.8)";s.lineWidth=2.6; /* 帽帶 */
     s.beginPath();s.moveTo(-L.head+1,-6);s.lineTo(-L.head+4,11);s.stroke();
     s.beginPath();s.moveTo(L.head-1,-6);s.lineTo(L.head-4,11);s.stroke();
@@ -3576,6 +4180,11 @@ function paintZombie(s,z,now){
     s.lineTo(7.5,-18);s.lineTo(15,-27);s.lineTo(15,-13);s.closePath();s.fill();zOut(s,2.2);
     s.fillStyle="#c9972f";s.fillRect(-15,-16.5,30,4);
     zEll(s,0,-19.5,3.2,3.8,"#c62f22");
+    s.strokeStyle="rgba(255,200,190,.85)";s.lineWidth=1; /* 寶石切面 */
+    s.beginPath();s.moveTo(0,-23.2);s.lineTo(0,-15.8);
+    s.moveTo(-3,-19.5);s.lineTo(3,-19.5);s.stroke();
+    s.fillStyle="rgba(255,255,255,.9)";s.beginPath();
+    s.arc(-1.1,-21,0.9,0,6.29);s.fill();
     zEll(s,-10,-14.5,2,2,"#c62f22");zEll(s,10,-14.5,2,2,"#c62f22");
     s.fillStyle="#fff3c4";
     [[-15,-28.5],[0,-32.5],[15,-28.5]].forEach(function(p){
@@ -3601,13 +4210,13 @@ function paintZombie(s,z,now){
   zEyes(s,t,8.2,-0.5,eyeR);
   s.strokeStyle="rgba(0,0,0,.4)";s.lineWidth=2;s.lineCap="round"; /* 鼻子 */
   s.beginPath();s.moveTo(1.5,4);s.lineTo(-1,7.5);s.lineTo(2,8.5);s.stroke();
-  if(type==="brute")zMouth(s,0,10.5,25,11.5,true);
-  else if(type==="rageBoss")zMouth(s,0,10,23,13,true);
-  else if(type==="boss")zMouth(s,0,10.5,17.5,11,true);
-  else if(type==="tank")zMouth(s,0,10.5,16.5,9.5,true);
-  else if(type==="frost")zMouth(s,0,10.5,17,10,true);
-  else if(type==="fast")zMouth(s,0,11,12.5,7.5,false);
-  else zMouth(s,0,11,13.5,8.5,false);
+  if(type==="brute")zMouth(s,0,10.5,25,11.5,true,"brute");
+  else if(type==="rageBoss")zMouth(s,0,10,23,13,true,"rageBoss");
+  else if(type==="boss")zMouth(s,0,10.5,17.5,11,true,"boss");
+  else if(type==="tank")zMouth(s,0,10.5,16.5,9.5,true,"tank");
+  else if(type==="frost")zMouth(s,0,10.5,17,10,true,"frost");
+  else if(type==="fast")zMouth(s,0,11,12.5,7.5,false,"fast");
+  else zMouth(s,0,11,13.5,8.5,false,"normal");
   s.restore();
 }
 function roundRect(s,x,y,w,h,r){
@@ -3852,9 +4461,9 @@ function drawRemotePlayers(now){
     var wDraw=w*1.55,sxDraw=proj.sx-wDraw/2; /* 加寬容納側面槍身 */
     if(sxDraw>W||sxDraw+wDraw<0||bottom<0||bottom-h>H)return;
     var down=!!pl.downed;
-    var cw=Math.max(8,Math.min(240,Math.ceil(wDraw))),
-        ch=Math.max(8,Math.min(240,Math.ceil(h)));
-    if(spriteCv.width!==280){spriteCv.width=280;spriteCv.height=300;}
+    var cw=Math.max(8,Math.min(380,Math.ceil(wDraw*1.6))),
+        ch=Math.max(8,Math.min(380,Math.ceil(h*1.6)));
+    if(spriteCv.width!==400){spriteCv.width=400;spriteCv.height=560;}
     var c=spriteCtx;
     /* 整張離屏畫布清乾淨（不只 cw×ch），不留上一隻實體的舊像素 */
     c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,spriteCv.width,spriteCv.height);
@@ -4840,9 +5449,42 @@ function update(dt,now){
     }
     if(isCls("assassin")&&dist>4)spd*=0.92;
     z.face=Math.atan2(dy,dx);
-    /* 殭屍王遠程技能：距離適中且有視線時停下蓄力 0.85 秒（雙手舉起發光，
-       玩家看得到前搖走位閃），蓄滿朝目標當下位置射出；前搖不被打斷 */
+    /* 殭屍王技能：近距離右手劍招（豎劈/橫掃，見 bossMeleeStrike），
+       距離適中且有視線時左手魔法球蓄力 0.85 秒射出；前搖不被打斷，
+       玩家看得到前搖走位閃。 */
     if(isBossType(z.type)){
+      z.meleeCd=Math.max(0,(z.meleeCd||0)-dt);
+      if(z.meleeT>0){ /* 劍招進行中：前搖（meleeP 0~0.7）→ 揮擊（0.7~1） */
+        z.meleeT-=dt;
+        var mTotal=z.meleeWindup+0.35,mElapsed=mTotal-Math.max(0,z.meleeT);
+        z.meleeP=mElapsed<=z.meleeWindup
+          ?(mElapsed/z.meleeWindup)*0.7
+          :0.7+Math.min(1,(mElapsed-z.meleeWindup)/0.35)*0.3;
+        z.walk+=dt*1.4;
+        if(mElapsed<z.meleeWindup*0.6){ /* 前搖前段緩慢轉向目標，後段鎖定可閃 */
+          var wantFace=Math.atan2(dy,dx);
+          z.face+=angleDiff(wantFace,z.face)*Math.min(1,dt*3.2);
+        }
+        if(!z.meleeStruck&&mElapsed>=z.meleeWindup){
+          z.meleeStruck=true;z.meleeCd=BOSS_MELEE_CD;
+          bossMeleeStrike(z);
+        }
+        if(z.meleeT<=0){z.meleeKind=0;z.meleeP=0;}
+        return;
+      }
+      if(z.castT<=0&&z.burstLeft<=0&&z.meleeCd<=0&&dist<BOSS_MELEE_RANGE&&
+         z.gravT<=0&&G.state==="playing"){
+        var nearCount=bossMeleeTargets(z).filter(function(t){return t.dist<=2.3;}).length;
+        z.meleeKind=(nearCount>=2||z.meleeAlt)?2:1; /* 多人橫掃，否則交替 */
+        z.meleeAlt=z.meleeAlt?0:1;
+        z.meleeWindup=z.meleeKind===1?0.65:0.55;
+        z.meleeT=z.meleeWindup+0.35;z.meleeP=0.01;z.meleeStruck=false;
+        z.face=Math.atan2(dy,dx);
+        SFX.bossCharge(dist,z.type==="rageBoss");
+        addFloater(z.x,z.y,z.scale*1.02,z.meleeKind===1?"舉劍豎劈！":"橫拉劍！",
+          z.type==="rageBoss"?"#ff8a5a":"#ffe9a8",17);
+        return;
+      }
       if(z.castT>0){
         z.castT-=dt;
         z.castP=Math.max(0,Math.min(1,1-z.castT/z.castDur));
@@ -4884,7 +5526,7 @@ function update(dt,now){
       z.walk+=dt*(4+spd*3.4)*(moved>0.001?1:0.25);
     }else{
       z.walk+=dt*2;
-      if(z.attackCd<=0&&z.gravT<=0){ /* 被黑洞吸住時無法攻擊 */
+      if(z.attackCd<=0&&z.gravT<=0&&!isBossType(z.type)){ /* 被黑洞吸住時無法攻擊；殭屍王近戰改用劍招，不再普通咬擊 */
         z.attackCd=1.05;
         if(z.type==="dog")z.hopH=0.20; /* 撲咬 */
         if(tgtId){
@@ -4929,6 +5571,10 @@ function update(dt,now){
   else updateRemoteBossShots(dt); /* guest 投射物視覺積分 */
   tickBlackHoleFx(dt);
   guardBounds(); /* 外牆邊界偵測保險：每幀檢查，場外/牆內自動拉回最近合法點 */
+  if(G.slashFx)for(var sfi=G.slashFx.length-1;sfi>=0;sfi--){
+    G.slashFx[sfi].t+=dt;
+    if(G.slashFx[sfi].t>=G.slashFx[sfi].dur)G.slashFx.splice(sfi,1);
+  }
   for(var fri=G.fxRings.length-1;fri>=0;fri--){
     G.fxRings[fri].t+=dt;
     if(G.fxRings[fri].t>=G.fxRings[fri].dur)G.fxRings.splice(fri,1);
@@ -5422,7 +6068,7 @@ function applyHitFxHost(z,clsId,shooterId){
   if(!z||z.dying>0)return;
   if(clsId==="frost")z.slowT=Math.max(z.slowT||0,1.6);
   else if(clsId==="flame"){
-    z.burnT=Math.max(z.burnT||0,3);z.burnDps=13;z.burnOwner=shooterId||null;
+    z.burnT=Math.max(z.burnT||0,3);z.burnDps=26;z.burnOwner=shooterId||null;
   }
 }
 function applyHitFxLocal(z){ /* guest 本地即時視覺（房主判定後由快照確認） */
@@ -5461,7 +6107,7 @@ function updateTurrets(dt){
           G.tracers.push({sx:proj.sx,sy:proj.bottom-focal/proj.depth*0.3,
             ex:best.x,ey:best.y,ez:0.55*best.scale,life:0.07,maxLife:0.07,width:1.6});
         }
-        var dmg=22.5*(t.owner===(typeof NET!=="undefined"&&NET?NET.myId:null)?dmgMult():1); /* 炮台每發 22.5（原 15 ×1.5） */
+        var dmg=45*(t.owner===(typeof NET!=="undefined"&&NET?NET.myId:null)?dmgMult():1); /* 炮台每發 45 */
         damageZombie(best,dmg,false,t.owner);
         if(Math.hypot(t.x-G.px,t.y-G.py)<10)
           noiseBurst(0.05,0.10,3400,"lowpass",0,0.08,0);
@@ -5554,10 +6200,10 @@ function tickBlackHoleFx(dt){
   });
 }
 /* 刺客影遁衝刺穿透傷害：路徑段 0.85 格內每隻殭屍受一次傷害（同次衝刺
-   每隻只結算一次），60 點吃傷害升級倍率（施放端算好 dmg 傳來、房主判定
+   每隻只結算一次），120 點吃傷害升級倍率（施放端算好 dmg 傳來、房主判定
    擊殺金幣歸刺客）。回傳命中隻數。 */
 function assassinDashDamage(x1,y1,x2,y2,ownerId,dmg){
-  dmg=Math.max(1,Math.min(600,Math.round(dmg||60)));
+  dmg=Math.max(1,Math.min(1200,Math.round(dmg||120)));
   var hitIds={},hits=0;
   var vx=x2-x1,vy=y2-y1,len2=vx*vx+vy*vy;
   G.zombies.slice().forEach(function(z){
@@ -5581,7 +6227,7 @@ function applySkillWorld(id,ownerId,x,y,angle,msg){
       if(z.dying>0)return;
       if(Math.hypot(z.x-x,z.y-y)<=4.5){
         z.frozenT=Math.max(z.frozenT||0,z.type==="rageBoss"?1.0:(z.type==="boss"?1.25:2.5));
-        damageZombie(z,30,false,ownerId);
+        damageZombie(z,60,false,ownerId);
       }
     });
   }else if(id==="flame"){
@@ -5592,8 +6238,8 @@ function applySkillWorld(id,ownerId,x,y,angle,msg){
         var push=1.15/Math.max(0.3,d);
         /* 擊退 1.15 格分段滑動：撞牆停下/沿牆滑，不穿牆、不飛出場外 */
         displaceZombie(z,dx*push,dy*push);
-        z.burnT=Math.max(z.burnT||0,4);z.burnDps=16;z.burnOwner=ownerId;
-        damageZombie(z,35,false,ownerId);
+        z.burnT=Math.max(z.burnT||0,4);z.burnDps=32;z.burnOwner=ownerId;
+        damageZombie(z,70,false,ownerId);
       }
     });
   }else if(id==="engineer"){
@@ -5604,7 +6250,7 @@ function applySkillWorld(id,ownerId,x,y,angle,msg){
     /* guest 衝刺：房主依起訖點判定穿透傷害（舊版無起點則由終點回推 3.2 格） */
     var sx=(msg&&msg.sx!==undefined)?msg.sx:x-Math.cos(angle||0)*3.2;
     var sy=(msg&&msg.sy!==undefined)?msg.sy:y-Math.sin(angle||0)*3.2;
-    assassinDashDamage(sx,sy,x,y,ownerId,msg?msg.dmg:60);
+    assassinDashDamage(sx,sy,x,y,ownerId,msg?msg.dmg:120);
   }else if(id==="gravity"){
     /* 房主依施放者位置+朝向重算黑洞位置（不信任 guest 傳來的座標），並立刻同步 */
     var bp=blackHolePoint(x,y,angle||0);
@@ -5656,7 +6302,7 @@ function castSkill(){
     case "flame":if(!isGuest)applySkillWorld("flame",NET?NET.myId:null,G.px,G.py);break;
     case "assassin":{
       var dx=Math.cos(G.angle),dy=Math.sin(G.angle);
-      dashFrom={x:G.px,y:G.py,dmg:Math.round(60*dmgMult())};
+      dashFrom={x:G.px,y:G.py,dmg:Math.round(120*dmgMult())};
       for(var i=0;i<10;i++){
         var np=moveCircle(G.px,G.py,dx*0.32,dy*0.32,0.32);
         if(Math.hypot(np[0]-G.px,np[1]-G.py)<0.05)break;
@@ -5739,6 +6385,7 @@ window.__ZOMBIE_DEBUG__={classes:CLASSES,version:UPDATE,sfx:SFX,ztypes:ZTYPES,
   setClass:setClass,startGame:startGame,drawGroundShadow:drawGroundShadow,
   openChestOverlay:openChestOverlay,hurtPlayer:hurtPlayer,startReload:startReload,
   applyBurn:applyBurn,tickBurn:tickBurn,paintZombie:paintZombie,fireBossShots:fireBossShots,
+  normalZombieHp:normalZombieHp,zombieHpFor:zombieHpFor,bossMeleeStrike:bossMeleeStrike,upCap:upCap,
   tryShoot:tryShoot,applySlow:applySlow,slowFactor:slowFactor,slowFireFactor:slowFireFactor,effRate:effRate,assassinDashDamage:assassinDashDamage,
   spawnBlackHole:spawnBlackHole,blackHolePoint:blackHolePoint,updateBlackHoles:updateBlackHoles,normClsId:normClsId,
   collideCircle:collideCircle,moveCircle:moveCircle,displaceZombie:displaceZombie,
@@ -5898,6 +6545,7 @@ window.addEventListener("keydown",function(e){
   if(e.code==="KeyM"){toggleMute();return;}
   if(e.code==="Escape"){ /* 面板 Esc 關閉：職業圖鑑 / 加入房間 */
     if(!$("classGuide").classList.contains("hidden")){show("classGuide",false);return;}
+    if(!$("monsterBook").classList.contains("hidden")){show("monsterBook",false);return;}
     if(!$("join").classList.contains("hidden")){$("joinBackBtn").click();return;}
   }
   if(typeof chatOpen!=="undefined"&&chatOpen){
@@ -7409,7 +8057,8 @@ var NET={
         Math.max(0,Math.round(z.hp)),Math.round(z.maxHp),z.dying>0?1:0,
         +(z.face||0).toFixed(2),flags,
         Math.round((z.hopH||0)*100),z.rageStacks||0,
-        Math.round((z.castP||0)*100)]; /* 狗跳躍、狂暴疊層、王蓄力進度 */
+        Math.round((z.castP||0)*100),z.meleeKind||0,
+        Math.round((z.meleeP||0)*100)]; /* 狗跳躍、狂暴疊層、王蓄力/劍招前搖進度 */
     });
     /* players：全員位置隨 snapshot 30Hz 同步（guest 隊友平滑同殭屍），
        guest 不必再靠各自 15Hz 的 state 廣播看隊友。舊版忽略此欄位。 */
@@ -8173,7 +8822,7 @@ var NET={
         z={id:id,type:type,x:a[2],y:a[3],tx:a[2],ty:a[3],hp:a[4],maxHp:a[5],
           speed:base.speed,scale:base.scale,radius:base.radius,buf:[],
           walk:Math.random()*6.28,flash:0,dying:0,attackCd:0,groan:2+Math.random()*5,sepX:0,sepY:0,los:true,losTimer:0,path:[],pathTimer:0,
-          slowT:0,frozenT:0,burnT:0,face:0,deathSfx:false,hopT:0,hopH:0,rageStacks:0,rageFxT:0,castP:0};
+          slowT:0,frozenT:0,burnT:0,face:0,deathSfx:false,hopT:0,hopH:0,rageStacks:0,rageFxT:0,castP:0,meleeKind:0,meleeP:0};
         G.zombies.push(z);
         var ndist=Math.hypot(z.x-G.px,z.y-G.py);
         if(type==="rageBoss"){SFX.zombieRoar(ndist,"rageBoss",true);G.lastRoar=G.time;
@@ -8194,6 +8843,13 @@ var NET={
       if(flags&16)z.rageFxT=Math.max(z.rageFxT||0,0.4);
       z.hopH=(a[9]||0)/100; /* 狗跳躍高度（舊版房主無此欄位 = 0） */
       z.castP=(a[11]||0)/100; /* 王蓄力前搖進度（舊版房主無此欄位 = 0） */
+      var prevMeleeP=z.meleeP||0;
+      z.meleeKind=a[12]||0;z.meleeP=(a[13]||0)/100; /* 王劍招種類/前搖（舊版房主 = 0） */
+      if(z.meleeKind&&prevMeleeP<0.7&&z.meleeP>=0.7){ /* guest 劍光+揮劍聲同步 */
+        spawnSlashFx(z);
+        SFX.bossSlash(Math.hypot(z.x-G.px,z.y-G.py),z.meleeKind,
+          z.type==="rageBoss",false);
+      }
       z.rageStacks=a[10]||0;
       z.speed=base.speed*Math.pow(1.3,z.rageStacks); /* 插值追趕速度跟上狂暴加速 */
       if(!z.buf)z.buf=[];
@@ -8449,6 +9105,87 @@ $("classGuide").addEventListener("click",function(e){
 window.addEventListener("keydown",function(e){
   if(e.code==="Escape"&&!$("classGuide").classList.contains("hidden")){
     e.preventDefault();closeClassGuide();
+  }
+});
+/* ================= 怪物圖鑑（主畫面） =================
+   全部直接可看、非解鎖制。正面圖用 paintZombie 繪製，數值讀 ZTYPES，
+   血量倍率以普通殭屍 x 為基準（見 normalZombieHp）。 */
+var MONSTER_BOOK=[
+ {type:"normal",wave:"第 1 波起",color:"#93b573",
+  ability:"最常見的殭屍，血量就是基準 <b>x</b>：傷害升級升到上限前一格（上限格數-1）時，狙擊槍爆頭剛好一發秒殺；升滿則溢出。"},
+ {type:"fast",wave:"第 3 波起",color:"#dda63c",
+  ability:"黃色連帽外套，移動速度最快、血量只有 <b>0.7x</b>，會快速貼近包圍你，優先點掉。"},
+ {type:"tank",wave:"第 5 波起",color:"#c97a5a",
+  ability:"鋼盔紅棕夾克，血量 <b>5.7x</b>、攻擊高但移動慢；身高高於紅色高牆，躲在牆後也會露出上半身被打中。"},
+ {type:"brute",wave:"第 8 波起",color:"#a58fd0",
+  ability:"紫皮小角尖牙，又快又硬，血量 <b>3.3x</b>、攻擊高，別讓牠貼身。"},
+ {type:"boss",wave:"第 10 波（之後每 10 波）",color:"#e8bc4a",
+  ability:"左手魔法球、右手劍。遠程蓄力射<b>綠色魔法球</b>：直傷你滿血總血量的 <b>15%</b>、無附加效果，可走位閃。近距離劍招：<b>豎劈</b>單體 20% maxHp（舉劍過頭前搖）、<b>橫向揮擊</b>扇形範圍每人 10% maxHp（橫拉劍前搖）。打敗掉職業抽獎箱。"},
+ {type:"dog",wave:"第 15 波起（約佔每波 10–15%）",color:"#a9c184",
+  ability:"體型小、四足<b>跳躍</b>前進撲咬，血量 <b>0.6x</b> 但咬人比普通殭屍痛，瞄準要跟著牠的跳躍高度。"},
+ {type:"rageBoss",wave:"第 20 波（之後每 20 波取代殭屍王）",color:"#ff5340",
+  ability:"通體紅、火焰皇冠，血量 <b>98x</b>。左手紅色魔法球<b>三連發火焰彈</b>，每顆直傷 10% maxHp＋<b>灼燒</b>（火焰兵受到的灼燒傷害降低 20%）；右手劍招同殭屍王（豎劈 20%、橫掃 10%）。在場時每 20 秒<b>加速全體殭屍</b>（速度 +30%、傷害 +10%，可疊加），優先集火。"},
+ {type:"frost",wave:"第 25 波起（約佔每波 10%）",color:"#7ce7ff",
+  ability:"冰藍皮膚、冰晶角，血量 <b>2.0x</b>。近戰命中附<b>減速</b>：移動速度 -35%＋開槍攻速 -10%，持續 2 秒（冰霜法師受到的移動減速效果降低 90%、免疫攻速降低）。"}
+];
+function renderMonsterBook(){
+  var ex=[1,10,20,30,40].map(function(w){
+    return "第 "+w+" 波 x="+normalZombieHp(w);
+  }).join("、");
+  $("monsterBookIntro").innerHTML=
+    "血量以普通殭屍 <b>x</b> 為基準：x = 狙擊槍爆頭傷害（95×2）×「當下波次傷害升級<b>上限格數-1 格</b>」的傷害倍率（每格 +15%）。"+
+    "也就是傷害升到上限前一格時狙擊爆頭剛好秒掉普通殭屍，升滿溢出（"+ex+"）。"+
+    "其他種類依倍率計算，聯機再依人數加成；殭屍王的 % 傷害以你的滿血總血量（maxHp）計算。";
+  var grid=$("monsterBookGrid");grid.innerHTML="";
+  MONSTER_BOOK.forEach(function(m){
+    var t=ZTYPES[m.type];
+    var card=document.createElement("div");
+    card.className="monCard";card.style.setProperty("--mon-color",m.color);
+    var cv=document.createElement("canvas");
+    cv.width=252;cv.height=378;cv.setAttribute("aria-label",t.name+"正面圖");
+    var body=document.createElement("div");body.className="monBody";
+    var dmgText=isBossType(m.type)
+      ?"豎劈 20%・橫掃 10% maxHp"
+      :t.dmg+"（隨波次上升）";
+    body.innerHTML='<div class="monName">'+t.name+'</div>'
+      +'<div class="monWave">'+m.wave+'</div>'
+      +'<div class="monStats"><span>血量 <b>'+t.hpX+'x</b></span>'
+      +'<span>速度 <b>'+t.speed+'</b></span>'
+      +'<span>傷害 <b>'+dmgText+'</b></span>'
+      +'<span>金幣 <b>'+t.reward+'</b></span></div>'
+      +'<p class="monAbility">'+m.ability+'</p>';
+    card.appendChild(cv);card.appendChild(body);grid.appendChild(card);
+    var c=cv.getContext("2d");
+    c.translate(cv.width/2,cv.height-4);
+    c.scale(cv.width/100,cv.height/150);
+    c.translate(-50,-150);
+    paintZombie(c,{type:m.type,walk:0.7,castP:0,meleeKind:0,meleeP:0,
+      hopH:m.type==="dog"?0.14:0},performance.now());
+  });
+}
+function openMonsterBook(){
+  renderMonsterBook();
+  var el=$("monsterBook");
+  el.classList.remove("hidden","screenIn");
+  void el.offsetWidth;el.classList.add("screenIn");
+  var panel=el.querySelector(".panel");if(panel)panel.scrollTop=0;
+}
+function closeMonsterBook(){$("monsterBook").classList.add("hidden");}
+$("monsterBookBtn").addEventListener("click",function(){
+  audio();tone(660,0.06,"square",0.05,880);openMonsterBook();
+});
+$("monsterBookClose").addEventListener("click",function(){
+  audio();tone(520,0.05,"square",0.04,440);closeMonsterBook();
+});
+$("monsterBookCloseTop").addEventListener("click",function(){
+  audio();tone(520,0.05,"square",0.04,440);closeMonsterBook();
+});
+$("monsterBook").addEventListener("click",function(e){
+  if(e.target===this)closeMonsterBook(); // 點面板外關閉
+});
+window.addEventListener("keydown",function(e){
+  if(e.code==="Escape"&&!$("monsterBook").classList.contains("hidden")){
+    e.preventDefault();closeMonsterBook();
   }
 });
 ["nameIn","lobbyNameIn"].forEach(function(id){
