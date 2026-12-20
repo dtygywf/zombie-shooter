@@ -14,7 +14,7 @@
    注入時會在新版 <head> 最前面塞入 __ZOMBIE_HOT_APPLIED__ 標記，
    被注入的新版開機時看到標記就不再重複注入，避免無限迴圈；
    下次冷啟動標記不存在，會再次套用已下載的熱更新。 */
-window.__ZOMBIE_BUILTIN_CODE__=24;
+window.__ZOMBIE_BUILTIN_CODE__=25;
 window.__ZOMBIE_HOT_KEY__="zombie-hot-update";
 window.__zombieHotValid=function(html){
   return typeof html==="string"&&html.length>20000&&
@@ -245,6 +245,12 @@ if(window.__ZOMBIE_HOT_APPLIED__){
   #hitmark i:nth-child(4){height:2px;width:8px;top:12px;right:0}
   #hitmark.kill i{background:#ff4b3a}
   #hitmark.crit i{background:#ffd76a}
+  #critReady{position:absolute;left:50%;top:calc(50% + 36px);transform:translateX(-50%);
+    z-index:6;pointer-events:none;white-space:nowrap;font-size:14px;font-weight:900;
+    color:#e6d4ff;background:rgba(43,22,80,.72);border:1px solid rgba(177,140,255,.85);
+    border-radius:999px;padding:4px 14px;text-shadow:0 1px 3px #000;
+    box-shadow:0 0 14px rgba(139,92,246,.55);animation:critPulse 1s ease-in-out infinite}
+  @keyframes critPulse{0%,100%{opacity:.82}50%{opacity:1}}
 
   #hurtFlash{position:absolute;inset:0;pointer-events:none;z-index:7;opacity:0;
     background:radial-gradient(ellipse at center,transparent 42%,rgba(220,20,10,.55) 100%)}
@@ -768,6 +774,7 @@ if(window.__ZOMBIE_HOT_APPLIED__){
 
   @media (prefers-reduced-motion:reduce){
     #splash .ch,#splash .eyePair,.splashSub,.splashTap{animation-duration:.01s;animation-delay:0s}
+    #critReady{animation:none}
     .fogLayer,#menu .silhouettes .zfig{animation:none}
     body.menu-anim #menu .menuTitle,body.menu-anim #menu .menuBtn,
     body.menu-anim #menu .tagline,body.menu-anim #menu .nameRow{animation-duration:.01s;animation-delay:0s}
@@ -803,6 +810,7 @@ if(window.__ZOMBIE_HOT_APPLIED__){
     <div id="slots"></div>
     <div id="cross"><i class="t"></i><i class="b"></i><i class="l"></i><i class="r"></i><i class="dot"></i></div>
     <div id="hitmark"><i></i><i></i><i></i><i></i></div>
+    <div id="critReady" class="hidden">☾ 必暴擊就緒 ×2.5</div>
     <div id="banner"><div class="big" id="bannerBig"></div><div class="sub" id="bannerSub"></div></div>
     <button id="nextBtn" class="btn green hidden" type="button">立即開始下一波</button>
     <button id="chestBtn" class="hidden" type="button">職業抽獎箱・點我開啟</button>
@@ -888,7 +896,7 @@ if(window.__ZOMBIE_HOT_APPLIED__){
           <p class="nameHint" id="nameHint" role="status"></p>
           <p class="fine" style="text-align:left;margin-top:6px">聯機支援 2–4 人合作打殭屍：開房後把邀請碼給朋友，對方在其他裝置輸入邀請碼即可加入同一房間。開遊戲會自動檢查 GitHub 上的新版本，有新版可在遊戲內直接下載套用，不用重裝。</p>
           <div class="versionRow">
-            <span id="versionTag">v2.6.7</span>
+            <span id="versionTag">v2.6.8</span>
             <button id="checkUpdateBtn" type="button">檢查更新</button>
             <span id="updateStatus" role="status"></span>
           </div>
@@ -1173,15 +1181,15 @@ window.__ZOMBIE_MAIN_RAN__=true;
       發版時 versionCode +1，並同步改三處：<head> 的 __ZOMBIE_BUILTIN_CODE__、
       這裡的 UPDATE.version / UPDATE.versionCode、主菜單 versionTag 預設字串。
    2. 更新 repo 根目錄的 version.json，格式：
-      {"version":"2.6.7","versionCode":24,
+      {"version":"2.6.8","versionCode":25,
        "htmlUrl":"https://raw.githubusercontent.com/dtygywf/zombie-shooter/main/game.html",
-       "apkUrl":"https://github.com/dtygywf/zombie-shooter/releases/download/v2.6.7/zombie-shooter.apk",
+       "apkUrl":"https://github.com/dtygywf/zombie-shooter/releases/download/v2.6.8/zombie-shooter.apk",
        "notes":"更新說明，一行一項"}
    3. 玩家開遊戲會自動讀 checkUrl 的 version.json；versionCode 比本機大就跳
       更新視窗，按「立即下載更新」下載 game.html 存入 localStorage 並重新
       載入套用（熱更新，不用重裝 APK）。沒有 htmlUrl 時改開 apkUrl 外部下載。
    版本比較用 versionCode 數字，不要只改 version 字串。 */
-var UPDATE={version:"2.6.7",versionCode:24,
+var UPDATE={version:"2.6.8",versionCode:25,
   checkUrl:"https://raw.githubusercontent.com/dtygywf/zombie-shooter/main/version.json",
   downloadUrl:"https://github.com/dtygywf/zombie-shooter/releases"};
 /* ================= 資料 ================= */
@@ -1255,8 +1263,8 @@ var CLASSES=[
   activeName:"烈焰火環",active:"擊退並點燃周圍殭屍",
   drawback:"遠距離傷害大幅衰減（貼身最強）"},
  {id:"assassin",name:"刺客",icon:"☾",color:"#b18cff",cd:22,
-  passive:"背後攻擊暴擊 2.5 倍；腳步安靜，殭屍較不會優先盯上你",
-  activeName:"影遁衝刺",active:"向前衝刺穿透殭屍（每隻造成 60 點傷害、吃傷害升級倍率，同一次衝刺每隻只結算一次）並隱身 3 秒，殭屍失去目標",
+  passive:"影遁衝刺後第一擊必定暴擊 2.5 倍（第一發命中才消耗，霰彈整發命中皆暴擊）；腳步安靜，殭屍較不會優先盯上你",
+  activeName:"影遁衝刺",active:"向前衝刺穿透殭屍（每隻造成 60 點傷害、吃傷害升級倍率，同一次衝刺每隻只結算一次）並隱身 3 秒，殭屍失去目標；衝刺後第一擊必定暴擊 2.5 倍",
   drawback:"生命上限 -20%"},
  {id:"guardian",name:"守護者",icon:"⛨",color:"#ffd76a",cd:32,
   passive:"能量護盾自動再生，格擋一半受到的傷害",
@@ -1361,7 +1369,7 @@ function newGame(){
     time:0,menuAngle:0,lastHurtFx:-9,lastCoinBump:-9,lastGroan:-9,downed:false,guestRemain:0,
     /* 職業系統狀態 */
     cls:null,skillCd:0,skillCdMax:1,reloadTotal:0,
-    eagleT:0,eagleSlowT:0,rageT:0,rateBuffT:0,invisT:0,shieldT:0,shieldHp:0,lastHurtAt:-99,
+    eagleT:0,eagleSlowT:0,rageT:0,rateBuffT:0,invisT:0,critReady:false, /* 刺客：衝刺後第一擊必暴擊 */shieldT:0,shieldHp:0,lastHurtAt:-99,
     berserkStacks:0,berserkT:0,jamT:0,
     medkitLastWave:-99,chestPending:false,chestWave:0,lastChestWave:0,
     turrets:[],remoteTurrets:[],fxRings:[],blackHoles:[],remoteBlackHoles:[],lastRoar:-9,auraFxT:0,
@@ -2247,8 +2255,10 @@ function tryShoot(now){
   G.shake=Math.min(3.2,G.shake+w.kick*1.1); // 輕微震屏，不暈
   SFX.shoot(w.id);
   var anyHit=false,anyKill=false,anyCrit=false;
+  /* 刺客必暴擊：這一發（霰彈整發所有彈丸）命中皆 ×2.5，未命中不消耗 */
+  var shotCrit=isCls("assassin")&&G.critReady;
   for(var p=0;p<w.pellets;p++){
-    var res=pelletHit(w);
+    var res=pelletHit(w,shotCrit);
     if(res.hit)anyHit=true;
     if(res.kill)anyKill=true;
     if(res.crit)anyCrit=true;
@@ -2258,6 +2268,7 @@ function tryShoot(now){
         width:w.id==="sniper"?3.4:(w.id==="shotgun"?1.4:2.2)});
     }
   }
+  if(shotCrit&&anyHit)G.critReady=false; /* 第一擊已打出，必暴擊消耗 */
   if(anyHit){
     G.hitmark=1;G.hitmarkKill=anyKill;G.hitmarkCrit=anyCrit;
     if(!anyKill)SFX.hit(anyCrit);
@@ -2276,7 +2287,7 @@ function tryShoot(now){
   if(G.ammo[w.id]===0)startReload();
   updateHUD();
 }
-function pelletHit(w){
+function pelletHit(w,shotCrit){
   var spread=currentSpread();
   var spreadA=(Math.random()*2-1)*spread;
   var spreadY=(Math.random()*2-1)*spread*focal; // 垂直散佈與水平同角度
@@ -2323,12 +2334,8 @@ function pelletHit(w){
     var falloff=w.id==="shotgun"?Math.max(0.35,1-t.dist*0.09):1;
     if(isCls("flame")&&t.dist>4.5)falloff*=Math.max(0.3,1-(t.dist-4.5)*0.11); // 火焰兵遠距衰減
     var dmg=w.dmg*dmgMult()*zoneMult*falloff*(0.9+Math.random()*0.2);
-    var classCrit=false;
-    if(isCls("assassin")&&t.z.face!==undefined){
-      /* 背後攻擊：殭屍面向與「殭屍→我」方向夾角大 = 我在牠背後 */
-      var toMe=Math.atan2(G.py-t.z.y,G.px-t.z.x);
-      if(Math.abs(angleDiff(toMe,t.z.face))>2.1){dmg*=2.5;classCrit=true;}
-    }
+    var classCrit=false,assassinCrit=false;
+    if(shotCrit){dmg*=2.5;classCrit=true;assassinCrit=true;} /* 影遁後第一擊必暴擊 */
     if(isCls("gambler")){
       dmg*=0.6+Math.random()*1.0; /* 賭徒傷害浮動大 */
       if(Math.random()<0.18){dmg*=2.2;classCrit=true;}
@@ -2337,12 +2344,13 @@ function pelletHit(w){
     if(typeof NET!=="undefined"&&NET&&NET.mode==="guest"){
       // guest：命中送 host 判定，本地先給打擊回饋，擊殺金幣等 host 確認
       t.z.flash=1;
-      spawnParticles(t.z.x,t.z.y,0.62*t.z.scale,frac<0.20?10:6,frac<0.20?"#ffd76a":"#8fd14f");
-      addFloater(t.z.x,t.z.y,0.95*t.z.scale,Math.round(dmg)+(frac<0.20?" 爆頭!":""),frac<0.20?"#ffd76a":"#ffffff",frac<0.20?17:13);
-      NET.send({t:"hit",zid:t.z.id,dmg:Math.round(dmg*10)/10,crit:headshot,cls:G.cls||undefined});
+      spawnParticles(t.z.x,t.z.y,0.62*t.z.scale,headshot?10:6,headshot?"#ffd76a":"#8fd14f");
+      addFloater(t.z.x,t.z.y,0.95*t.z.scale,Math.round(dmg)+(assassinCrit?" 暴擊!":(frac<0.20?" 爆頭!":"")),headshot?"#ffd76a":"#ffffff",headshot?17:13);
+      /* guest 暴擊由房主判定：hit 事件帶 crit 旗標（ck=刺客必暴擊，房主顯示暴擊字樣） */
+      NET.send({t:"hit",zid:t.z.id,dmg:Math.round(dmg*10)/10,crit:headshot,ck:assassinCrit?1:undefined,cls:G.cls||undefined});
       applyHitFxLocal(t.z);
     }else{
-      damageZombie(t.z,dmg,headshot,NET?NET.myId:null);
+      damageZombie(t.z,dmg,headshot,NET?NET.myId:null,assassinCrit?"暴擊!":null);
       applyHitFxHost(t.z,G.cls,NET?NET.myId:null);
     }
     hit=true;if(headshot)crit=true;
@@ -2361,10 +2369,10 @@ function coinBump(){
   }
 }
 function bannerRevive(){setTimeout(function(){banner("你復活了！","回到戰鬥，別再倒下");},350);}
-function damageZombie(z,dmg,crit,shooterId){
+function damageZombie(z,dmg,crit,shooterId,critText){
   z.hp-=dmg;z.flash=1;
   spawnParticles(z.x,z.y,0.62*z.scale,crit?10:6,crit?"#ffd76a":"#8fd14f");
-  addFloater(z.x,z.y,0.95*z.scale,Math.round(dmg)+(crit?" 爆頭!":""),crit?"#ffd76a":"#ffffff",crit?17:13);
+  addFloater(z.x,z.y,0.95*z.scale,Math.round(dmg)+(crit?" "+(critText||"爆頭!"):""),crit?"#ffd76a":"#ffffff",crit?17:13);
   if(z.hp<=0&&z.dying<=0){
     z.dying=0.5;
     playZombieDeath(z);
@@ -2516,7 +2524,7 @@ function hurtPlayer(dmg){
   if(G.hp<=0){
     G.hp=0;
     if(typeof NET!=="undefined"&&NET&&NET.mode!=="solo"&&NET.started){
-      G.downed=true;resetInputs();G.aiming=false;aimToggle=false;syncAimBtn();
+      G.downed=true;G.critReady=false;resetInputs();G.aiming=false;aimToggle=false;syncAimBtn();
       if(document.pointerLockElement)document.exitPointerLock();
       banner("你倒下了","下一波開始時復活・隊友加油");
       tone(220,0.7,"sawtooth",0.14,60);vibrate([60,60,90]);
@@ -5005,9 +5013,11 @@ function updateHUD(){
     if(G.shieldHp>0.5)buffTxt+="・護盾"+Math.ceil(G.shieldHp);
     if(G.berserkStacks>0)buffTxt+="・狂怒×"+G.berserkStacks;
     if(G.invisT>0)buffTxt+="・隱身";
+    if(G.critReady)buffTxt+="・必暴擊就緒";
     if(G.eagleT>0)buffTxt+="・鷹眼";
   }
   setText($("buffLine"),buffTxt);
+  $("critReady").classList.toggle("hidden",!(G.critReady&&isCls("assassin")));
   var cp=$("classPill");
   if(cls){
     cp.classList.remove("hidden");
@@ -5308,7 +5318,7 @@ function setClass(id){
   G.maxHp=calcMaxHp();
   G.hp=Math.max(1,Math.min(G.maxHp,Math.round(G.maxHp*ratio)));
   G.shieldHp=(id==="guardian")?30:0;
-  G.berserkStacks=0;G.skillCd=0;G.skillCdMax=c.cd;
+  G.berserkStacks=0;G.skillCd=0;G.skillCdMax=c.cd;G.critReady=false;
   if(typeof NET!=="undefined"&&NET&&NET.mode!=="solo"&&NET.inRoom)NET.sendState(true);
   updateHUD();
   if(shopOpen||G.state==="shop")renderShop();
@@ -5653,6 +5663,8 @@ function castSkill(){
         G.px=np[0];G.py=np[1];
       }
       G.invisT=3;
+      G.critReady=true; /* 被動：衝刺/隱身後第一擊必定暴擊 2.5 倍 */
+      addFloater(G.px,G.py,1.15,"☾ 必暴擊就緒","#c9a6ff",16);
       spawnParticles(G.px,G.py,0.6,16,"#b18cff");
       /* 單機/房主本地判定穿透傷害；guest 由房主依起訖點判定 */
       if(!isGuest)assassinDashDamage(dashFrom.x,dashFrom.y,G.px,G.py,
@@ -5727,7 +5739,7 @@ window.__ZOMBIE_DEBUG__={classes:CLASSES,version:UPDATE,sfx:SFX,ztypes:ZTYPES,
   setClass:setClass,startGame:startGame,drawGroundShadow:drawGroundShadow,
   openChestOverlay:openChestOverlay,hurtPlayer:hurtPlayer,startReload:startReload,
   applyBurn:applyBurn,tickBurn:tickBurn,paintZombie:paintZombie,fireBossShots:fireBossShots,
-  applySlow:applySlow,slowFactor:slowFactor,slowFireFactor:slowFireFactor,effRate:effRate,assassinDashDamage:assassinDashDamage,
+  tryShoot:tryShoot,applySlow:applySlow,slowFactor:slowFactor,slowFireFactor:slowFireFactor,effRate:effRate,assassinDashDamage:assassinDashDamage,
   spawnBlackHole:spawnBlackHole,blackHolePoint:blackHolePoint,updateBlackHoles:updateBlackHoles,normClsId:normClsId,
   collideCircle:collideCircle,moveCircle:moveCircle,displaceZombie:displaceZombie,
   guardBounds:guardBounds,isLegalPos:isLegalPos,nearestLegalPos:nearestLegalPos,
@@ -8014,7 +8026,7 @@ var NET={
         for(var i=0;i<G.zombies.length;i++)
           if(G.zombies[i].id===msg.zid&&G.zombies[i].dying<=0){z=G.zombies[i];break;}
         if(z){
-          damageZombie(z,Math.max(0,Math.min(800,+msg.dmg||0)),!!msg.crit,msg.from);
+          damageZombie(z,Math.max(0,Math.min(800,+msg.dmg||0)),!!msg.crit||!!msg.ck,msg.from,msg.ck?"暴擊!":null);
           applyHitFxHost(z,msg.cls,msg.from);
         }
         break;
