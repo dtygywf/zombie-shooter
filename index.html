@@ -14,7 +14,7 @@
    注入時會在新版 <head> 最前面塞入 __ZOMBIE_HOT_APPLIED__ 標記，
    被注入的新版開機時看到標記就不再重複注入，避免無限迴圈；
    下次冷啟動標記不存在，會再次套用已下載的熱更新。 */
-window.__ZOMBIE_BUILTIN_CODE__=29;
+window.__ZOMBIE_BUILTIN_CODE__=31;
 window.__ZOMBIE_HOT_KEY__="zombie-hot-update";
 window.__zombieHotValid=function(html){
   return typeof html==="string"&&html.length>20000&&
@@ -160,6 +160,26 @@ if(window.__ZOMBIE_HOT_APPLIED__){
     width:36px;height:36px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff3b0,#d4a017);
     border:2px solid #7d560a;color:#5c3d00;font-weight:900;font-size:19px;line-height:34px}
   .chestGraphic.open .lid{transform:rotate(-38deg) translateY(-16px)}
+  /* 一階進化寶箱：紫色箱體＋虹彩流光帶＋粉紫光暈，與普通金色寶箱明顯不同 */
+  #chestBtn.evo{background:linear-gradient(180deg,#7c3aed,#4c1d95);border-color:#f0abfc;color:#fdf4ff;
+    box-shadow:0 0 30px rgba(217,70,239,.75);animation:chestPulseEvo 1.1s ease-in-out infinite}
+  @keyframes chestPulseEvo{50%{transform:translateX(-50%) scale(1.07);box-shadow:0 0 46px rgba(217,70,239,1)}}
+  #chestOverlay.evo #chestTitle{color:#f5d0fe;text-shadow:0 0 20px rgba(217,70,239,.85)}
+  .chestGraphic.evo .lid{background:linear-gradient(180deg,#8b5cf6,#5b21b6);border-color:#f0abfc}
+  .chestGraphic.evo .box{background:linear-gradient(180deg,#6d28d9,#2e1065);border-color:#f0abfc}
+  .chestGraphic.evo .band{background:linear-gradient(180deg,#f472b6,#facc15,#22d3ee,#a78bfa,#f472b6);
+    background-size:100% 300%;animation:evoBandFlow 1.6s linear infinite}
+  @keyframes evoBandFlow{to{background-position:0 300%}}
+  .chestGraphic.evo .lock{background:radial-gradient(circle at 35% 30%,#fdf4ff,#c084fc);
+    border-color:#7c3aed;color:#581c87}
+  .chestGlow.evo{background:radial-gradient(circle,rgba(217,70,239,.55),transparent 65%)}
+  .rouletteCard.win.evo{border-color:#f0abfc;box-shadow:0 0 28px rgba(217,70,239,.95);
+    background:linear-gradient(180deg,#5b21b6,#2e1065)}
+  .classCard.evo{border-color:#e879f9;box-shadow:0 0 40px rgba(217,70,239,.55);
+    background:linear-gradient(180deg,rgba(88,28,135,.94),rgba(24,10,48,.97))}
+  .classCard.evo .ccRow b{color:#f5d0fe}
+  .guideCard.evo{background:linear-gradient(180deg,rgba(76,29,149,.72),rgba(24,10,48,.94))}
+  .guideCard .gcFrom{font-size:12px;font-weight:700;color:#d8b4fe;margin-top:2px}
   .chestGlow{position:absolute;left:50%;top:46%;width:230px;height:230px;transform:translate(-50%,-50%);
     background:radial-gradient(circle,rgba(255,215,106,.5),transparent 65%);pointer-events:none;
     animation:chestPulse2 1.4s ease-in-out infinite}
@@ -267,11 +287,14 @@ if(window.__ZOMBIE_HOT_APPLIED__){
   #hitmark i:nth-child(4){height:2px;width:8px;top:12px;right:0}
   #hitmark.kill i{background:#ff4b3a}
   #hitmark.crit i{background:#ffd76a}
-  #critReady{position:absolute;left:50%;top:calc(50% + 36px);transform:translateX(-50%);
-    z-index:6;pointer-events:none;white-space:nowrap;font-size:14px;font-weight:900;
-    color:#e6d4ff;background:rgba(43,22,80,.72);border:1px solid rgba(177,140,255,.85);
-    border-radius:999px;padding:4px 14px;text-shadow:0 1px 3px #000;
-    box-shadow:0 0 14px rgba(139,92,246,.55);animation:critPulse 1s ease-in-out infinite}
+  /* 效果標籤列：疊在生命值上方、與生命條同寬、半透明，不擋準星區 */
+  #fxTags{display:flex;flex-direction:column;gap:4px;margin-bottom:5px;pointer-events:none}
+  .fxTag{display:none;align-items:center;justify-content:center;gap:6px;width:100%;
+    padding:3px 8px;border-radius:9px;font-size:11.5px;font-weight:900;letter-spacing:.04em;
+    line-height:1.3;text-align:center;text-shadow:0 1px 3px #000;backdrop-filter:blur(2px)}
+  #critReady{display:flex;color:#e6d4ff;background:rgba(43,22,80,.45);
+    border:1px solid rgba(177,140,255,.75);
+    box-shadow:0 0 10px rgba(139,92,246,.35);animation:critPulse 1s ease-in-out infinite}
   @keyframes critPulse{0%,100%{opacity:.82}50%{opacity:1}}
 
   #hurtFlash{position:absolute;inset:0;pointer-events:none;z-index:7;opacity:0;
@@ -283,20 +306,18 @@ if(window.__ZOMBIE_HOT_APPLIED__){
     background:radial-gradient(ellipse at center,transparent 48%,rgba(255,90,10,.42) 82%,rgba(255,45,0,.72) 100%)}
   #burnFx.on{opacity:1;animation:burnFlicker .5s ease-in-out infinite}
   @keyframes burnFlicker{50%{filter:brightness(1.35)}}
-  #burnTag{position:absolute;left:50%;bottom:19%;transform:translateX(-50%);z-index:8;
-    pointer-events:none;display:none;align-items:center;gap:6px;padding:5px 14px;border-radius:999px;
-    background:rgba(60,14,2,.78);border:1.5px solid #ff7a1a;color:#ffd9a8;
-    font-size:15px;font-weight:900;letter-spacing:.05em;text-shadow:0 1px 3px #000}
+  #burnTag{background:rgba(60,14,2,.45);border:1px solid rgba(255,122,26,.8);color:#ffd9a8}
   #burnTag.on{display:flex}
-  #burnTag .flame{color:#ffb03a;font-size:17px}
+  #burnTag .flame{color:#ffb03a;font-size:14px}
   #slowFx{position:absolute;inset:0;pointer-events:none;z-index:7;opacity:0;transition:opacity .25s;
     background:radial-gradient(ellipse at center,transparent 50%,rgba(90,200,245,.34) 84%,rgba(40,150,220,.62) 100%)}
   #slowFx.on{opacity:1}
-  #slowTag{position:absolute;left:50%;bottom:24.5%;transform:translateX(-50%);z-index:8;
-    pointer-events:none;display:none;align-items:center;gap:6px;padding:5px 14px;border-radius:999px;
-    background:rgba(6,36,54,.8);border:1.5px solid #7ce7ff;color:#d8f4ff;
-    font-size:15px;font-weight:900;letter-spacing:.05em;text-shadow:0 1px 3px #000}
+  #slowTag{background:rgba(6,36,54,.45);border:1px solid rgba(124,231,255,.75);color:#d8f4ff}
   #slowTag.on{display:flex}
+  #shieldTag{background:rgba(64,48,4,.45);border:1px solid rgba(255,215,106,.8);color:#fff3d0;
+    box-shadow:0 0 10px rgba(255,215,106,.22)}
+  #shieldTag.on{display:flex}
+  #shieldTag .shieldIco{color:#ffd76a;font-size:14px}
   @keyframes pulse{50%{opacity:.85}}
 
   #banner{position:absolute;left:16px;right:16px;top:24%;text-align:center;z-index:8;pointer-events:none;opacity:0}
@@ -414,10 +435,18 @@ if(window.__ZOMBIE_HOT_APPLIED__){
   .shopHead .coins{margin-left:auto;font-size:20px;font-weight:900;color:#ffe9a8;
     background:rgba(120,85,10,.35);border:1px solid rgba(255,215,106,.5);border-radius:12px;padding:6px 14px}
   .shopNote{color:#9fd8b4;font-size:13px;margin:6px 0 12px}
-  .tabs{display:flex;gap:8px;margin-bottom:14px}
-  .tab{flex:1;min-height:48px;border-radius:13px;border:1px solid rgba(255,255,255,.25);cursor:pointer;
-    background:rgba(255,255,255,.06);color:#cfe9d6;font-family:inherit;font-size:17px;font-weight:900}
-  .tab.cur{background:linear-gradient(180deg,#1e7a43,#145c30);color:#fff;border-color:rgba(140,255,180,.6)}
+  /* 分類頁籤：深藍色底＋藍色字（選中亮藍漸層＋白字＋底光條），
+     與下方金色購買按鈕、綠色卡片明顯區分；進化頁籤改紫色系 */
+  .tabs{display:flex;gap:8px;margin-bottom:14px;padding:5px;border-radius:16px;
+    background:rgba(8,14,32,.88);border:1px solid rgba(96,140,255,.5)}
+  .tab{flex:1;min-height:48px;border-radius:12px;border:1.5px solid rgba(96,140,255,.35);cursor:pointer;
+    background:rgba(23,34,64,.6);color:#8fb7ff;font-family:inherit;font-size:17px;font-weight:900;
+    letter-spacing:.14em}
+  .tab.cur{background:linear-gradient(180deg,#1d6fd1,#124a96);color:#fff;border-color:#7dd3fc;
+    box-shadow:0 0 16px rgba(56,150,255,.55),inset 0 -3px 0 #7dd3fc}
+  .tab.evoTab{color:#c4b5fd;border-color:rgba(167,139,250,.45);background:rgba(46,16,101,.55)}
+  .tab.evoTab.cur{background:linear-gradient(180deg,#a855f7,#6d28d9);color:#fff;border-color:#f0abfc;
+    box-shadow:0 0 16px rgba(217,70,239,.6),inset 0 -3px 0 #f0abfc}
   .cards{display:grid;grid-template-columns:1fr 1fr;gap:10px}
   @media (max-width:600px){.cards{grid-template-columns:1fr}}
   .card{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12);border-radius:15px;padding:13px 14px}
@@ -818,6 +847,12 @@ if(window.__ZOMBIE_HOT_APPLIED__){
     </div>
 
     <div id="hpBox">
+      <div id="fxTags">
+        <div id="shieldTag" class="fxTag"><span class="shieldIco">⛨</span><span id="shieldText">聖光護罩 減傷80%・5.0s</span></div>
+        <div id="slowTag" class="fxTag"><span>❄</span><span id="slowText">移動減速 -35%・開槍攻速 -10% 2.0s</span></div>
+        <div id="burnTag" class="fxTag"><span class="flame">♨</span><span id="burnText">灼燒 3.0s</span></div>
+        <div id="critReady" class="fxTag hidden">☾ 必暴擊就緒 ×2.5</div>
+      </div>
       <div class="row"><span>生命值</span><span id="hpNum">100 / 100</span></div>
       <div id="hpBarOuter"><div id="hpBar"></div></div>
       <div id="buffLine"></div>
@@ -832,7 +867,6 @@ if(window.__ZOMBIE_HOT_APPLIED__){
     <div id="slots"></div>
     <div id="cross"><i class="t"></i><i class="b"></i><i class="l"></i><i class="r"></i><i class="dot"></i></div>
     <div id="hitmark"><i></i><i></i><i></i><i></i></div>
-    <div id="critReady" class="hidden">☾ 必暴擊就緒 ×2.5</div>
     <div id="banner"><div class="big" id="bannerBig"></div><div class="sub" id="bannerSub"></div></div>
     <button id="nextBtn" class="btn green hidden" type="button">立即開始下一波</button>
     <button id="chestBtn" class="hidden" type="button">職業抽獎箱・點我開啟</button>
@@ -850,9 +884,7 @@ if(window.__ZOMBIE_HOT_APPLIED__){
   <div id="hurtFlash"></div>
   <div id="lowHp"></div>
   <div id="burnFx"></div>
-  <div id="burnTag"><span class="flame">♨</span><span id="burnText">灼燒 3.0s</span></div>
   <div id="slowFx"></div>
-  <div id="slowTag"><span>❄</span><span id="slowText">移動減速 -35%・開槍攻速 -10% 2.0s</span></div>
 
   <div id="sysBtns" class="hidden">
     <button class="sbtn" id="chatBtn" type="button" aria-haspopup="true" aria-expanded="false">對話</button>
@@ -918,7 +950,7 @@ if(window.__ZOMBIE_HOT_APPLIED__){
           <p class="nameHint" id="nameHint" role="status"></p>
           <p class="fine" style="text-align:left;margin-top:6px">聯機支援 2–4 人合作打殭屍：開房後把邀請碼給朋友，對方在其他裝置輸入邀請碼即可加入同一房間。開遊戲會自動檢查 GitHub 上的新版本，有新版可在遊戲內直接下載套用，不用重裝。</p>
           <div class="versionRow">
-            <span id="versionTag">v2.7.3</span>
+            <span id="versionTag">v2.8.0</span>
             <button id="checkUpdateBtn" type="button">檢查更新</button>
             <span id="updateStatus" role="status"></span>
           </div>
@@ -938,7 +970,7 @@ if(window.__ZOMBIE_HOT_APPLIED__){
           </button>
           <button class="btn menuBtn" id="classGuideBtn" type="button" aria-haspopup="dialog">
             <span class="ico"><svg viewBox="0 0 24 24"><path d="M12 5c-2-1.6-4.8-2-8-2v16c3.2 0 6 .4 8 2 2-1.6 4.8-2 8-2V3c-3.2 0-6 .4-8 2zM12 5v16"/></svg></span>
-            <span>職業介紹<small>10 種職業的被動、主動技能與缺點</small></span>
+            <span>職業介紹<small>基礎職業與一階進化的被動、主動技能與缺點</small></span>
           </button>
           <button class="btn menuBtn" id="monsterBookBtn" type="button" aria-haspopup="dialog">
             <span class="ico"><svg viewBox="0 0 24 24"><path d="M5 3h13a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H5zM5 3v18M8.5 7.5h7M8.5 11h7"/><circle cx="12" cy="16.5" r="1.6"/></svg></span>
@@ -955,8 +987,8 @@ if(window.__ZOMBIE_HOT_APPLIED__){
           <li><b>手機操作（橫屏）</b><br>左半邊下半部任意落指就是搖桿（推到底疾跑），右半邊拖曳轉視角；左右兩顆子彈圖示開火鍵按住連射，開火時拖曳同顆按鍵即可邊打邊拉槍；點鏡頭圖示切換開鏡，再點一次取消；迴轉箭頭圖示是換彈；槍枝圖示是換槍（舊槍收下、新槍升起）。</li>
           <li><b>電腦操作（鍵鼠）</b><br>點畫面鎖定滑鼠轉視角；左鍵開火（按住連發）、右鍵點一下開鏡、再點一下取消；WASD 移動、Shift 疾跑、空白鍵跳躍；R 換彈、Q 或滑鼠滾輪換槍、1–6 直接選槍；F 施放職業技能、B 開關商店、T 快捷對話（再按 1–6 選句）、M 靜音、Esc 暫停／關閉面板。商店、暫停等面板開啟時自動解除滑鼠鎖定，關閉後會自動重新鎖定回遊戲，不用再點畫面。</li>
           <li><b>賺錢升級</b><br>擊殺得金幣（坦克與 Boss 給更多）。每 3 波提高升級上限，記得回商店強化。開局金幣 400，可直接買衝鋒槍（350）。醫療包每買一包要等 3 波才能再買，省著用。</li>
-          <li><b>職業系統</b><br>打敗第 10 波殭屍王會掉落職業抽獎箱，開啟隨機抽 1 個職業（共 10 種：醫療兵、狙擊手、工程師、狂戰士、冰霜法師、火焰兵、刺客、守護者、賭徒、引力術士），每個都有被動、主動技能與一個缺點。之後每再打敗一次殭屍王（20、30…波）可再抽一次換職業。</li>
-          <li><b>新威脅</b><br>第 15 波起出現殭屍狗（約佔每波 10–15%）：體型小、會跳躍撲咬，速度介於普通與快速殭屍之間，血少但咬人更痛。第 20 波（之後每 20 波）由通體紅色的狂暴殭屍王取代殭屍王：血量 3 倍，只要牠還在場，每 20 秒全體殭屍速度 +30%、傷害 +10% 且可疊加——優先集火牠，打敗一樣掉職業抽獎箱。</li>
+          <li><b>職業系統</b><br>打敗第 10 波殭屍王會掉落職業抽獎箱，開啟隨機抽 1 個職業（共 10 種：醫療兵、狙擊手、工程師、狂戰士、冰霜法師、火焰兵、刺客、守護者、賭徒、引力術士），每個都有被動、主動技能與一個缺點。之後每再打敗一次普通殭屍王（30、50…波）可再抽一次換職業；打敗狂暴殭屍王（20、40…波）則掉紫色的<b>一階進化寶箱</b>，把目前職業進化成強化版（每場每人限進化一次，詳見職業介紹「一階進化」頁籤）。</li>
+          <li><b>新威脅</b><br>第 15 波起出現殭屍狗（約佔每波 10–15%）：體型小、會跳躍撲咬，速度介於普通與快速殭屍之間，血少但咬人更痛。第 20 波（之後每 20 波）由通體紅色的狂暴殭屍王取代殭屍王：血量 3 倍，只要牠還在場，每 20 秒全體殭屍速度 +30%、傷害 +10% 且可疊加——優先集火牠，打敗掉紫色的一階進化寶箱（每場每人限進化一次）。</li>
           <li><b>聯機合作</b><br>殭屍數量與血量依人數加成；倒地後下一波復活，全員倒地才結算。金幣、商店、升級每人獨立，聯機時開商店不會暫停戰鬥。局內點右上「對話」（電腦按 T）可發快捷訊息給隊友，不用切出遊戲。</li>
         </ul>
         <div class="settings">
@@ -1052,9 +1084,9 @@ if(window.__ZOMBIE_HOT_APPLIED__){
         <button class="btn ghost" id="shopCloseTop" type="button">關閉</button>
       </div>
       <p class="shopNote" id="shopNote"></p>
-      <div class="tabs">
-        <button class="tab cur" id="tabGuns" type="button">買槍</button>
-        <button class="tab" id="tabUp" type="button">升級與補給</button>
+      <div class="tabs" role="tablist" aria-label="商店分類">
+        <button class="tab" id="tabUp" type="button" role="tab">提升</button>
+        <button class="tab cur" id="tabGuns" type="button" role="tab">買槍</button>
       </div>
       <div class="cards" id="shopCards"></div>
       <div class="shopFoot">
@@ -1119,9 +1151,9 @@ if(window.__ZOMBIE_HOT_APPLIED__){
       <p class="tagline" id="chestSub" style="text-align:center;margin-bottom:0">開啟寶箱，隨機抽取一個職業（被動＋主動技能＋一個缺點）。</p>
       <div id="chestStage">
         <div style="position:relative">
-          <div class="chestGlow"></div>
+          <div class="chestGlow" id="chestGlow"></div>
           <div class="chestGraphic" id="chestGraphic">
-            <div class="lid"></div><div class="box"></div><div class="band"></div><div class="lock">?</div>
+            <div class="lid"></div><div class="box"></div><div class="band"></div><div class="lock" id="chestLock">?</div>
           </div>
         </div>
         <div class="chestBtnRow">
@@ -1149,7 +1181,11 @@ if(window.__ZOMBIE_HOT_APPLIED__){
         <h2 id="classGuideTitle">職業介紹</h2>
         <button class="btn ghost guideClose" id="classGuideCloseTop" type="button">返回</button>
       </div>
-      <p class="guideIntro">打敗<b>第 10 波殭屍王</b>會掉落<b>職業抽獎箱</b>，開啟後隨機抽取 1 個職業；之後每再打敗一次殭屍王（第 20、30…波）可再抽一次換職業。每個職業都有被動效果、主動技能（手機點技能按鈕、電腦按 F 施放（空白鍵是跳躍））與一個缺點。</p>
+      <div class="tabs" role="tablist" aria-label="職業分類" style="margin-top:10px">
+        <button class="tab cur" id="guideTabBase" type="button" role="tab">基礎職業</button>
+        <button class="tab evoTab" id="guideTabEvo" type="button" role="tab">一階進化 ✦</button>
+      </div>
+      <p class="guideIntro" id="guideIntro"></p>
       <div class="guideGrid" id="classGuideGrid"></div>
       <div class="guideFoot">
         <button class="btn green" id="classGuideClose" type="button">返回主選單</button>
@@ -1221,15 +1257,15 @@ window.__ZOMBIE_MAIN_RAN__=true;
       發版時 versionCode +1，並同步改三處：<head> 的 __ZOMBIE_BUILTIN_CODE__、
       這裡的 UPDATE.version / UPDATE.versionCode、主菜單 versionTag 預設字串。
    2. 更新 repo 根目錄的 version.json，格式：
-      {"version":"2.7.3","versionCode":29,
+      {"version":"2.8.0","versionCode":31,
        "htmlUrl":"https://raw.githubusercontent.com/dtygywf/zombie-shooter/main/game.html",
-       "apkUrl":"https://github.com/dtygywf/zombie-shooter/releases/download/v2.7.3/zombie-shooter.apk",
+       "apkUrl":"https://github.com/dtygywf/zombie-shooter/releases/download/v2.8.0/zombie-shooter.apk",
        "notes":"更新說明，一行一項"}
    3. 玩家開遊戲會自動讀 checkUrl 的 version.json；versionCode 比本機大就跳
       更新視窗，按「立即下載更新」下載 game.html 存入 localStorage 並重新
       載入套用（熱更新，不用重裝 APK）。沒有 htmlUrl 時改開 apkUrl 外部下載。
    版本比較用 versionCode 數字，不要只改 version 字串。 */
-var UPDATE={version:"2.7.3",versionCode:29,
+var UPDATE={version:"2.8.0",versionCode:31,
   checkUrl:"https://raw.githubusercontent.com/dtygywf/zombie-shooter/main/version.json",
   downloadUrl:"https://github.com/dtygywf/zombie-shooter/releases"};
 /* ================= 資料 ================= */
@@ -1304,7 +1340,7 @@ function zombieHpFor(type,wave,playerCount){
 var CLASSES=[
  {id:"medic",name:"醫療兵",icon:"✚",color:"#37d67a",cd:25,
   passive:"治療光環：站著不動滿 3 秒後開始回復生命，每秒回復 2 點（移動即重置）；身邊隊友站在光環內不動滿 3 秒同樣回復",
-  activeName:"緊急治療",active:"立即回復自己 45 點、附近隊友 30 點生命",
+  activeName:"緊急治療",active:"立即回復自己 45 點、附近隊友 30 點生命；只回復生命，無法解除灼燒與冰凍減速（解除法術效果只有守護者的聖光護罩）",
   drawback:"移動速度 -10%、槍械傷害 -10%"},
  {id:"sniper",name:"狙擊手",icon:"⊕",color:"#57c7e3",cd:30,
   passive:"爆頭傷害大幅提升（3.2 倍），開鏡散佈極小、非常穩定",
@@ -1331,18 +1367,88 @@ var CLASSES=[
   activeName:"影遁衝刺",active:"向前衝刺穿透殭屍（每隻造成 120 點傷害、吃傷害升級倍率，同一次衝刺每隻只結算一次）並隱身 3 秒，殭屍失去目標；衝刺後第一擊必定暴擊 2.5 倍",
   drawback:"生命上限 -20%"},
  {id:"guardian",name:"守護者",icon:"⛨",color:"#ffd76a",cd:32,
-  passive:"能量護盾自動再生，格擋一半受到的傷害",
-  activeName:"聖光護罩",active:"5 秒大幅減傷，自己與附近隊友一起受保護",
+  passive:"能量護盾上限 30 點，4 秒未受傷後每秒再生 4 點；受傷時護盾吸收 50% 傷害（先扣護盾池，池不足只吸收剩餘池量），其餘才扣生命，灼燒傷害同樣可被吸收",
+  activeName:"聖光護罩",active:"5 秒減傷 80%（只承受 20% 傷害），自己與 4.5 格內隊友一起受保護，並立即解除自己與範圍內隊友的灼燒、冰凍減速（移動與開槍攻速）；與被動護盾同時生效且護盾池足夠時，生命只承受 10% 傷害",
   drawback:"移動速度 -15%、金幣獲取 -10%"},
  {id:"gambler",name:"賭徒",icon:"⚄",color:"#ff6bd5",cd:20,
-  passive:"隨機暴擊、擊殺有機會掉落額外金幣",
-  activeName:"幸運輪盤",active:"隨機獲得金幣/治療/加速/護盾等增益（偶爾小懲罰）",
-  drawback:"傷害浮動很大，偶爾會卡彈"},
+  passive:"每顆彈丸命中傷害隨機 ×0.7～2.5（1.8 以上機率較低，約 15%）；每次命中 18% 機率暴擊再 ×2.2（與隨機倍率疊加）；自己擊殺 35% 機率額外 +25 金幣（吃金幣倍率）",
+  activeName:"幸運輪盤",active:"20% +300 金幣、20% 回復 50 生命、18% 射速 +50% 持續 8 秒、14% 獲得 5 秒減傷 80% 護罩、12% 技能冷卻重置、9% +150 金幣並回復 25 生命、4% 損失 100 金幣、3% 卡彈 1.2 秒",
+  drawback:"傷害極不穩定（每顆命中 ×0.7～2.5，1.8 以上約 15%）；每次開火 2.5% 機率卡彈 0.9 秒，該發不射出"},
  {id:"gravity",name:"引力術士",icon:"◉",color:"#9d6bff",cd:30,
   passive:"技能冷卻 -20%；引力場使 3 格內殭屍移動速度 -15%",
   activeName:"黑洞奇點",active:"在瞄準方向前方生成小型黑洞 5 秒，吸住半徑 3.5 格內殭屍並持續造成傷害（殭屍王／坦克抗吸）",
   drawback:"槍械傷害 -10%、商店價格 +10%"}
 ];
+/* ================= 一階進化職業（v2.8.0） =================
+   狂暴殭屍王（第 20/40/60…波）掉落紫色進化寶箱：把目前基礎職業
+   進化為一階版（不是隨機換職業），每場每位玩家限進化一次。
+   尚無職業時開進化寶箱：先隨機抽基礎職業，抽完直接進化為其一階版。
+   已進化（或進化後又換職業）再打狂暴王：改掉一般職業抽獎箱。
+   進化後再抽一般寶箱換職業會失去進化（寶箱介面會警告）。
+   平衡：技能價值約基礎版 1.4~2.0 倍、冷卻約 -15%、缺點略減輕，
+   總輸出約 +0~40%（狂戰士最高），不無敵、不秒全場（模擬驗證）。 */
+var EVOLUTIONS={
+ medic:{name:"戰地醫官",color:"#4dff9d",cd:22,
+  passive:"治療光環：站著不動滿 2 秒後開始回復生命，每秒回復 3 點（移動即重置）；身邊隊友站在光環內不動滿 2 秒同樣回復",
+  activeName:"生命綻放",active:"立即回復自己 70 點、6 格內隊友 50 點生命，並使自己與受治療隊友「振奮」移動速度 +15% 持續 4 秒；只回復生命，無法解除灼燒與冰凍減速（解除法術效果只有守護者的聖光護罩）",
+  drawback:"移動速度 -5%、槍械傷害 -5%"},
+ sniper:{name:"鷹眼神射手",color:"#7ce7ff",cd:26,
+  passive:"爆頭傷害提升至 4.0 倍，開鏡散佈極小、非常穩定；命中標記殭屍弱點 3 秒，標記目標受到的所有傷害 +20%（全隊共享）",
+  activeName:"獵殺領域",active:"8 秒透視標記所有殭屍（隔牆可見），殭屍動作大幅變慢（速度 -35%）",
+  drawback:"腰射散佈大增、換彈速度 -15%"},
+ engineer:{name:"機械大師",color:"#ffd23e",cd:32,
+  passive:"商店全部商品 7 折",
+  activeName:"部署重炮台",active:"在腳邊部署自動重炮台 32 秒，自動射擊附近殭屍（每發 55 傷害、射速更快）；炮台命中使目標周圍 1.5 格內殭屍抗性降低（易傷：受到傷害 +15%、持續 3 秒）",
+  drawback:"自身槍械傷害 -10%"},
+ berserker:{name:"血怒狂戰",color:"#ff7a3c",cd:24,
+  passive:"擊殺疊加狂怒層數（上限 12 層，每層攻速 +5%、傷害 +4%）並吸血回復 7 點；生命低於 35% 時觸發「血怒」：傷害 +25%、移動速度 +10%",
+  activeName:"血怒爆發",active:"8 秒射速與移動速度大增，並立即獲得 3 層狂怒",
+  drawback:"受到的傷害 +15%"},
+ frost:{name:"極寒大法師",color:"#c4f4ff",cd:22,
+  passive:"子彈附帶強力緩速，命中殭屍移動大幅變慢（速度 -60%、持續 2.2 秒）；受到的移動減速效果降低 90%（只吃 10%），免疫冰凍的開槍攻速降低",
+  activeName:"絕對零度",active:"凍結 5.5 格內殭屍 3.2 秒並造成 90 點傷害（對殭屍王凍結減半）；被凍結的殭屍「碎裂」：凍結期間受到的傷害 +30%",
+  drawback:"開槍速度 -10%"},
+ flame:{name:"煉獄行者",color:"#ffb03a",cd:20,
+  passive:"子彈點燃殭屍，持續燃燒掉血（每秒 38 點、持續 4 秒），燃燒會蔓延到 1.2 格內的殭屍（蔓延燃燒每秒 19 點、持續 2 秒，不再二次蔓延）；受到的灼燒傷害降低 35%",
+  activeName:"煉獄火環",active:"強力擊退並點燃 4.6 格內殭屍（90 點傷害＋每秒 45 點燃燒 5 秒）",
+  drawback:"遠距離傷害衰減（6 格外開始衰減，貼身最強）"},
+ assassin:{name:"影刃刺客",color:"#d8b4ff",cd:18,
+  passive:"影遁衝刺後第一擊必定暴擊 3.2 倍（第一發命中才消耗，霰彈整發命中皆暴擊）；每次擊殺使技能冷卻減少 3 秒（每次施放後最多共減 6 秒）；腳步安靜，殭屍較不會優先盯上你",
+  activeName:"絕影殺",active:"向前衝刺穿透殭屍（每隻造成 180 點傷害、吃傷害升級倍率，同一次衝刺每隻只結算一次）並隱身 4 秒，殭屍失去目標；衝刺後第一擊必定暴擊 3.2 倍",
+  drawback:"生命上限 -15%"},
+ guardian:{name:"聖盾守護者",color:"#ffe98a",cd:28,
+  passive:"能量護盾上限 45 點，3 秒未受傷後每秒再生 6 點；受傷時護盾吸收 60% 傷害（先扣護盾池，池不足只吸收剩餘池量），其餘才扣生命，灼燒傷害同樣可被吸收",
+  activeName:"聖光壁壘",active:"6.5 秒減傷 80%（只承受 20% 傷害），自己與 5.5 格內隊友一起受保護，並立即解除自己與範圍內隊友的灼燒、冰凍減速；壁壘期間近戰攻擊你的殭屍受到 50 點反傷；與被動護盾同時生效且護盾池足夠時，生命只承受 8% 傷害",
+  drawback:"移動速度 -15%、金幣獲取 -10%"},
+ gambler:{name:"命運賭神",color:"#ff9de2",cd:17,
+  passive:"每顆彈丸命中傷害隨機 ×0.7～2.5（1.8 以上機率較低，約 15%），保底機制：連續 3 發倍率低於 ×1.0 後，下一發至少 ×1.8；每次命中 22% 機率暴擊再 ×2.5（與隨機倍率疊加）；自己擊殺 45% 機率額外 +40 金幣（吃金幣倍率）",
+  activeName:"大獎輪盤",active:"20% +400 金幣、20% 回復 70 生命、18% 射速 +50% 持續 10 秒、14% 獲得 6.5 秒減傷 80% 護罩、12% 技能冷卻重置、9% +200 金幣並回復 35 生命、4% 損失 50 金幣、3% 卡彈 0.8 秒",
+  drawback:"傷害極不穩定（每顆命中 ×0.7～2.5，1.8 以上約 15%）；每次開火 1.5% 機率卡彈 0.9 秒，該發不射出"},
+ gravity:{name:"奇點主宰",color:"#c9a6ff",cd:30,
+  passive:"技能冷卻 -30%（實際 21 秒）；引力場使 4 格內殭屍移動速度 -22%",
+  activeName:"奇點崩塌",active:"在瞄準方向前方生成黑洞 6 秒，吸住半徑 4.2 格內殭屍並持續造成傷害（每秒 65 點，殭屍王／坦克抗吸）；黑洞同時吸附殭屍王的投射物，飛進核心的魔法球會被吞噬消失",
+  drawback:"槍械傷害 -5%、商店價格 +5%"}
+};
+function evoById(id){return EVOLUTIONS[normClsId(id)]||null;}
+/* 職業定義（基礎或一階進化合併版）：進化版沿用基礎 icon，名稱/顏色/
+   冷卻/被動/主動/缺點用進化定義。快取合併結果避免每幀重建。 */
+var _clsDefCache={};
+function classDef(id,evolved){
+  id=normClsId(id);
+  var base=classById(id);
+  if(!base)return null;
+  if(!evolved||!EVOLUTIONS[id])return base;
+  var key=id+"+evo";
+  if(!_clsDefCache[key]){
+    var e=EVOLUTIONS[id],m={};
+    for(var k in base)m[k]=base[k];
+    m.name=e.name;m.color=e.color;m.cd=e.cd;m.passive=e.passive;
+    m.activeName=e.activeName;m.active=e.active;m.drawback=e.drawback;
+    m.evolved=true;m.baseName=base.name;
+    _clsDefCache[key]=m;
+  }
+  return _clsDefCache[key];
+}
 /* 舊版職業 id 對應：時空術士（chrono）已改為引力術士（gravity），
    舊版聯機訊息帶 chrono 時一律對應到引力術士。 */
 function normClsId(id){return id==="chrono"?"gravity":id;}
@@ -1351,18 +1457,25 @@ function classById(id){
   for(var i=0;i<CLASSES.length;i++)if(CLASSES[i].id===id)return CLASSES[i];
   return null;
 }
-function myClass(){return (typeof G!=="undefined"&&G)?classById(G.cls):null;}
+function myClass(){return (typeof G!=="undefined"&&G)?classDef(G.cls,G.evolved):null;}
+function isEvo(){return typeof G!=="undefined"&&G&&!!G.evolved&&!!G.cls;}
 function isCls(id){return typeof G!=="undefined"&&G&&normClsId(G.cls)===id;}
 /* 商店價格倍率：工程師 8 折、引力術士 +10% */
-function priceMult(){return isCls("engineer")?0.8:(isCls("gravity")?1.1:1);}
+function priceMult(){
+  if(isCls("engineer"))return isEvo()?0.7:0.8;
+  if(isCls("gravity"))return isEvo()?1.05:1.1;
+  return 1;
+}
 function shopPrice(base){return Math.max(5,Math.round(base*priceMult()/5)*5);}
 /* 生命上限：基礎 + 升級，刺客 -20% */
 function calcMaxHp(){
   var base=100+G.up.hp*25;
-  return Math.round(base*(isCls("assassin")?0.8:1));
+  return Math.round(base*(isCls("assassin")?(isEvo()?0.85:0.8):1));
 }
 /* 引力術士黑洞參數：半徑 3.5 格、持續 5 秒、每秒 50 點傷害（0.2 秒跳 10 點，整數） */
 var BH_RADIUS=3.5,BH_DUR=5,BH_DPS=50,BH_CAST_DIST=4;
+/* 一階進化「奇點崩塌」：半徑 4.2 格、持續 6 秒、每秒 65 點 */
+var BH_EVO_RADIUS=4.2,BH_EVO_DUR=6,BH_EVO_DPS=65;
 
 /* ================= 地圖 ================= */
 var MW=21,MH=17,map=[];
@@ -1432,10 +1545,10 @@ function newGame(){
     muzzleScreen:{x:0,y:0},
     time:0,menuAngle:0,lastHurtFx:-9,lastCoinBump:-9,lastGroan:-9,downed:false,guestRemain:0,
     /* 職業系統狀態 */
-    cls:null,skillCd:0,skillCdMax:1,reloadTotal:0,
-    eagleT:0,eagleSlowT:0,rageT:0,rateBuffT:0,invisT:0,critReady:false, /* 刺客：衝刺後第一擊必暴擊 */shieldT:0,shieldHp:0,lastHurtAt:-99,
-    berserkStacks:0,berserkT:0,jamT:0,
-    medkitLastWave:-99,chestPending:false,chestWave:0,lastChestWave:0,
+    cls:null,evolved:false,evoUsed:false,skillCd:0,skillCdMax:1,reloadTotal:0,
+    eagleT:0,eagleSlowT:0,rageT:0,rateBuffT:0,invisT:0,critReady:false, /* 刺客：衝刺後第一擊必暴擊 */shieldT:0,shieldHp:0,shieldKind:null,lastHurtAt:-99,dmgCarry:0, /* 護罩來源 holy/luck；減傷後小數傷害累積，湊滿 1 點才扣血 */
+    berserkStacks:0,berserkT:0,jamT:0,hasteT:0,gamLowStreak:0,
+    medkitLastWave:-99,chestPending:false,chestWave:0,lastChestWave:0,chestKind:"class",
     turrets:[],remoteTurrets:[],fxRings:[],blackHoles:[],remoteBlackHoles:[],lastRoar:-9,auraFxT:0,
     bossShots:[],remoteBossShots:[], /* 殭屍王投射物（房主權威 / guest 同步視覺） */
     slashFx:[], /* 殭屍王劍光特效（房主產生、guest 由 meleeP 轉換產生） */
@@ -1450,10 +1563,11 @@ newGame();
 function weapon(){for(var i=0;i<WEAPONS.length;i++)if(WEAPONS[i].id===G.cur)return WEAPONS[i];return WEAPONS[0];}
 function dmgMult(){
   var m=1+G.up.damage*0.15;
-  if(isCls("medic"))m*=0.9;
-  if(isCls("engineer"))m*=0.85;
-  if(isCls("gravity"))m*=0.9;
-  if(isCls("berserker"))m*=1+G.berserkStacks*0.03;
+  if(isCls("medic"))m*=isEvo()?0.95:0.9;
+  if(isCls("engineer"))m*=isEvo()?0.9:0.85;
+  if(isCls("gravity"))m*=isEvo()?0.95:0.9;
+  if(isCls("berserker"))m*=1+G.berserkStacks*(isEvo()?0.04:0.03);
+  if(isCls("berserker")&&isEvo()&&G.hp<G.maxHp*0.35)m*=1.25; /* 血怒：低血傷害 +25% */
   return m;
 }
 function moneyMult(){
@@ -1465,10 +1579,10 @@ function moneyMult(){
    冰凍殭屍減速期間開槍攻速 -10%（間隔 /0.9，約 +11.1%），冰霜法師免疫這部分 */
 function effRate(w){
   var r=w.rate;
-  if(isCls("frost"))r*=1.15;
+  if(isCls("frost"))r*=isEvo()?1.10:1.15;
   if(G.slowT>0&&!isCls("frost"))r/=1-SLOW_FIRE_PCT;
-  if(isCls("berserker"))r/=1+G.berserkStacks*0.04;
-  if(G.rageT>0)r/=1.6;
+  if(isCls("berserker"))r/=1+G.berserkStacks*(isEvo()?0.05:0.04);
+  if(G.rageT>0)r/=(isCls("berserker")&&isEvo())?1.75:1.6;
   if(G.rateBuffT>0)r/=1.5;
   return r;
 }
@@ -1481,7 +1595,7 @@ function easeOut(t){return 1-Math.pow(1-t,3);}
 function currentSpread(){
   var w=weapon();
   var base=w.spread*(G.adsT>0.5?0.32:1.75);
-  if(isCls("sniper"))base*=G.adsT>0.5?0.45:1.8; // 狙擊手：開鏡極穩、腰射很飄
+  if(isCls("sniper"))base*=G.adsT>0.5?(isEvo()?0.35:0.45):1.8; // 狙擊手：開鏡極穩、腰射很飄
   return base*(1+G.bloom*1.6)+G.moving*(G.adsT>0.5?0.004:0.012);
 }
 /* ================= 操作設定（靈敏度 / 按鍵大小 / 透明度 / 震動） ================= */
@@ -2040,7 +2154,7 @@ function startWave(w){
   if(G.downed){G.downed=false;G.hp=Math.max(G.hp,Math.round(G.maxHp*0.6));bannerRevive();}
   G.wave=w;G.queue=waveComposition(w);G.spawnTimer=0.6;G.state="playing";G.rageAuraT=20;
   if(G.bossShots)G.bossShots.length=0;if(G.remoteBossShots)G.remoteBossShots.length=0;
-  G.burnT=0;G.burnAcc=0;updateBurnUi();G.slowT=0;updateSlowUi();
+  G.burnT=0;G.burnAcc=0;updateBurnUi();G.slowT=0;updateSlowUi();G.dmgCarry=0;updateShieldUi();
   if(typeof NET!=="undefined"&&NET&&NET.mode==="host"&&NET.started)NET.send({t:"wave",wave:w},1);
   banner("第 "+w+" 波",wavePreview(w));
   SFX.horn();updateHUD();
@@ -2200,7 +2314,7 @@ function bossMeleeStrike(z){
     0.8,cands.length?18:8,z.type==="rageBoss"?"#ff7a1a":"#cfe8d8");
   cands.forEach(function(t){
     var dmg=pct*t.maxHp; /* % 傷害以目標 maxHp 計算 */
-    if(t.id===null)hurtPlayer(dmg);
+    if(t.id===null)hurtPlayer(dmg,z);
     else NET.send({t:"hurt",to:t.id,dmg:Math.round(dmg*10)/10},1);
   });
   if(cands.length)
@@ -2216,6 +2330,21 @@ function updateBossShots(dt){
     bossShotTrailParticle(sh); /* 飛行拖尾粒子（毒霧/火星） */
     sh.trail.push([sh.x,sh.y]);if(sh.trail.length>9)sh.trail.shift();
     var dead=sh.life<=0,steps=3;
+    /* 奇點崩塌吸附投射物：進化黑洞把王的魔法球吸向核心，進核心吞噬 */
+    if(G.blackHoles)for(var bhi=0;bhi<G.blackHoles.length&&!dead;bhi++){
+      var ebh=G.blackHoles[bhi];
+      if(!ebh.evo)continue;
+      var bdx=ebh.x-sh.x,bdy=ebh.y-sh.y,bd=Math.hypot(bdx,bdy);
+      if(bd<(ebh.radius||BH_EVO_RADIUS)){
+        if(bd<0.35){
+          spawnParticles(sh.x,sh.y,0.5,14,"#c9a6ff");
+          addFloater(sh.x,sh.y,0.9,"吞噬!","#c9a6ff",15);
+          dead=true;break;
+        }
+        var pullA=16*(1-bd/(ebh.radius||BH_EVO_RADIUS))+6;
+        sh.vx+=bdx/bd*pullA*dt;sh.vy+=bdy/bd*pullA*dt;
+      }
+    }
     for(var k=0;k<steps&&!dead;k++){
       sh.x+=sh.vx*dt/steps;sh.y+=sh.vy*dt/steps;
       var wt=isWall(sh.x,sh.y);
@@ -2254,6 +2383,17 @@ function updateRemoteBossShots(dt){
   for(var i=G.remoteBossShots.length-1;i>=0;i--){
     var sh=G.remoteBossShots[i];
     sh.trail.push([sh.x,sh.y]);if(sh.trail.length>9)sh.trail.shift();
+    /* guest 視覺：進化黑洞同樣吸附投射物（判定以房主為準） */
+    var bhList=(G.blackHoles||[]).concat(G.remoteBlackHoles||[]);
+    for(var rbi=0;rbi<bhList.length;rbi++){
+      var rbh=bhList[rbi];
+      if((rbh.radius||BH_RADIUS)<=BH_RADIUS)continue;
+      var rdx=rbh.x-sh.x,rdy=rbh.y-sh.y,rd=Math.hypot(rdx,rdy);
+      if(rd>0.01&&rd<(rbh.radius||BH_EVO_RADIUS)){
+        var rPull=16*(1-rd/(rbh.radius||BH_EVO_RADIUS))+6;
+        sh.vx+=rdx/rd*rPull*dt;sh.vy+=rdy/rd*rPull*dt;
+      }
+    }
     sh.x+=sh.vx*dt;sh.y+=sh.vy*dt;sh.life-=dt;
     bossShotTrailParticle(sh);
     if(sh.life<=0||isWall(sh.x,sh.y)&&wallHeight(isWall(sh.x,sh.y))>=0.95)
@@ -2423,7 +2563,7 @@ function tryShoot(now){
   var w=weapon();
   if(G.reloading>0||G.jamT>0||G.swapT>0)return; /* 換槍動畫中不可開火 */
   if(now-G.lastShot<effRate(w))return;
-  if(isCls("gambler")&&Math.random()<0.025){ /* 賭徒缺點：偶爾卡彈 */
+  if(isCls("gambler")&&Math.random()<(isEvo()?0.015:0.025)){ /* 賭徒缺點：偶爾卡彈（進化 1.5%） */
     G.jamT=0.9;G.lastShot=now;SFX.empty();metalClick(0.12,0.16,2400);
     addFloater(G.px,G.py,1.1,"卡彈！","#ff6bd5",16);updateHUD();return;
   }
@@ -2467,6 +2607,18 @@ function tryShoot(now){
   }
   if(G.ammo[w.id]===0)startReload();
   updateHUD();
+}
+/* 賭徒每顆彈丸命中傷害倍率：×0.7～2.5 加權分佈（非均勻）——
+   85% 落在 ×0.7～1.8、15% 落在 ×1.8～2.5，高倍率自然稀有。 */
+function gamblerDamageMult(){
+  /* 命運賭神保底：連續 3 發倍率 <×1.0，下一發至少 ×1.8 */
+  if(isEvo()&&(G.gamLowStreak||0)>=3){
+    G.gamLowStreak=0;
+    return 1.8+Math.random()*0.7;
+  }
+  var m=Math.random()<0.85?0.7+Math.random()*1.1:1.8+Math.random()*0.7;
+  if(isEvo())G.gamLowStreak=m<1.0?(G.gamLowStreak||0)+1:0;
+  return m;
 }
 function pelletHit(w,shotCrit){
   var spread=currentSpread();
@@ -2531,17 +2683,20 @@ function pelletHit(w,shotCrit){
        (100-51)/99≈0.49。舊版 0.20 只到眼睛上方，打下巴不算爆頭。 */
     var headFrac=t.z.type==="dog"?0.49:0.37;
     var headshot=frac<headFrac;
-    var zoneMult=headshot?(isCls("sniper")?3.2:2.0):(frac>0.72?0.75:1.0);
+    var zoneMult=headshot?(isCls("sniper")?(isEvo()?4.0:3.2):2.0):(frac>0.72?0.75:1.0);
     var falloff=w.id==="shotgun"?Math.max(0.35,1-t.dist*0.09):1;
-    if(isCls("flame")&&t.dist>4.5)falloff*=Math.max(0.3,1-(t.dist-4.5)*0.11); // 火焰兵遠距衰減
+    if(isCls("flame")){ /* 火焰兵遠距衰減（進化：6 格外才衰減、最低保留 45%） */
+      var fStart=isEvo()?6:4.5;
+      if(t.dist>fStart)falloff*=Math.max(isEvo()?0.45:0.3,1-(t.dist-fStart)*0.11);
+    }
     /* 狙擊爆頭傷害不向下浮動（1.0~1.1 倍），保證上限-1 格剛好秒普通殭屍 */
     var dmgRoll=(w.id==="sniper"&&headshot)?(1+Math.random()*0.1):(0.9+Math.random()*0.2);
     var dmg=w.dmg*dmgMult()*zoneMult*falloff*dmgRoll;
     var classCrit=false,assassinCrit=false;
-    if(shotCrit){dmg*=2.5;classCrit=true;assassinCrit=true;} /* 影遁後第一擊必暴擊 */
+    if(shotCrit){dmg*=(isEvo()?3.2:2.5);classCrit=true;assassinCrit=true;} /* 影遁後第一擊必暴擊（進化 ×3.2） */
     if(isCls("gambler")){
-      dmg*=0.6+Math.random()*1.0; /* 賭徒傷害浮動大 */
-      if(Math.random()<0.18){dmg*=2.2;classCrit=true;}
+      dmg*=gamblerDamageMult(); /* 賭徒傷害 ×0.7～2.5 加權分佈 */
+      if(Math.random()<(isEvo()?0.22:0.18)){dmg*=(isEvo()?2.5:2.2);classCrit=true;} /* 暴擊與隨機倍率疊加（進化 22% ×2.5） */
     }
     if(classCrit)headshot=true;
     if(typeof NET!=="undefined"&&NET&&NET.mode==="guest"){
@@ -2550,11 +2705,11 @@ function pelletHit(w,shotCrit){
       spawnParticles(t.z.x,t.z.y,0.62*t.z.scale,headshot?10:6,headshot?"#ffd76a":"#8fd14f");
       addFloater(t.z.x,t.z.y,0.95*t.z.scale,Math.round(dmg)+(assassinCrit?" 暴擊!":(frac<headFrac?" 爆頭!":"")),headshot?"#ffd76a":"#ffffff",headshot?17:13);
       /* guest 暴擊由房主判定：hit 事件帶 crit 旗標（ck=刺客必暴擊，房主顯示暴擊字樣） */
-      NET.send({t:"hit",zid:t.z.id,dmg:Math.round(dmg*10)/10,crit:headshot,ck:assassinCrit?1:undefined,cls:G.cls||undefined});
+      NET.send({t:"hit",zid:t.z.id,dmg:Math.round(dmg*10)/10,crit:headshot,ck:assassinCrit?1:undefined,cls:G.cls||undefined,evo:isEvo()?1:undefined});
       applyHitFxLocal(t.z);
     }else{
       damageZombie(t.z,dmg,headshot,NET?NET.myId:null,assassinCrit?"暴擊!":null);
-      applyHitFxHost(t.z,G.cls,NET?NET.myId:null);
+      applyHitFxHost(t.z,G.cls,NET?NET.myId:null,isEvo());
     }
     hit=true;if(headshot)crit=true;
     end={x:t.z.x,y:t.z.y,z:(1-frac)*t.z.scale};
@@ -2573,6 +2728,8 @@ function coinBump(){
 }
 function bannerRevive(){setTimeout(function(){banner("你復活了！","回到戰鬥，別再倒下");},350);}
 function damageZombie(z,dmg,crit,shooterId,critText){
+  if(z.vulnT>0)dmg*=z.vulnF||1.15; /* 弱點標記/易傷：受到傷害增加 */
+  if(z.frozenT>0&&z.shatter)dmg*=1.3; /* 絕對零度碎裂：凍結中受傷 +30% */
   z.hp-=dmg;z.flash=1;
   spawnParticles(z.x,z.y,0.62*z.scale,crit?10:6,crit?"#ffd76a":"#8fd14f");
   addFloater(z.x,z.y,0.95*z.scale,Math.round(dmg)+(crit?" "+(critText||"爆頭!"):""),crit?"#ffd76a":"#ffffff",crit?17:13);
@@ -2595,10 +2752,15 @@ function damageZombie(z,dmg,crit,shooterId,critText){
       G.kills++;
       if(typeof NET!=="undefined"&&NET&&NET.players[NET.myId])NET.players[NET.myId].kills=G.kills;
       var gain=Math.round(z.reward*moneyMult());
-      if(isCls("gambler")&&Math.random()<0.35)gain+=Math.round(25*moneyMult());
+      if(isCls("gambler")&&Math.random()<(isEvo()?0.45:0.35))gain+=Math.round((isEvo()?40:25)*moneyMult());
       if(isCls("berserker")){
-        G.berserkStacks=Math.min(10,G.berserkStacks+1);G.berserkT=6;
-        if(!G.downed)G.hp=Math.min(G.maxHp,G.hp+5); /* 吸血 */
+        G.berserkStacks=Math.min(isEvo()?12:10,G.berserkStacks+1);G.berserkT=isEvo()?7:6;
+        if(!G.downed)G.hp=Math.min(G.maxHp,G.hp+(isEvo()?7:5)); /* 吸血（進化 +7） */
+      }
+      if(isCls("assassin")&&isEvo()&&G.skillCd>0&&(G.assassinCdCut||0)<6){
+        var cut=Math.min(3,6-(G.assassinCdCut||0),G.skillCd);
+        G.skillCd-=cut;G.assassinCdCut=(G.assassinCdCut||0)+cut; /* 擊殺冷卻 -3 秒，每輪最多 -6 */
+        addFloater(G.px,G.py,1.05,"冷卻 -"+cut+"s","#d8b4ff",13);
       }
       G.coins+=gain;G.earned+=gain;
       addFloater(z.x,z.y,1.15*z.scale,"+"+gain+" 金幣","#ffd76a",18);
@@ -2610,7 +2772,7 @@ function damageZombie(z,dmg,crit,shooterId,critText){
 function startReload(){
   var w=weapon();
   if(G.reloading>0||G.swapT>0||G.ammo[w.id]>=w.mag)return;
-  var dur=w.reload/1000*(isCls("sniper")?1.25:1); /* 狙擊手缺點：換彈慢 */
+  var dur=w.reload/1000*(isCls("sniper")?(isEvo()?1.15:1.25):1); /* 狙擊手缺點：換彈慢（進化 -15%） */
   G.reloading=dur;G.reloadTotal=dur;SFX.reload(dur,w.id);updateHUD();
 }
 /* 換槍動畫：舊槍往下收（前半）、新槍從下升起（後半），共約 0.26 秒；
@@ -2633,8 +2795,13 @@ function cycleWeapon(dir){
   var n=owned.length;
   switchWeapon(owned[((i+(dir||1))%n+n)%n].id);
 }
-/* 狂暴殭屍王火焰彈灼燒：3 秒、每秒 5 點整數傷害；火焰兵抗火 -20%
-   → 每秒 4 點（剛好 80%）。綠色毒液球只有直接傷害、無持續毒傷。
+/* 狂暴殭屍王火焰彈灼燒：3 秒、每秒 5 點傷害；火焰兵抗火 -20%
+   → 每秒 4 點（剛好 80%）。灼燒扣血走 hurtPlayer 統一入口，能被
+   聖光護罩減傷 80% 與守護者被動護盾吸收 50% 擋下；各減傷乘算疊加
+   （不是相加）：無護盾 5 點/秒、只有聖光護罩 1 點/秒、只有被動護盾
+   生命 2.5 點/秒＋護盾池扣 2.5 點/秒、兩者都有生命 0.5 點/秒＋護盾池
+   扣 0.5 點/秒；火焰兵受隊友聖光護罩保護時 5×0.8×0.2=0.8 點/秒。
+   綠色毒液球只有直接傷害、無持續毒傷。
    聯機：房主判定命中後送 burn 訊息給該 guest，各端本地 tick 自己的灼燒，
    snapshot.players 帶灼燒旗標讓隊友看得到（名字後顯示「灼燒」）。 */
 var BURN_DUR=3,BURN_DPS=5;
@@ -2648,7 +2815,7 @@ function updateBurnUi(){
   var fx=document.getElementById("burnFx"),tag=document.getElementById("burnTag");
   if(fx)fx.className=on?"on":"";
   if(tag){
-    tag.className=on?"on":"";
+    tag.classList.toggle("on",on);
     if(on)document.getElementById("burnText").textContent=
       "灼燒 "+Math.max(0,G.burnT).toFixed(1)+"s";
   }
@@ -2657,7 +2824,7 @@ function tickBurn(dt){
   if(!G.burnT||G.burnT<=0)return;
   if(G.state!=="playing"||G.downed){G.burnT=0;G.burnAcc=0;updateBurnUi();return;}
   G.burnT-=dt;
-  var dps=BURN_DPS*(isCls("flame")?0.8:1); /* 火焰兵抗灼燒 -20% */
+  var dps=BURN_DPS*(isCls("flame")?(isEvo()?0.65:0.8):1); /* 火焰兵抗灼燒 -20%（進化 -35%） */
   G.burnAcc=(G.burnAcc||0)+dps*dt;
   var whole=Math.floor(G.burnAcc);
   if(whole>0){
@@ -2693,7 +2860,7 @@ function updateSlowUi(){
   var fx=document.getElementById("slowFx"),tag=document.getElementById("slowTag");
   if(fx)fx.className=on?"on":"";
   if(tag){
-    tag.className=on?"on":"";
+    tag.classList.toggle("on",on);
     if(on)document.getElementById("slowText").textContent=
       "移動減速 -"+Math.round((1-slowFactor())*1000)/10+"%"+
       (slowFireFactor()<1?"・開槍攻速 -"+Math.round(SLOW_FIRE_PCT*100)+"%":"")+
@@ -2706,21 +2873,104 @@ function tickSlow(dt){
   G.slowT-=dt;if(G.slowT<=0)G.slowT=0;
   updateSlowUi();
 }
-function hurtPlayer(dmg){
+/* 守護者護盾數值（職業介紹/HUD/實作共用同一組常數）：
+   聖光護罩 5 秒減傷 80%（只承受 20%），範圍 4.5 格，施放時淨化
+   灼燒與冰凍減速；被動能量護盾上限 30 點，吸收 50% 傷害，
+   4 秒未受傷後每秒再生 4 點。賭徒幸運護罩共用 80% 減傷與 5 秒，
+   但不淨化、也沒有被動護盾池。 */
+var HOLY_SHIELD_DUR=5,HOLY_SHIELD_REDUCTION=0.8,HOLY_SHIELD_RADIUS=4.5;
+var GUARDIAN_SHIELD_MAX=30,GUARDIAN_SHIELD_ABSORB=0.5,
+    GUARDIAN_SHIELD_REGEN=4,GUARDIAN_SHIELD_REGEN_DELAY=4;
+/* 一階進化「聖盾守護者」：護盾池 45、吸收 60%、3 秒後每秒再生 6；
+   聖光壁壘 6.5 秒、範圍 5.5 格（減傷同樣 80%，與護盾疊加生命只承受 8%） */
+function shieldMax(){return isEvo()?45:GUARDIAN_SHIELD_MAX;}
+function shieldAbsorb(){return isEvo()?0.6:GUARDIAN_SHIELD_ABSORB;}
+function shieldRegen(){return isEvo()?6:GUARDIAN_SHIELD_REGEN;}
+function shieldRegenDelay(){return isEvo()?3:GUARDIAN_SHIELD_REGEN_DELAY;}
+function holyDur(evo){return evo?6.5:HOLY_SHIELD_DUR;}
+function holyRadius(evo){return evo?5.5:HOLY_SHIELD_RADIUS;}
+/* 解除法術效果：只由守護者聖光護罩觸發（醫療兵治療不解）。
+   清掉自己的灼燒（剩餘秒數＋累積傷害）與冰凍減速（移速/攻速共用
+   slowT，一併恢復），並更新兩個效果標籤。回傳是否真的解除了效果。 */
+function cleanseSpellEffects(){
+  var had=(G.burnT||0)>0||(G.slowT||0)>0;
+  G.burnT=0;G.burnAcc=0;G.slowT=0;
+  updateBurnUi();updateSlowUi();
+  return had;
+}
+/* 房主同步：聖光護罩範圍內全員的灼燒/減速旗標一併清除，
+   snapshot 才不會繼續在隊友名字後顯示（灼燒）/（減速）。
+   各端本地狀態由 skill 訊息觸發 cleanseSpellEffects 清除。 */
+function hostClearSpellFlags(x,y,radius){
+  if(typeof NET==="undefined"||!NET||NET.mode!=="host")return;
+  NET.roster().forEach(function(pl){
+    if(pl.offline)return;
+    var px=(pl.id===NET.myId)?G.px:(pl.tx!==undefined?pl.tx:pl.x);
+    var py=(pl.id===NET.myId)?G.py:(pl.ty!==undefined?pl.ty:pl.y);
+    if(Math.hypot(px-x,py-y)<=(radius||HOLY_SHIELD_RADIUS)){
+      if(NET._burnUntil)delete NET._burnUntil[pl.id];
+      if(NET._slowUntil)delete NET._slowUntil[pl.id];
+      pl.burn=false;pl.slow=false;
+    }
+  });
+  if(NET.started)NET.sendSnapshot(true);
+}
+/* 護盾效果標籤：與灼燒/冰凍標籤同類，即時顯示剩餘秒數。
+   護罩生效中顯示減傷 %＋倒數（守護者另顯示護盾池）；
+   無護罩時守護者顯示被動能量護盾池與再生倒數。 */
+function updateShieldUi(){
+  var tag=document.getElementById("shieldTag");
+  if(!tag||typeof G==="undefined"||!G)return;
+  var inGame=(G.state==="playing"||G.state==="intermission")&&!G.downed;
+  var txt="";
+  if(inGame&&G.shieldT>0){
+    txt=(G.shieldKind==="luck"?"幸運護罩":(isCls("guardian")&&isEvo()?"聖光壁壘":"聖光護罩"))+
+      " 減傷"+Math.round(HOLY_SHIELD_REDUCTION*100)+"%・"+
+      Math.max(0,G.shieldT).toFixed(1)+"s";
+    if(isCls("guardian"))
+      txt+="・池"+Math.ceil(Math.max(0,G.shieldHp))+"/"+shieldMax()+
+        "（吸收"+Math.round(shieldAbsorb()*100)+"%）";
+  }else if(inGame&&isCls("guardian")){
+    txt="能量護盾 吸收"+Math.round(shieldAbsorb()*100)+"%・池"+
+      Math.ceil(Math.max(0,G.shieldHp))+"/"+shieldMax();
+    if(G.shieldHp<shieldMax()){
+      var wait=shieldRegenDelay()-(G.time-G.lastHurtAt);
+      txt+=wait>0?"・"+wait.toFixed(1)+"s後再生":"・再生中";
+    }
+  }
+  tag.classList.toggle("on",!!txt);
+  if(txt)document.getElementById("shieldText").textContent=txt;
+}
+function hurtPlayer(dmg,attacker){
   if(G.state!=="playing"||G.downed)return;
   if(G.invisT>0||chestOpen)return; /* 影遁隱身 / 開箱演出中不受傷 */
-  if(isCls("berserker"))dmg*=1.2; /* 狂戰士缺點：受傷 +20% */
-  if(G.shieldT>0)dmg*=0.2;        /* 聖光護罩減傷 */
-  if(isCls("guardian")&&G.shieldHp>0){ /* 護盾格擋一半傷害 */
-    var absorbed=Math.min(G.shieldHp,dmg*0.5);
+  /* 聖盾守護者反傷：聖光壁壘期間近戰攻擊者受 50 點反傷 */
+  if(isCls("guardian")&&isEvo()&&G.shieldT>0&&G.shieldKind==="holy"){
+    if(attacker&&attacker.dying<=0){
+      spawnParticles(attacker.x,attacker.y,0.7*attacker.scale,8,"#ffe98a");
+      addFloater(attacker.x,attacker.y,1.05*attacker.scale,"反傷 50","#ffe98a",14);
+      damageZombie(attacker,50,false,typeof NET!=="undefined"&&NET?NET.myId:null);
+    }else if(!attacker&&typeof NET!=="undefined"&&NET&&NET.mode==="guest"){
+      NET.send({t:"reflect"},1); /* guest 請房主對身邊殭屍判定反傷 */
+    }
+  }
+  if(isCls("berserker"))dmg*=isEvo()?1.15:1.2; /* 狂戰士缺點：受傷 +20%（進化 +15%） */
+  if(G.shieldT>0)dmg*=1-HOLY_SHIELD_REDUCTION; /* 聖光/幸運護罩減傷 80%，只承受 20%（灼燒同樣適用） */
+  if(isCls("guardian")&&G.shieldHp>0){ /* 被動能量護盾吸收 50%（先扣護盾池，池不足只吸收剩餘池量） */
+    var absorbed=Math.min(G.shieldHp,dmg*shieldAbsorb());
     G.shieldHp-=absorbed;dmg-=absorbed;
   }
   G.lastHurtAt=G.time;
-  G.hp=Math.round(G.hp-dmg); /* 血量保持整數：減傷/格擋造成的小數四捨五入 */
+  /* 減傷後的小數傷害累積湊滿 1 點才扣血：血量保持整數，且減傷 % 長期
+     精確（舊版逐次四捨五入會讓灼燒 1 點經減傷後永遠扣不到血）。 */
+  var totalDmg=dmg+(G.dmgCarry||0);
+  var wholeDmg=Math.floor(totalDmg+1e-9);
+  G.dmgCarry=totalDmg-wholeDmg;
+  if(wholeDmg>0)G.hp-=wholeDmg;
   if(G.time-G.lastHurtFx>0.22){
     G.lastHurtFx=G.time;G.hurt=1;G.shake=Math.min(6,G.shake+3);SFX.hurt();vibrate(35);
   }
-  updateHUD();
+  updateHUD();updateShieldUi();
   if(G.hp<=0){
     G.hp=0;
     if(typeof NET!=="undefined"&&NET&&NET.mode!=="solo"&&NET.started){
@@ -2755,11 +3005,11 @@ function gameOver(){
       var li=document.createElement("li");
       var nm=document.createElement("span");
       var nameSpan=document.createElement("span");
-      var rCls=classById(pl.cls);
+      var rCls=classDef(pl.cls,pl.evo);
       if(isVipIdentity(pl.name,pl.vip,pl)){
         nameSpan.className="vipName";
-        nameSpan.textContent="♛ "+(rCls?rCls.icon+" ":"")+pl.name;
-      }else nameSpan.textContent=(rCls?rCls.icon+" ":"")+pl.name;
+        nameSpan.textContent="♛ "+(rCls?rCls.icon+(rCls.evolved?"✦":"")+" "+rCls.name+"・":"")+pl.name;
+      }else nameSpan.textContent=(rCls?rCls.icon+(rCls.evolved?"✦":"")+" "+rCls.name+"・":"")+pl.name;
       nm.appendChild(nameSpan);
       nm.appendChild(document.createTextNode(
         (pl.id===NET.myId?"（你）":"")+(pl.host?"・房主":"")));
@@ -3106,7 +3356,7 @@ function drawBlackHoles(now){
     for(var ri=0;ri<=radial;ri++){
       grid.push([]);
       for(var ai=0;ai<=angular;ai++){
-        var rr=BH_RADIUS*grow*ri/radial,aa=ai/angular*6.28318;
+        var rr=(bh.radius||BH_RADIUS)*grow*ri/radial,aa=ai/angular*6.28318;
         grid[ri].push(projectGround(bh.x+Math.cos(aa)*rr,bh.y+Math.sin(aa)*rr));
       }
     }
@@ -3121,7 +3371,7 @@ function drawBlackHoles(now){
         var mDepth=(q[0].depth+q[2].depth)/2;
         var col=Math.floor(cx/stripW);
         if(col>=0&&col<depthBuf.length&&depthBuf[col]<mDepth-0.28)continue;
-        var mAng=(a2+0.5)/angular*6.28318,mRad=BH_RADIUS*grow*(r2+0.5)/radial;
+        var mAng=(a2+0.5)/angular*6.28318,mRad=(bh.radius||BH_RADIUS)*grow*(r2+0.5)/radial;
         var distP=Math.hypot(bh.x+Math.cos(mAng)*mRad-G.px,bh.y+Math.sin(mAng)*mRad-G.py);
         var fade=clampNum((distP-0.4)/0.9,0.10,1);
         ctx.fillStyle="rgba(16,4,32,"+(0.42*grow*fade)+")";
@@ -3132,7 +3382,7 @@ function drawBlackHoles(now){
       }
     }
     /* 邊界光環（逐段遮擋、近邊淡出） */
-    drawGroundRing(bh.x,bh.y,BH_RADIUS*grow,"#9d6bff",0.55*grow);
+    drawGroundRing(bh.x,bh.y,(bh.radius||BH_RADIUS)*grow,bh.evo?"#e879f9":"#9d6bff",0.55*grow);
     /* 漩渦核心：裁到牆頂以上（矮牆後只露上半部，全高牆後不透牆） */
     var proj=project(bh.x,bh.y);
     if(!proj)return;
@@ -3449,7 +3699,7 @@ function drawZombie(z,now){
      一般狀態走快取（依步伐/蓄力/劍招分桶，命中直接貼圖不重繪），
      受擊閃白/凍結/燃燒/死亡等即時狀態才逐幀繪製，避免卡頓。 */
   var useCache=dieT===0&&!(z.frozenT>0)&&!(z.slowT>0)&&!(z.burnT>0)&&
-    !(z.gravT>0)&&!z.gravSlow&&!(z.flash>0)&&!(z.rageFxT>0);
+    !(z.gravT>0)&&!z.gravSlow&&!(z.flash>0)&&!(z.rageFxT>0)&&!(z.vulnT>0);
   if(useCache){
     var walkBucket=Math.floor(((z.walk%(Math.PI*2))+Math.PI*2)/(Math.PI*2)*12)%12;
     var animBucket=(z.type==="boss"||z.type==="rageBoss"||z.type==="frost"||z.type==="dog")
@@ -3486,10 +3736,11 @@ function drawZombie(z,now){
   s.translate(-50,-150+dieT*26);
   if(dieT>0)s.rotate(dieT*0.5);
   paintZombie(s,z,now);
-  if(z.frozenT>0||z.slowT>0||z.burnT>0||z.gravT>0||z.gravSlow){
+  if(z.frozenT>0||z.slowT>0||z.burnT>0||z.gravT>0||z.gravSlow||z.vulnT>0){
     s.globalCompositeOperation="source-atop";
     if(z.frozenT>0)s.fillStyle="rgba(140,220,255,.55)";
     else if(z.burnT>0)s.fillStyle="rgba(255,120,30,"+(0.3+Math.random()*0.25)+")";
+    else if(z.vulnT>0)s.fillStyle="rgba(255,80,200,.30)"; /* 弱點/易傷粉色標記 */
     else if(z.gravT>0||z.gravSlow)s.fillStyle="rgba(150,90,255,.38)";
     else s.fillStyle="rgba(140,220,255,.28)";
     s.fillRect(geo.x0,geo.y0,geo.w,geo.h);
@@ -4724,8 +4975,8 @@ function drawRemotePlayers(now){
     var nameCx=bx+bw/2;
     ctx.font="900 "+Math.max(11,Math.min(16,size*0.085))+"px 'Noto Sans TC',sans-serif";
     var vip=isVipIdentity(pl.name,pl.vip,pl);
-    var plCls=classById(pl.cls);
-    var label=(vip?"♛ ":"")+(plCls?plCls.icon+" ":"")+pl.name,suffix=down?"（倒地）":((pl.burn?"（灼燒）":"")+(pl.slow?"（減速）":""));
+    var plCls=classDef(pl.cls,pl.evo);
+    var label=(vip?"♛ ":"")+(plCls?plCls.icon+(plCls.evolved?"✦":"")+" ":"")+pl.name,suffix=down?"（倒地）":((pl.burn?"（灼燒）":"")+(pl.slow?"（減速）":""));
     var nameW=ctx.measureText(label).width;
     var suffixW=suffix?ctx.measureText(suffix).width:0;
     var tw=nameW+suffixW;
@@ -5281,7 +5532,7 @@ function drawMinimap(){
   });
   (G.blackHoles||[]).concat(G.remoteBlackHoles||[]).forEach(function(bh){
     mmCtx.strokeStyle="rgba(157,107,255,.8)";mmCtx.lineWidth=1.4;
-    mmCtx.beginPath();mmCtx.arc(bh.x*s,bh.y*s,BH_RADIUS*s,0,6.29);mmCtx.stroke();
+    mmCtx.beginPath();mmCtx.arc(bh.x*s,bh.y*s,(bh.radius||BH_RADIUS)*s,0,6.29);mmCtx.stroke();
     mmCtx.fillStyle="#000";mmCtx.beginPath();mmCtx.arc(bh.x*s,bh.y*s,3.4,0,6.29);mmCtx.fill();
     mmCtx.strokeStyle="#c9a6ff";mmCtx.beginPath();mmCtx.arc(bh.x*s,bh.y*s,3.4,0,6.29);mmCtx.stroke();
   });
@@ -5398,10 +5649,12 @@ function update(dt,now){
   G.moveMag=mag; /* 原始移動輸入量（醫療兵站立判定：一移動立刻重置） */
   var sprint=(!G.aiming&&(keys["ShiftLeft"]||keys["ShiftRight"]||joySprint))?1.45:1;
   var speed=3.35*sprint*(G.aiming?0.55:1);
-  if(isCls("medic"))speed*=0.9;
+  if(isCls("medic"))speed*=isEvo()?0.95:0.9;
   if(isCls("guardian"))speed*=0.85;
-  if(G.rageT>0)speed*=1.3;
-  if(G.invisT>0)speed*=1.15;
+  if(G.rageT>0)speed*=(isCls("berserker")&&isEvo())?1.4:1.3;
+  if(G.invisT>0)speed*=(isCls("assassin")&&isEvo())?1.2:1.15;
+  if(G.hasteT>0)speed*=1.15; /* 戰地醫官振奮：移速 +15% */
+  if(isCls("berserker")&&isEvo()&&G.hp<G.maxHp*0.35)speed*=1.10; /* 血怒移速 +10% */
   speed*=slowFactor(); /* 冰凍殭屍移動減速（冰法只吃 10%）；開槍攻速 -10% 在 effRate，冰法免疫 */
   var dirX=Math.cos(G.angle),dirY=Math.sin(G.angle);
   var vx=(dirX*fwd-dirY*str)*speed,vy=(dirY*fwd+dirX*str)*speed;
@@ -5441,6 +5694,7 @@ function update(dt,now){
       gz.frozenT=Math.max(0,(gz.frozenT||0)-dt);
       gz.burnT=Math.max(0,(gz.burnT||0)-dt);
       gz.gravT=Math.max(0,(gz.gravT||0)-dt);
+      gz.vulnT=Math.max(0,(gz.vulnT||0)-dt);
       gz.rageFxT=Math.max(0,(gz.rageFxT||0)-dt);
       if(gz.dying>0){gz.dying-=dt;continue;}
       gz.groan=(gz.groan===undefined?3:gz.groan)-dt;
@@ -5511,20 +5765,41 @@ function update(dt,now){
     z.rageFxT=Math.max(0,(z.rageFxT||0)-dt);
     z.slowT=Math.max(0,(z.slowT||0)-dt);
     z.gravT=Math.max(0,(z.gravT||0)-dt);
+    z.vulnT=Math.max(0,(z.vulnT||0)-dt);
     /* 引力術士被動引力場：任一引力術士玩家 3 格內的殭屍移動 -15% */
-    z.gravSlow=false;
-    if(isCls("gravity")&&!G.downed&&
-       (G.px-z.x)*(G.px-z.x)+(G.py-z.y)*(G.py-z.y)<=9)z.gravSlow=true;
-    else if(typeof NET!=="undefined"&&NET&&NET.mode==="host"){
+    z.gravSlow=false;z.gravSlowF=0.85;
+    if(isCls("gravity")&&!G.downed){
+      var gRad=isEvo()?4:3;
+      if((G.px-z.x)*(G.px-z.x)+(G.py-z.y)*(G.py-z.y)<=gRad*gRad){
+        z.gravSlow=true;z.gravSlowF=isEvo()?0.78:0.85;
+      }
+    }
+    if(!z.gravSlow&&typeof NET!=="undefined"&&NET&&NET.mode==="host"){
       var roster=NET.roster();
       for(var gi2=0;gi2<roster.length;gi2++){
         var gp=roster[gi2];
         if(gp.id===NET.myId||gp.offline||gp.downed||normClsId(gp.cls)!=="gravity")continue;
-        if((gp.x-z.x)*(gp.x-z.x)+(gp.y-z.y)*(gp.y-z.y)<=9){z.gravSlow=true;break;}
+        var gpRad=gp.evo?4:3;
+        if((gp.x-z.x)*(gp.x-z.x)+(gp.y-z.y)*(gp.y-z.y)<=gpRad*gpRad){
+          z.gravSlow=true;z.gravSlowF=gp.evo?0.78:0.85;break;
+        }
       }
     }
     if(z.burnT>0){ /* 火焰兵燃燒持續傷害 */
       z.burnT-=dt;z.burnTick=(z.burnTick||0)-dt;
+      if(z.burnSpread){ /* 煉獄行者蔓延：每 0.8 秒點燃 1.2 格內殭屍（半傷、不二次蔓延） */
+        z.spreadT=(z.spreadT||0)-dt;
+        if(z.spreadT<=0){
+          z.spreadT=0.8;
+          G.zombies.forEach(function(oz){
+            if(oz===z||oz.dying>0||oz.burnT>0)return;
+            if(Math.hypot(oz.x-z.x,oz.y-z.y)<=1.2){
+              oz.burnT=2;oz.burnDps=19;oz.burnOwner=z.burnOwner;oz.burnSpread=false;
+              spawnParticles(oz.x,oz.y,0.55*oz.scale,5,"#ff8a3c");
+            }
+          });
+        }
+      }
       if(Math.random()<dt*14)spawnParticles(z.x,z.y,0.55*z.scale,1,"#ff8a3c");
       if(z.burnTick<=0){
         z.burnTick=0.5;
@@ -5573,8 +5848,8 @@ function update(dt,now){
     // 分離力封頂，避免被圍時彈跳抖動
     var sepX=z.sepX,sepY=z.sepY,sepMag=Math.hypot(sepX,sepY);
     if(sepMag>0.55){sepX*=0.55/sepMag;sepY*=0.55/sepMag;}
-    var spd=z.speed*(z.slowT>0?0.55:1)*(G.eagleSlowT>0?0.75:1);
-    if(z.gravSlow)spd*=0.85;       /* 引力場緩速 -15% */
+    var spd=z.speed*(z.slowT>0?(z.slowF||0.55):1)*(G.eagleSlowT>0?(G.eagleSlowF||0.75):1);
+    if(z.gravSlow)spd*=(z.gravSlowF||0.85); /* 引力場緩速 -15%（進化 -22%） */
     if(z.gravT>0)spd*=0.30;        /* 被黑洞吸住：難以移動 */
     if(z.type==="dog"){
       /* 跳躍週期 0.9 秒：前 62% 空中（速度 ×1.45、躍高 0.3 格），
@@ -5679,7 +5954,7 @@ function update(dt,now){
             NET._slowUntil[tgtId]=Date.now()+SLOW_DUR*1000;
           }
         }else{
-          hurtPlayer(z.dmg);
+          hurtPlayer(z.dmg,z);
           if(z.type==="frost")applySlow(SLOW_DUR);
         }
         // 攻擊前撲（不撲進玩家體內）
@@ -5779,6 +6054,25 @@ function banner(big,sub){
   var b=$("banner");b.classList.remove("show");void b.offsetWidth;b.classList.add("show");
 }
 function setText(el,val){if(el._v!==val){el._v=val;el.textContent=val;}}
+/* HUD buff 列文字：護罩生效中標減傷 % 與剩餘秒數；守護者被動護盾
+   標護盾池與吸收 %。tickClass 每幀刷新，秒數即時倒數。 */
+function buffLineText(){
+  var cls=myClass();
+  var txt="金錢×"+moneyMult().toFixed(2)+"・傷害+"+(G.up.damage*15)+"%・生命Lv"+G.up.hp;
+  if(cls)txt=cls.icon+(cls.evolved?"✦":"")+" "+cls.name+"・"+txt;
+  if(G.hasteT>0)txt+="・振奮";
+  if(isCls("berserker")&&isEvo()&&G.hp<G.maxHp*0.35)txt+="・血怒";
+  if(G.shieldT>0)
+    txt+="・"+(G.shieldKind==="luck"?"幸運護罩":(isCls("guardian")&&isEvo()?"聖光壁壘":"聖光護罩"))+"減傷"+
+      Math.round(HOLY_SHIELD_REDUCTION*100)+"% "+Math.max(0,G.shieldT).toFixed(1)+"s";
+  if(isCls("guardian"))
+    txt+="・護盾池"+Math.ceil(Math.max(0,G.shieldHp))+"/"+shieldMax();
+  if(G.berserkStacks>0)txt+="・狂怒×"+G.berserkStacks;
+  if(G.invisT>0)txt+="・隱身";
+  if(G.critReady)txt+="・必暴擊就緒";
+  if(G.eagleT>0)txt+="・鷹眼";
+  return txt;
+}
 function updateHUD(){
   setText($("waveVal"),String(Math.max(1,G.wave)));
   var remain=G.queue.length;
@@ -5795,21 +6089,14 @@ function updateHUD(){
   }
   $("downedHint").classList.toggle("hidden",!G.downed);
   var cls=myClass();
-  var buffTxt="金錢×"+moneyMult().toFixed(2)+"・傷害+"+(G.up.damage*15)+"%・生命Lv"+G.up.hp;
-  if(cls){
-    buffTxt=cls.icon+" "+cls.name+"・"+buffTxt;
-    if(G.shieldHp>0.5)buffTxt+="・護盾"+Math.ceil(G.shieldHp);
-    if(G.berserkStacks>0)buffTxt+="・狂怒×"+G.berserkStacks;
-    if(G.invisT>0)buffTxt+="・隱身";
-    if(G.critReady)buffTxt+="・必暴擊就緒";
-    if(G.eagleT>0)buffTxt+="・鷹眼";
-  }
-  setText($("buffLine"),buffTxt);
+  setText($("buffLine"),buffLineText());
+  updateShieldUi();
   $("critReady").classList.toggle("hidden",!(G.critReady&&isCls("assassin")));
+  setText($("critReady"),"☾ 必暴擊就緒 ×"+(isEvo()?"3.2":"2.5"));
   var cp=$("classPill");
   if(cls){
     cp.classList.remove("hidden");
-    setText($("classVal"),cls.icon+" "+cls.name);
+    setText($("classVal"),cls.icon+(cls.evolved?"✦":"")+" "+cls.name);
     $("classVal").style.color=cls.color;
   }else cp.classList.add("hidden");
   refreshSkillBtn();
@@ -5883,7 +6170,8 @@ function renderShop(){
   var cap=upCap(Math.max(1,G.wave));
   $("shopNote").textContent="第 "+Math.max(1,G.wave)+" 波・升級上限 Lv"+cap+
     "（每 3 波 +1，上限將於第 "+(cap*3+1)+" 波提升）・醫療包每買一包等 3 波・"+
-    (isCls("engineer")?"工程師全商品 8 折・":(isCls("gravity")?"引力術士價格 +10%・":""))+
+    (isCls("engineer")?(isEvo()?"機械大師全商品 7 折・":"工程師全商品 8 折・"):
+     (isCls("gravity")?(isEvo()?"奇點主宰價格 +5%・":"引力術士價格 +10%・"):""))+
     (isMP()?"聯機中：商店開啟時戰鬥不會暫停，小心殭屍！":"商店開啟時遊戲暫停");
   var box=$("shopCards");box.innerHTML="";
   if(shopTab==="guns"){
@@ -5995,19 +6283,26 @@ function hideChestUi(){
   chestOpen=false;
   if(rouletteRaf)cancelAnimationFrame(rouletteRaf);
   rouletteRaf=0;
-  var ov=$("chestOverlay");if(ov)ov.classList.add("hidden");
-  var cb=$("chestBtn");if(cb)cb.classList.add("hidden");
+  var ov=$("chestOverlay");if(ov){ov.classList.add("hidden");ov.classList.remove("evo");}
+  var cb=$("chestBtn");if(cb){cb.classList.add("hidden");cb.classList.remove("evo");}
 }
-/* 殭屍王被擊敗掉落寶箱：每位玩家各自一份、各自抽（聯機由房主通知） */
+/* 殭屍王被擊敗掉落寶箱：每位玩家各自一份、各自抽（聯機由房主通知）。
+   狂暴殭屍王（20/40/60…波）掉一階進化寶箱，每場每人限進化一次；
+   已用過進化機會者再打狂暴王，改掉一般職業抽獎箱。 */
 function dropChest(wave,x,y){
   if(!wave||wave%10!==0)return;
   if(G.lastChestWave>=wave||G.chestPending)return;
   if(G.state!=="playing"&&G.state!=="intermission")return;
   G.chestPending=true;G.chestWave=wave;G.lastChestWave=wave;
-  $("chestBtn").classList.remove("hidden");
-  banner("職業抽獎箱掉落！","開啟寶箱抽取你的職業");
+  G.chestKind=(wave%20===0&&!G.evoUsed)?"evo":"class";
+  var evo=G.chestKind==="evo",cb=$("chestBtn");
+  cb.textContent=evo?"✦ 一階進化寶箱・點我開啟":"職業抽獎箱・點我開啟";
+  cb.classList.toggle("evo",evo);
+  cb.classList.remove("hidden");
+  if(evo)banner("✦ 一階進化寶箱掉落！","開啟寶箱，把你的職業進化成一階版");
+  else banner("職業抽獎箱掉落！","開啟寶箱抽取你的職業");
   SFX.chestDrop();vibrate([40,60,80]);
-  spawnParticles(x!==undefined?x:G.px,y!==undefined?y:G.py,0.8,26,"#ffd76a");
+  spawnParticles(x!==undefined?x:G.px,y!==undefined?y:G.py,0.8,30,evo?"#e879f9":"#ffd76a");
   setTimeout(function(){
     if(G.chestPending&&!chestOpen&&!shopOpen&&
        (G.state==="playing"||G.state==="intermission"))openChestOverlay();
@@ -6022,12 +6317,28 @@ function openChestOverlay(){
   $("chestStage").classList.remove("hidden");
   $("rouletteStage").classList.add("hidden");
   $("classResultStage").classList.add("hidden");
+  var evo=G.chestKind==="evo";
+  $("chestOverlay").classList.toggle("evo",evo);
   $("chestGraphic").classList.remove("open");
+  $("chestGraphic").classList.toggle("evo",evo);
+  $("chestGlow").classList.toggle("evo",evo);
+  $("chestLock").textContent=evo?"✦":"?";
   var cur=myClass();
-  $("chestTitle").textContent="殭屍王掉落了職業抽獎箱！";
-  $("chestSub").textContent=cur
-    ?"你目前是「"+cur.icon+" "+cur.name+"」。開啟寶箱可再抽一次，抽完可選擇換職業或保留。"
-    :"開啟寶箱，隨機抽取一個職業（被動＋主動技能＋一個缺點）。";
+  if(evo){
+    $("chestTitle").textContent="狂暴殭屍王掉落了一階進化寶箱！";
+    $("chestSub").textContent=cur
+      ?"你目前是「"+cur.icon+" "+cur.name+"」。開啟後進化為「✦ "+evoById(cur.id).name+"（"+cur.name+"進化）」，技能全面強化並獲得新機制（每場限進化一次）。"
+      :"你尚無職業：開啟後先隨機抽一個基礎職業，再直接進化為它的一階版（每場限進化一次）。";
+    $("chestOpenBtn").textContent="開啟進化寶箱 ✦";
+  }else{
+    $("chestTitle").textContent="殭屍王掉落了職業抽獎箱！";
+    $("chestSub").textContent=cur
+      ?(cur.evolved
+        ?"你目前是進化職業「✦ "+cur.name+"（"+cur.baseName+"進化）」。再抽一次可換職業，但換了會失去進化，抽完可選擇保留。"
+        :"你目前是「"+cur.icon+" "+cur.name+"」。開啟寶箱可再抽一次，抽完可選擇換職業或保留。")
+      :"開啟寶箱，隨機抽取一個職業（被動＋主動技能＋一個缺點）。";
+    $("chestOpenBtn").textContent="開啟寶箱抽職業";
+  }
   show("chestOverlay",true);
 }
 function closeChestLater(){
@@ -6041,7 +6352,15 @@ function startRoulette(){
   audio();
   $("chestGraphic").classList.add("open");
   SFX.chestDrop();vibrate(30);
-  chestResult=CLASSES[(Math.random()*CLASSES.length)|0]; /* 均等機率 */
+  if(G.chestKind==="evo"&&G.cls){
+    /* 已有職業：不抽獎，直接進化為目前職業的一階版 */
+    chestResult=classDef(G.cls,true);
+    spawnParticles(G.px,G.py,0.8,36,"#e879f9");
+    setTimeout(showClassResult,700);
+    return;
+  }
+  var drawn=CLASSES[(Math.random()*CLASSES.length)|0]; /* 均等機率 */
+  chestResult=(G.chestKind==="evo")?classDef(drawn.id,true):drawn;
   setTimeout(function(){
     $("chestStage").classList.add("hidden");
     $("rouletteStage").classList.remove("hidden");
@@ -6050,7 +6369,7 @@ function startRoulette(){
     strip.innerHTML="";strip.style.transform="translateX(0px)";
     var total=42,winIdx=38,cards=[];
     for(var i=0;i<total;i++){
-      var c=(i===winIdx)?chestResult:CLASSES[(Math.random()*CLASSES.length)|0];
+      var c=(i===winIdx)?classById(chestResult.id):CLASSES[(Math.random()*CLASSES.length)|0];
       var d=document.createElement("div");
       d.className="rouletteCard";
       d.innerHTML='<div class="rcIcon" style="color:'+c.color+'">'+c.icon+'</div>'+
@@ -6071,7 +6390,10 @@ function startRoulette(){
       if(t<1){rouletteRaf=requestAnimationFrame(step);return;}
       rouletteRaf=0;
       cards[winIdx].classList.add("win");
-      $("rouletteHint").textContent="抽中了「"+chestResult.name+"」！";
+      if(G.chestKind==="evo")cards[winIdx].classList.add("evo");
+      $("rouletteHint").textContent=(G.chestKind==="evo")
+        ?"抽中「"+chestResult.baseName+"」→ 進化為「✦ "+chestResult.name+"」！"
+        :"抽中了「"+chestResult.name+"」！";
       SFX.classReveal();vibrate([50,70,110]);
       setTimeout(showClassResult,650);
     }
@@ -6085,27 +6407,37 @@ function showClassResult(){
   $("classResultStage").classList.remove("hidden");
   var card=$("classCard");
   card.style.setProperty("--cls-color",c.color);
+  card.classList.toggle("evo",!!c.evolved);
+  var dispName=c.evolved?(c.name+"（"+c.baseName+"進化）"):c.name;
   card.innerHTML=
-    '<div class="ccHead"><div class="ccIcon">'+c.icon+'</div>'+
-    '<div><div class="ccName">'+c.name+'</div>'+
+    '<div class="ccHead"><div class="ccIcon">'+c.icon+(c.evolved?"✦":"")+'</div>'+
+    '<div><div class="ccName">'+dispName+'</div>'+
     '<div style="color:#9fd8b4;font-weight:700;font-size:13px">主動技能冷卻 '+c.cd+' 秒・按 F 或點技能按鈕施放</div></div></div>'+
     '<div class="ccRow"><b>被動</b>　'+c.passive+'</div>'+
     '<div class="ccRow"><b>主動・'+c.activeName+'</b>　'+c.active+'</div>'+
     '<div class="ccRow bad"><b>缺點</b>　'+c.drawback+'</div>';
-  $("classKeepBtn").classList.toggle("hidden",!cur);
-  if(cur)$("classKeepBtn").textContent="保留「"+cur.name+"」";
-  $("classEquipBtn").textContent=cur?("換成「"+c.name+"」"):("裝備「"+c.name+"」");
+  if(G.chestKind==="evo"){
+    $("classKeepBtn").classList.add("hidden");
+    $("classEquipBtn").textContent=cur?("進化為「✦ "+c.name+"」"):("裝備進化職業「✦ "+c.name+"」");
+  }else{
+    $("classKeepBtn").classList.toggle("hidden",!cur);
+    if(cur)$("classKeepBtn").textContent="保留「"+(cur.evolved?"✦ ":"")+cur.name+"」";
+    $("classEquipBtn").textContent=cur
+      ?("換成「"+c.name+"」"+(cur.evolved?"（失去進化）":""))
+      :("裝備「"+c.name+"」");
+  }
 }
-function setClass(id){
+function setClass(id,evolved){
   id=normClsId(id); /* 舊 chrono 一律存成 gravity */
-  var c=classById(id);
+  var c=classDef(id,!!evolved);
   if(!c)return;
   var ratio=G.maxHp>0?G.hp/G.maxHp:1;
   G.cls=id; /* 職業只存在本局，不寫存檔：圖鑑「目前職業」只看本局 G.cls */
-  G.stillT=0;G.medicHealT=0;
+  G.evolved=!!evolved;
+  G.stillT=0;G.medicHealT=0;G.gamLowStreak=0;
   G.maxHp=calcMaxHp();
   G.hp=Math.max(1,Math.min(G.maxHp,Math.round(G.maxHp*ratio)));
-  G.shieldHp=(id==="guardian")?30:0;
+  G.shieldHp=(id==="guardian")?shieldMax():0;
   G.berserkStacks=0;G.skillCd=0;G.skillCdMax=c.cd;G.critReady=false;
   if(typeof NET!=="undefined"&&NET&&NET.mode!=="solo"&&NET.inRoom)NET.sendState(true);
   updateHUD();
@@ -6113,9 +6445,19 @@ function setClass(id){
 }
 function finishChest(equip){
   if(equip&&chestResult){
-    setClass(chestResult.id);
-    banner("獲得職業："+chestResult.icon+" "+chestResult.name,
-      "主動技能「"+chestResult.activeName+"」・缺點："+chestResult.drawback);
+    var wasEvo=G.chestKind==="evo";
+    setClass(chestResult.id,wasEvo);
+    if(wasEvo){
+      G.evoUsed=true; /* 每場限進化一次 */
+      banner("✦ 一階進化："+chestResult.name+"（"+chestResult.baseName+"進化）",
+        "主動技能「"+chestResult.activeName+"」・缺點："+chestResult.drawback);
+      spawnParticles(G.px,G.py,0.9,44,"#e879f9");
+      addFxRing(G.px,G.py,3.2,"#e879f9");
+      tone(880,0.16,"sine",0.12,1320);tone(1174,0.2,"sine",0.12,1760,0.12);
+    }else{
+      banner("獲得職業："+chestResult.icon+" "+chestResult.name,
+        "主動技能「"+chestResult.activeName+"」・缺點："+chestResult.drawback);
+    }
     SFX.classReveal();vibrate([60,80,120]);
   }else if(chestResult){
     toast("保留目前職業，寶箱已使用");
@@ -6141,9 +6483,9 @@ function refreshSkillBtn(){
   }
   btn.classList.remove("hidden");
   btn.style.setProperty("--cls-color",c.color);
-  if(refreshSkillBtn._cls!==c.id){
-    refreshSkillBtn._cls=c.id;
-    $("skillIcon").textContent=c.icon;
+  if(refreshSkillBtn._cls!==c.id+(c.evolved?"+evo":"")){
+    refreshSkillBtn._cls=c.id+(c.evolved?"+evo":"");
+    $("skillIcon").textContent=c.icon+(c.evolved?"✦":"");
     $("skillName").textContent=c.activeName;
     btn.setAttribute("aria-label","施放技能："+c.activeName+"（"+c.name+"）");
   }
@@ -6164,66 +6506,81 @@ function refreshSkillBtn(){
 }
 /* ---- 職業計時器 / 被動 ---- */
 function tickClass(dt){
-  if(G.state!=="playing"&&G.state!=="intermission")return;
+  if(G.state!=="playing"&&G.state!=="intermission"){updateShieldUi();return;}
   G.skillCd=Math.max(0,G.skillCd-dt);
   G.jamT=Math.max(0,G.jamT-dt);
   G.eagleT=Math.max(0,G.eagleT-dt);
   G.eagleSlowT=Math.max(0,G.eagleSlowT-dt);
   G.rageT=Math.max(0,G.rageT-dt);
   G.rateBuffT=Math.max(0,G.rateBuffT-dt);
+  G.hasteT=Math.max(0,(G.hasteT||0)-dt);
   G.invisT=Math.max(0,G.invisT-dt);
   G.shieldT=Math.max(0,G.shieldT-dt);
+  if(G.shieldT<=0)G.shieldKind=null;
   if(G.berserkT>0){G.berserkT-=dt;if(G.berserkT<=0)G.berserkStacks=0;}
-  if(isCls("guardian")&&G.time-G.lastHurtAt>4)
-    G.shieldHp=Math.min(30,G.shieldHp+4*dt); /* 護盾再生 */
+  if(isCls("guardian")&&G.time-G.lastHurtAt>shieldRegenDelay())
+    G.shieldHp=Math.min(shieldMax(),G.shieldHp+shieldRegen()*dt); /* 護盾再生（進化：3 秒後每秒 +6） */
   /* 醫療兵被動：站著不動滿 3 秒後才開始回血，每秒回復 2 點（一次 2 滴）；
      一移動就重置站立計時、立刻停止回血。自己是醫療兵，或站在醫療兵隊友
      光環範圍（4.5 格）內，皆以本地移動狀態判定（聯機各端判自己）。
      倒地不回血、回復不超過生命上限、血量保持整數。 */
-  var inAura=isCls("medic");
-  if(!inAura&&typeof NET!=="undefined"&&NET&&NET.mode!=="solo"){
+  var inAura=isCls("medic"),auraEvo=isCls("medic")&&isEvo();
+  if(typeof NET!=="undefined"&&NET&&NET.mode!=="solo"){
     NET.roster().forEach(function(pl){
       if(pl.id===NET.myId||pl.offline||pl.downed||normClsId(pl.cls)!=="medic")return;
-      if(Math.hypot(pl.x-G.px,pl.y-G.py)<=4.5)inAura=true;
+      if(Math.hypot(pl.x-G.px,pl.y-G.py)<=4.5){inAura=true;if(pl.evo)auraEvo=true;}
     });
   }
+  var auraStill=auraEvo?2:3,auraHeal=auraEvo?3:2;
   if(G.downed||(G.moveMag||0)>0.08||!inAura){
     G.stillT=0;G.medicHealT=0; /* 移動／倒地／離開光環：站立計時歸零 */
   }else{
     G.stillT=(G.stillT||0)+dt;
-    if(G.stillT<3||G.hp>=G.maxHp){
-      G.medicHealT=1; /* 未滿 3 秒不回；滿 3 秒當下先回一次，之後每秒一次 */
+    if(G.stillT<auraStill||G.hp>=G.maxHp){
+      G.medicHealT=1; /* 未站滿不回；站滿當下先回一次，之後每秒一次 */
     }else{
       G.medicHealT=(G.medicHealT||0)+dt;
       if(G.medicHealT>=1){
         G.medicHealT-=1;
-        G.hp=Math.min(G.maxHp,Math.round(G.hp)+2);
+        G.hp=Math.min(G.maxHp,Math.round(G.hp)+auraHeal);
         spawnParticles(G.px,G.py,0.7,3,"#37d67a");
         updateHUD();
       }
     }
   }
   refreshSkillBtn();
+  updateShieldUi(); /* 護盾效果標籤即時倒數 */
+  setText($("buffLine"),buffLineText()); /* buff 列護罩秒數即時倒數 */
 }
 /* ---- 子彈附帶效果 ---- */
-function applyHitFxHost(z,clsId,shooterId){
+function applyHitFxHost(z,clsId,shooterId,evo){
   if(!z||z.dying>0)return;
-  if(clsId==="frost")z.slowT=Math.max(z.slowT||0,1.6);
-  else if(clsId==="flame"){
-    z.burnT=Math.max(z.burnT||0,3);z.burnDps=26;z.burnOwner=shooterId||null;
+  if(clsId==="frost"){
+    z.slowT=Math.max(z.slowT||0,evo?2.2:1.6);
+    z.slowF=evo?0.4:0.55; /* 殭屍移速倍率（進化 -60%） */
+  }else if(clsId==="flame"){
+    z.burnT=Math.max(z.burnT||0,evo?4:3);
+    z.burnDps=evo?38:26;z.burnOwner=shooterId||null;
+    if(evo)z.burnSpread=true; /* 煉獄行者：燃燒蔓延 */
+  }else if(clsId==="sniper"&&evo){
+    if(!(z.vulnT>0))addFloater(z.x,z.y,1.05*z.scale,"弱點!","#ff9de2",14);
+    z.vulnT=Math.max(z.vulnT||0,3);z.vulnF=1.2; /* 弱點標記 +20% */
   }
 }
 function applyHitFxLocal(z){ /* guest 本地即時視覺（房主判定後由快照確認） */
   if(!z)return;
-  if(isCls("frost"))z.slowT=Math.max(z.slowT||0,1.2);
+  if(isCls("frost")){z.slowT=Math.max(z.slowT||0,1.2);z.slowF=isEvo()?0.4:0.55;}
   if(isCls("flame"))z.burnT=Math.max(z.burnT||0,1.2);
+  if(isCls("sniper")&&isEvo()){z.vulnT=Math.max(z.vulnT||0,1.2);z.vulnF=1.2;}
 }
 /* ---- 炮台 ---- */
-function spawnTurret(x,y,owner){
+function spawnTurret(x,y,owner,evo){
   var mine=G.turrets.filter(function(t){return t.owner===owner;});
   if(mine.length>=2)G.turrets.splice(G.turrets.indexOf(mine[0]),1);
   var cp=collideCircle(x,y,0.3);
-  G.turrets.push({x:cp[0],y:cp[1],angle:G.angle,life:25,maxLife:25,cd:0.3,owner:owner});
+  var life=evo?32:25;
+  G.turrets.push({x:cp[0],y:cp[1],angle:G.angle,life:life,maxLife:life,cd:0.3,owner:owner,
+    dmg:evo?55:45,rate:evo?0.24:0.28,evo:!!evo});
   spawnParticles(cp[0],cp[1],0.4,14,"#ffb84d");
 }
 function updateTurrets(dt){
@@ -6243,14 +6600,23 @@ function updateTurrets(dt){
     if(best){
       t.angle=Math.atan2(best.y-t.y,best.x-t.x);
       if(t.cd<=0){
-        t.cd=0.28;
+        t.cd=t.rate||0.28;
         var proj=project(t.x,t.y);
         if(proj&&G.tracers.length<42){
           G.tracers.push({sx:proj.sx,sy:proj.bottom-focal/proj.depth*0.3,
             ex:best.x,ey:best.y,ez:0.55*best.scale,life:0.07,maxLife:0.07,width:1.6});
         }
-        var dmg=45*(t.owner===(typeof NET!=="undefined"&&NET?NET.myId:null)?dmgMult():1); /* 炮台每發 45 */
+        var dmg=(t.dmg||45)*(t.owner===(typeof NET!=="undefined"&&NET?NET.myId:null)?dmgMult():1); /* 炮台每發 45（進化 55） */
         damageZombie(best,dmg,false,t.owner);
+        if(t.evo){ /* 機械大師：命中使周圍 1.5 格殭屍易傷 +15%（3 秒） */
+          G.zombies.forEach(function(oz){
+            if(oz.dying>0)return;
+            if(Math.hypot(oz.x-best.x,oz.y-best.y)<=1.5){
+              oz.vulnT=Math.max(oz.vulnT||0,3);
+              oz.vulnF=Math.max(oz.vulnT>0?(oz.vulnF||1):1,1.15);
+            }
+          });
+        }
         if(Math.hypot(t.x-G.px,t.y-G.py)<10)
           noiseBurst(0.05,0.10,3400,"lowpass",0,0.08,0);
       }
@@ -6272,22 +6638,25 @@ function blackHolePoint(x,y,angle){
   var cp=collideCircle(x+dx*d,y+dy*d,0.35);
   return {x:cp[0],y:cp[1]};
 }
-function spawnBlackHole(x,y,ownerId){
+function spawnBlackHole(x,y,ownerId,evo){
   if(!G.blackHoles)G.blackHoles=[];
   var mine=G.blackHoles.filter(function(b){return b.owner===ownerId;});
   if(mine.length>=2)G.blackHoles.splice(G.blackHoles.indexOf(mine[0]),1);
-  G.blackHoles.push({x:x,y:y,t:0,dur:BH_DUR,tick:0,owner:ownerId,spin:Math.random()*6.28});
+  G.blackHoles.push({x:x,y:y,t:0,dur:evo?BH_EVO_DUR:BH_DUR,tick:0,owner:ownerId,
+    radius:evo?BH_EVO_RADIUS:BH_RADIUS,dps:evo?BH_EVO_DPS:BH_DPS,evo:!!evo,
+    spin:Math.random()*6.28});
   spawnParticles(x,y,0.45,16,"#9d6bff");
-  addFloater(x,y,1.05,"黑洞奇點","#c9a6ff",17);
+  addFloater(x,y,1.05,evo?"奇點崩塌":"黑洞奇點","#c9a6ff",17);
 }
 /* guest 本地即時視覺（房主快照隨後接管同一位置，不等網路才出現） */
-function addRemoteBlackHoleVisual(x,y){
+function addRemoteBlackHoleVisual(x,y,evo){
   if(!G.remoteBlackHoles)G.remoteBlackHoles=[];
   for(var i=0;i<G.remoteBlackHoles.length;i++){
     var b=G.remoteBlackHoles[i];
     if(Math.hypot(b.x-x,b.y-y)<0.6){b.t=Math.min(b.t,0.05);return;}
   }
-  G.remoteBlackHoles.push({x:x,y:y,t:0,dur:BH_DUR,spin:Math.random()*6.28});
+  G.remoteBlackHoles.push({x:x,y:y,t:0,dur:evo?BH_EVO_DUR:BH_DUR,
+    radius:evo?BH_EVO_RADIUS:BH_RADIUS,spin:Math.random()*6.28});
   if(G.remoteBlackHoles.length>4)G.remoteBlackHoles.shift();
 }
 /* 房主/單機權威模擬：吸力（越近越強）+ 持續傷害；Boss/坦克大幅抗吸但照樣受傷 */
@@ -6299,13 +6668,14 @@ function updateBlackHoles(dt){
     if(bh.t>=bh.dur){G.blackHoles.splice(bi,1);continue;}
     var doDmg=bh.tick<=0;
     if(doDmg)bh.tick+=0.2; /* 累加而非重置，5 秒共 25 跳 × 5 點 = 125 點 */
+    var bhRad=bh.radius||BH_RADIUS;
     G.zombies.slice().forEach(function(z){
       if(z.dying>0)return;
       var dx=bh.x-z.x,dy=bh.y-z.y,d=Math.hypot(dx,dy);
-      if(d>BH_RADIUS)return;
+      if(d>bhRad)return;
       z.gravT=0.25; /* 被吸住：移動大減、無法攻擊（AI 端判定） */
       var resist=z.type==="rageBoss"?0.04:(z.type==="boss"?0.06:(z.type==="tank"?0.13:(z.type==="brute"?0.55:1)));
-      var pull=(1.5+3.4*(1-d/BH_RADIUS))*resist; /* 格/秒，越靠近中心吸力越強 */
+      var pull=(1.5+3.4*(1-d/bhRad))*resist; /* 格/秒，越靠近中心吸力越強 */
       if(d>0.12){
         var step=Math.min(pull*dt,d*0.92);
         var swirl=step*0.30; /* 切線漩渦分量，殭屍繞著中心被捲入 */
@@ -6313,7 +6683,7 @@ function updateBlackHoles(dt){
         displaceZombie(z,dx/d*step-dy/d*swirl,dy/d*step+dx/d*swirl);
         z.face=Math.atan2(dy,dx);
       }
-      if(doDmg)damageZombie(z,BH_DPS*0.2,false,bh.owner); /* 每跳 5 點整數傷害 */
+      if(doDmg)damageZombie(z,(bh.dps||BH_DPS)*0.2,false,bh.owner); /* 每跳整數傷害（進化每秒 65） */
     });
   }
 }
@@ -6330,7 +6700,7 @@ function tickBlackHoleFx(dt){
   list.forEach(function(bh){
     if(G.particles.length>165)return;
     if(Math.random()>dt*46)return;
-    var a=Math.random()*6.283,r=BH_RADIUS*(0.45+Math.random()*0.55);
+    var a=Math.random()*6.283,r=(bh.radius||BH_RADIUS)*(0.45+Math.random()*0.55);
     var px=bh.x+Math.cos(a)*r,py=bh.y+Math.sin(a)*r;
     if(isWall(px,py))return;
     var pull=1.6+Math.random()*1.4;
@@ -6364,30 +6734,35 @@ function assassinDashDamage(x1,y1,x2,y2,ownerId,dmg){
 }
 function applySkillWorld(id,ownerId,x,y,angle,msg){
   /* 房主/單機判定世界效果（凍結、燃燒擊退、炮台、鷹眼緩速） */
+  var evo=!!(msg&&msg.evo);
   if(id==="frost"){
     G.zombies.slice().forEach(function(z){
       if(z.dying>0)return;
-      if(Math.hypot(z.x-x,z.y-y)<=4.5){
-        z.frozenT=Math.max(z.frozenT||0,z.type==="rageBoss"?1.0:(z.type==="boss"?1.25:2.5));
-        damageZombie(z,60,false,ownerId);
+      if(Math.hypot(z.x-x,z.y-y)<=(evo?5.5:4.5)){
+        z.frozenT=Math.max(z.frozenT||0,
+          z.type==="rageBoss"?(evo?1.3:1.0):(z.type==="boss"?(evo?1.6:1.25):(evo?3.2:2.5)));
+        if(evo)z.shatter=true; /* 絕對零度碎裂：凍結中受傷 +30% */
+        damageZombie(z,evo?90:60,false,ownerId);
       }
     });
   }else if(id==="flame"){
     G.zombies.slice().forEach(function(z){
       if(z.dying>0)return;
       var dx=z.x-x,dy=z.y-y,d=Math.hypot(dx,dy);
-      if(d<=3.8){
-        var push=1.15/Math.max(0.3,d);
-        /* 擊退 1.15 格分段滑動：撞牆停下/沿牆滑，不穿牆、不飛出場外 */
+      if(d<=(evo?4.6:3.8)){
+        var push=(evo?1.5:1.15)/Math.max(0.3,d);
+        /* 擊退分段滑動：撞牆停下/沿牆滑，不穿牆、不飛出場外 */
         displaceZombie(z,dx*push,dy*push);
-        z.burnT=Math.max(z.burnT||0,4);z.burnDps=32;z.burnOwner=ownerId;
-        damageZombie(z,70,false,ownerId);
+        z.burnT=Math.max(z.burnT||0,evo?5:4);
+        z.burnDps=evo?45:32;z.burnOwner=ownerId;
+        if(evo)z.burnSpread=true;
+        damageZombie(z,evo?90:70,false,ownerId);
       }
     });
   }else if(id==="engineer"){
-    spawnTurret(x,y,ownerId);
+    spawnTurret(x,y,ownerId,evo);
   }else if(id==="sniper"){
-    G.eagleSlowT=6;
+    G.eagleSlowT=evo?8:6;G.eagleSlowF=evo?0.65:0.75;
   }else if(id==="assassin"){
     /* guest 衝刺：房主依起訖點判定穿透傷害（舊版無起點則由終點回推 3.2 格） */
     var sx=(msg&&msg.sx!==undefined)?msg.sx:x-Math.cos(angle||0)*3.2;
@@ -6396,20 +6771,20 @@ function applySkillWorld(id,ownerId,x,y,angle,msg){
   }else if(id==="gravity"){
     /* 房主依施放者位置+朝向重算黑洞位置（不信任 guest 傳來的座標），並立刻同步 */
     var bp=blackHolePoint(x,y,angle||0);
-    spawnBlackHole(bp.x,bp.y,ownerId);
+    spawnBlackHole(bp.x,bp.y,ownerId,evo);
     if(typeof NET!=="undefined"&&NET&&NET.mode==="host"&&NET.started)NET.sendSnapshot(true);
   }
 }
 function gamblerWheel(){
-  var r=Math.random(),msg="";
-  if(r<0.20){G.coins+=300;G.earned+=300;msg="幸運輪盤：+300 金幣！";coinBump();}
-  else if(r<0.40){G.hp=Math.min(G.maxHp,G.hp+50);msg="幸運輪盤：回復 50 生命！";}
-  else if(r<0.58){G.rateBuffT=8;msg="幸運輪盤：射速大增 8 秒！";}
-  else if(r<0.72){G.shieldT=5;G.shieldHp=30;msg="幸運輪盤：獲得護罩！";}
-  else if(r<0.84){G.skillCd=0;msg="幸運輪盤：技能冷卻重置！";}
-  else if(r<0.93){G.coins+=150;G.earned+=150;G.hp=Math.min(G.maxHp,G.hp+25);msg="幸運輪盤：+150 金幣、回復 25！";coinBump();}
-  else if(r<0.97){var lose=Math.min(G.coins,100);G.coins-=lose;msg="幸運輪盤：倒楣！損失 "+lose+" 金幣";}
-  else{G.jamT=1.2;msg="幸運輪盤：倒楣！槍械卡彈了";}
+  var r=Math.random(),msg="",evo=isEvo(),wheel=evo?"大獎輪盤":"幸運輪盤";
+  if(r<0.20){var c1=evo?400:300;G.coins+=c1;G.earned+=c1;msg=wheel+"：+"+c1+" 金幣！";coinBump();}
+  else if(r<0.40){var h1=evo?70:50;G.hp=Math.min(G.maxHp,G.hp+h1);msg=wheel+"：回復 "+h1+" 生命！";}
+  else if(r<0.58){G.rateBuffT=evo?10:8;msg=wheel+"：射速 +50% 持續 "+G.rateBuffT+" 秒！";}
+  else if(r<0.72){G.shieldT=holyDur(evo);G.shieldKind="luck";msg=wheel+"：獲得護罩（"+G.shieldT+" 秒減傷 80%）！";updateShieldUi();}
+  else if(r<0.84){G.skillCd=0;msg=wheel+"：技能冷卻重置！";}
+  else if(r<0.93){var c2=evo?200:150,h2=evo?35:25;G.coins+=c2;G.earned+=c2;G.hp=Math.min(G.maxHp,G.hp+h2);msg=wheel+"：+"+c2+" 金幣、回復 "+h2+"！";coinBump();}
+  else if(r<0.97){var lose=Math.min(G.coins,evo?50:100);G.coins-=lose;msg=wheel+"：倒楣！損失 "+lose+" 金幣";}
+  else{G.jamT=evo?0.8:1.2;msg=wheel+"：倒楣！槍械卡彈了";}
   toast(msg,3400);
   addFloater(G.px,G.py,1.15,msg,"#ff6bd5",16);
 }
@@ -6422,53 +6797,67 @@ function castSkill(){
   if(nowMs-lastSkillCastAt<300)return; /* 防觸控+click 重複觸發 */
   if(G.skillCd>0){SFX.deny();vibrate(18);return;}
   lastSkillCastAt=nowMs;
-  var cd=c.cd*(isCls("gravity")?0.8:1); /* 引力術士被動冷卻 -20%（30→24 秒） */
+  var cd=c.cd*(isCls("gravity")?(isEvo()?0.7:0.8):1); /* 引力術士被動冷卻 -20%（進化 -30%，30→21 秒） */
   G.skillCd=cd;G.skillCdMax=cd;
   SFX.skill(c.id);vibrate(24);
   var bhPoint=(c.id==="gravity")?blackHolePoint(G.px,G.py,G.angle):null;
   var dashFrom=null;
-  if(bhPoint)addFxRing(bhPoint.x,bhPoint.y,BH_RADIUS,c.color);
-  else addFxRing(G.px,G.py,c.id==="frost"?4.5:(c.id==="flame"?3.8:2.6),c.color);
+  if(bhPoint)addFxRing(bhPoint.x,bhPoint.y,isEvo()?BH_EVO_RADIUS:BH_RADIUS,c.color);
+  else addFxRing(G.px,G.py,
+    c.id==="frost"?(isEvo()?5.5:4.5):
+    c.id==="guardian"?holyRadius(isEvo()):
+    c.id==="flame"?(isEvo()?4.6:3.8):2.6,c.color);
   var isGuest=(typeof NET!=="undefined"&&NET&&NET.mode==="guest");
   switch(c.id){
-    case "medic":
-      if(!G.downed)G.hp=Math.min(G.maxHp,G.hp+45);
-      addFloater(G.px,G.py,1.1,"+45 緊急治療","#37d67a",17);
+    case "medic": /* 只回復生命，不解除灼燒/冰凍（淨化只有守護者聖光護罩） */
+      if(!G.downed)G.hp=Math.min(G.maxHp,G.hp+(isEvo()?70:45));
+      if(isEvo())G.hasteT=4; /* 振奮移速 +15% */
+      addFloater(G.px,G.py,1.1,"+"+(isEvo()?70:45)+" "+c.activeName,"#37d67a",17);
       break;
-    case "sniper":G.eagleT=6;if(!isGuest)applySkillWorld("sniper",NET?NET.myId:null,G.px,G.py);break;
-    case "engineer":if(!isGuest)applySkillWorld("engineer",NET?NET.myId:null,G.px,G.py);break;
+    case "sniper":G.eagleT=isEvo()?8:6;
+      if(!isGuest)applySkillWorld("sniper",NET?NET.myId:null,G.px,G.py,0,{evo:isEvo()});break;
+    case "engineer":if(!isGuest)applySkillWorld("engineer",NET?NET.myId:null,G.px,G.py,0,{evo:isEvo()});break;
     case "berserker":
-      G.rageT=6;G.berserkStacks=Math.min(10,G.berserkStacks+3);G.berserkT=6;
+      G.rageT=isEvo()?8:6;
+      G.berserkStacks=Math.min(isEvo()?12:10,G.berserkStacks+3);
+      G.berserkT=Math.max(G.berserkT,isEvo()?8:6);
       break;
-    case "frost":if(!isGuest)applySkillWorld("frost",NET?NET.myId:null,G.px,G.py);break;
-    case "flame":if(!isGuest)applySkillWorld("flame",NET?NET.myId:null,G.px,G.py);break;
+    case "frost":if(!isGuest)applySkillWorld("frost",NET?NET.myId:null,G.px,G.py,0,{evo:isEvo()});break;
+    case "flame":if(!isGuest)applySkillWorld("flame",NET?NET.myId:null,G.px,G.py,0,{evo:isEvo()});break;
     case "assassin":{
+      G.assassinCdCut=0;
       var dx=Math.cos(G.angle),dy=Math.sin(G.angle);
-      dashFrom={x:G.px,y:G.py,dmg:Math.round(120*dmgMult())};
+      dashFrom={x:G.px,y:G.py,dmg:Math.round((isEvo()?180:120)*dmgMult())};
       for(var i=0;i<10;i++){
         var np=moveCircle(G.px,G.py,dx*0.32,dy*0.32,0.32);
         if(Math.hypot(np[0]-G.px,np[1]-G.py)<0.05)break;
         G.px=np[0];G.py=np[1];
       }
-      G.invisT=3;
-      G.critReady=true; /* 被動：衝刺/隱身後第一擊必定暴擊 2.5 倍 */
-      addFloater(G.px,G.py,1.15,"☾ 必暴擊就緒","#c9a6ff",16);
+      G.invisT=isEvo()?4:3;
+      G.critReady=true; /* 被動：衝刺/隱身後第一擊必定暴擊（進化 3.2 倍） */
+      addFloater(G.px,G.py,1.15,"☾ 必暴擊就緒 ×"+(isEvo()?"3.2":"2.5"),"#c9a6ff",16);
       spawnParticles(G.px,G.py,0.6,16,"#b18cff");
       /* 單機/房主本地判定穿透傷害；guest 由房主依起訖點判定 */
       if(!isGuest)assassinDashDamage(dashFrom.x,dashFrom.y,G.px,G.py,
         NET?NET.myId:null,dashFrom.dmg);
       break;
     }
-    case "guardian":G.shieldT=5;G.shieldHp=30;break;
+    case "guardian":{
+      G.shieldT=holyDur(isEvo());G.shieldKind="holy";G.shieldHp=shieldMax();
+      var cleansedSelf=cleanseSpellEffects(); /* 解除自己的灼燒與冰凍減速 */
+      hostClearSpellFlags(G.px,G.py,holyRadius(isEvo())); /* 房主同步清除範圍內全員狀態旗標 */
+      addFloater(G.px,G.py,1.1,c.activeName+" 減傷80%"+(cleansedSelf?"・已淨化":""),"#ffd76a",17);
+      break;
+    }
     case "gambler":gamblerWheel();break;
     case "gravity":
       /* guest 先放本地視覺，房主判定吸力/傷害後由快照同步接管 */
-      if(isGuest)addRemoteBlackHoleVisual(bhPoint.x,bhPoint.y);
-      else spawnBlackHole(bhPoint.x,bhPoint.y,NET?NET.myId:null);
+      if(isGuest)addRemoteBlackHoleVisual(bhPoint.x,bhPoint.y,isEvo());
+      else spawnBlackHole(bhPoint.x,bhPoint.y,NET?NET.myId:null,isEvo());
       break;
   }
   if(typeof NET!=="undefined"&&NET&&NET.mode!=="solo"&&NET.started){
-    NET.send({t:"skill",cls:c.id,x:+G.px.toFixed(2),y:+G.py.toFixed(2),
+    NET.send({t:"skill",cls:c.id,evo:isEvo()?1:undefined,x:+G.px.toFixed(2),y:+G.py.toFixed(2),
       a:+G.angle.toFixed(3),
       sx:dashFrom?+dashFrom.x.toFixed(2):undefined,
       sy:dashFrom?+dashFrom.y.toFixed(2):undefined,
@@ -6477,40 +6866,50 @@ function castSkill(){
       by:bhPoint?+bhPoint.y.toFixed(2):undefined},1);
     NET.sendState(true);
   }
-  updateHUD();refreshSkillBtn();
+  updateHUD();refreshSkillBtn();updateShieldUi();
 }
 function onSkillMsg(msg){
   var clsId=normClsId(msg.cls); /* 舊版 chrono 訊息對應引力術士 */
   var c=classById(clsId);
   if(!c)return;
   var pl=(typeof NET!=="undefined"&&NET)?NET.players[msg.from]:null;
-  if(pl)pl.cls=clsId;
+  if(pl){pl.cls=clsId;pl.evo=!!msg.evo;}
+  var evo=!!msg.evo;
   var x=(msg.x!==undefined?msg.x:(pl?pl.x:G.px));
   var y=(msg.y!==undefined?msg.y:(pl?pl.y:G.py));
   var dist=Math.hypot(x-G.px,y-G.py);
   if(clsId==="gravity"){
     var bp=(msg.bx!==undefined&&msg.by!==undefined)?{x:msg.bx,y:msg.by}
       :blackHolePoint(x,y,msg.a||0);
-    addFxRing(bp.x,bp.y,BH_RADIUS,c.color);
+    addFxRing(bp.x,bp.y,evo?BH_EVO_RADIUS:BH_RADIUS,c.color);
     /* 隊友（含 guest）立刻看到黑洞視覺；房主端由權威黑洞繪製，不重複 */
     if(!(typeof NET!=="undefined"&&NET&&NET.mode==="host"))
-      addRemoteBlackHoleVisual(bp.x,bp.y);
+      addRemoteBlackHoleVisual(bp.x,bp.y,evo);
   }else{
-    addFxRing(x,y,clsId==="frost"?4.5:(clsId==="flame"?3.8:2.6),c.color);
+    addFxRing(x,y,
+      clsId==="frost"?(evo?5.5:4.5):
+      clsId==="guardian"?holyRadius(evo):
+      clsId==="flame"?(evo?4.6:3.8):2.6,c.color);
   }
   if(dist<13)SFX.skill(clsId);
   if(clsId==="assassin"&&msg.sx!==undefined)
     for(var dpi=0;dpi<=6;dpi++)
       spawnParticles(msg.sx+(x-msg.sx)*dpi/6,msg.sy+(y-msg.sy)*dpi/6,0.6,3,"#b18cff");
   /* 光環型技能：範圍內的隊友（我）一起受益 */
-  if(clsId==="medic"&&dist<=5&&!G.downed){
-    G.hp=Math.min(G.maxHp,G.hp+30);
-    addFloater(G.px,G.py,1.1,"+30 醫療兵治療","#37d67a",16);
+  if(clsId==="medic"&&dist<=(evo?6:5)&&!G.downed){ /* 只回血，不解除灼燒/冰凍 */
+    G.hp=Math.min(G.maxHp,G.hp+(evo?50:30));
+    if(evo)G.hasteT=4; /* 振奮移速 +15% */
+    addFloater(G.px,G.py,1.1,"+"+(evo?50:30)+" "+(evo?"戰地醫官":"醫療兵")+"治療","#37d67a",16);
     updateHUD();
   }
-  if(clsId==="guardian"&&dist<=4.5){
-    G.shieldT=5;
-    addFloater(G.px,G.py,1.1,"聖光護罩","#ffd76a",16);
+  if(clsId==="guardian"){
+    hostClearSpellFlags(x,y,holyRadius(evo)); /* 房主：範圍內全員灼燒/減速旗標同步清除 */
+    if(dist<=holyRadius(evo)&&!G.downed){
+      G.shieldT=holyDur(evo);G.shieldKind="holy";
+      var cleansedMe=cleanseSpellEffects(); /* 解除自己的灼燒與冰凍減速 */
+      addFloater(G.px,G.py,1.1,(evo?"聖光壁壘":"聖光護罩")+" 減傷80%"+(cleansedMe?"・已淨化":""),"#ffd76a",16);
+      updateHUD();updateShieldUi();
+    }
   }
   /* 房主判定世界效果（guest 施放的凍結/燃燒/炮台/鷹眼緩速/黑洞） */
   if(typeof NET!=="undefined"&&NET&&NET.mode==="host")
@@ -6519,7 +6918,8 @@ function onSkillMsg(msg){
 bindTouchBtn("skillBtn","skill",function(){vibrate(14);castSkill();});
 $("skillBtn").addEventListener("click",function(){castSkill();});
 /* 除錯/驗證用（主控台可呼叫，方便測試職業與寶箱流程） */
-window.__ZOMBIE_DEBUG__={classes:CLASSES,version:UPDATE,sfx:SFX,ztypes:ZTYPES,
+window.__ZOMBIE_DEBUG__={classes:CLASSES,evolutions:EVOLUTIONS,classDef:classDef,isEvo:isEvo,
+  version:UPDATE,sfx:SFX,ztypes:ZTYPES,
   music:MUSIC,updateMenuMusic:updateMenuMusic,titleBoom:titleBoom,unlockAudio:unlockAudio,
   waveComposition:waveComposition,triggerRageAura:triggerRageAura,
   getG:function(){return G;},startWave:startWave,spawnZombie:spawnZombie,
@@ -6533,7 +6933,9 @@ window.__ZOMBIE_DEBUG__={classes:CLASSES,version:UPDATE,sfx:SFX,ztypes:ZTYPES,
   collideCircle:collideCircle,moveCircle:moveCircle,displaceZombie:displaceZombie,
   guardBounds:guardBounds,isLegalPos:isLegalPos,nearestLegalPos:nearestLegalPos,
   wallHeight:wallHeight,castRayAll:castRayAll,applySkillWorld:applySkillWorld,wallClipY:wallClipY,
-  tickClass:tickClass,renderClassGuide:function(){return renderClassGuide();},
+  tickClass:tickClass,cleanseSpellEffects:cleanseSpellEffects,updateShieldUi:updateShieldUi,
+  gamblerDamageMult:gamblerDamageMult,gamblerWheel:gamblerWheel,buffLineText:buffLineText,onSkillMsg:onSkillMsg,
+  renderClassGuide:function(){return renderClassGuide();},
   getDepthBuf:function(){return depthBuf;},
   setDepthBuf:function(b,w){depthBuf=b;stripW=w;}};
 
@@ -6581,7 +6983,7 @@ function startMultiplayerGame(order){
   shopOpen=false;pauseOpen=false;
   NET.started=true;
   NET.roster().forEach(function(pl){
-    pl.kills=0;pl.downed=false;pl.hp=100;pl.maxHp=100;pl.cls=null;pl.invis=false;
+    pl.kills=0;pl.downed=false;pl.hp=100;pl.maxHp=100;pl.cls=null;pl.evo=false;pl.invis=false;
     var oo=offs[Math.max(0,(order||[]).indexOf(pl.id))%4];
     pl.x=pl.tx=10.5+oo[0];pl.y=pl.ty=13.6+oo[1];
     pl.angle=pl.tangle=-Math.PI/2;pl.buf=[];
@@ -8117,7 +8519,8 @@ var NET={
     /* name 帶原始主張暱稱＋簽名，讓收到 roster 的隊友能自行驗簽；
        驗不過的隊友端會顯示「倖存者」非金色。 */
     return {id:p.id,name:p.rawName||p.name,host:!!p.host,vip:!!p.vip,
-      sig:p.vipSig||"",sigTs:p.vipTs||0,vc:p.vc||0,cls:p.cls||undefined};
+      sig:p.vipSig||"",sigTs:p.vipTs||0,vc:p.vc||0,cls:p.cls||undefined,
+      evo:p.evo?1:undefined};
   },
   publishHostIdentity:function(){
     if(this.mode!=="host"||!this.client||!this.client.connected||!this.base)return;
@@ -8145,12 +8548,12 @@ var NET={
     me.hp=Math.round(G.hp);me.maxHp=G.maxHp;me.gun=G.cur;me.kills=G.kills;
     me.downed=!!G.downed;me.lastSeen=performance.now();me.offline=false;
     me.ads=G.adsT>0.5;me.reloading=G.reloading>0;
-    me.cls=G.cls;me.invis=G.invisT>0;
+    me.cls=G.cls;me.evo=!!G.evolved;me.invis=G.invisT>0;
     var now=performance.now();
     /* 瘦身：身分欄位（暱稱/簽名/職業，舊版每包都帶 ~150B）只在變更或
        每 2.5 秒心跳時帶；平常只送位置等即時欄位＋寄送時間 ht＋序號 sq。
        舊版收端對缺欄位都有守衛（name/vip/cls undefined 不覆寫）。 */
-    var fullSig=myName()+"|"+(amVip()?1:0)+"|"+identity.sig+"|"+(G.cls||"")+"|"+this.mode;
+    var fullSig=myName()+"|"+(amVip()?1:0)+"|"+identity.sig+"|"+(G.cls||"")+(G.evolved?"+evo":"")+"|"+this.mode;
     var full=!!force||fullSig!==this._fullStateSig||now-this._fullStateAt>=2500;
     var obj={t:"state",x:+G.px.toFixed(2),y:+G.py.toFixed(2),a:+G.angle.toFixed(3),
       hp:me.hp,maxHp:me.maxHp,gun:G.cur,kills:G.kills,downed:me.downed,
@@ -8162,7 +8565,7 @@ var NET={
     if(full){
       obj.name=me.name;obj.vip=amVip();obj.sig=identity.sig;obj.sigTs=identity.sigTs;
       obj.vc=UPDATE.versionCode;obj.host=this.mode==="host";obj.started=this.started;
-      obj.cls=G.cls||undefined;
+      obj.cls=G.cls||undefined;obj.evo=G.evolved?1:undefined;
       this._fullStateAt=now;this._fullStateSig=fullSig;
     }
     /* guest→房主優先走 WebRTC 直連；隊友位置由房主 snapshot 的 players
@@ -8194,7 +8597,7 @@ var NET={
     var zs=G.zombies.map(function(z){
       if(z.dying<=0)remain++;
       var flags=(z.frozenT>0?1:0)|(z.burnT>0?2:0)|(z.slowT>0?4:0)|((z.gravT>0||z.gravSlow)?8:0)|
-        ((z.rageFxT>0)?16:0);
+        ((z.rageFxT>0)?16:0)|((z.vulnT>0)?32:0);
       return [z.id,z.type,+z.x.toFixed(2),+z.y.toFixed(2),
         Math.max(0,Math.round(z.hp)),Math.round(z.maxHp),z.dying>0?1:0,
         +(z.face||0).toFixed(2),flags,
@@ -8209,12 +8612,14 @@ var NET={
       if(p.id===self.myId)
         return [p.id,+G.px.toFixed(2),+G.py.toFixed(2),+G.angle.toFixed(3),
           Math.round(G.hp),G.maxHp,G.downed?1:0,G.cur,G.invisT>0?1:0,G.cls||"",
-          G.adsT>0.5?1:0,G.reloading>0?1:0,(G.burnT>0)?1:0,(G.slowT>0)?1:0];
+          G.adsT>0.5?1:0,G.reloading>0?1:0,(G.burnT>0)?1:0,(G.slowT>0)?1:0,
+          G.evolved?1:0];
       return [p.id,+(p.tx||p.x).toFixed(2),+(p.ty||p.y).toFixed(2),+(p.tangle||0).toFixed(3),
         Math.round(p.hp||0),p.maxHp||100,p.downed?1:0,p.gun||"pistol",p.invis?1:0,p.cls||"",
         p.ads?1:0,p.reloading?1:0,
         (self._burnUntil&&self._burnUntil[p.id]>Date.now())?1:0,
-        (self._slowUntil&&self._slowUntil[p.id]>Date.now())?1:0];
+        (self._slowUntil&&self._slowUntil[p.id]>Date.now())?1:0,
+        p.evo?1:0];
     });
     var obj={t:"snap",seq:++this._snapSeq,ht:Date.now(),
       wave:Math.max(1,G.wave),state:G.state,
@@ -8235,7 +8640,7 @@ var NET={
     if(turrets.length||this._hadTurrets){obj.turrets=turrets;this._hadTurrets=turrets.length>0;}
     var blackholes=(G.blackHoles||[]).map(function(b){
       return [+b.x.toFixed(2),+b.y.toFixed(2),
-        Math.max(0,Math.round((b.dur-b.t)*10)/10)];
+        Math.max(0,Math.round((b.dur-b.t)*10)/10),b.radius||BH_RADIUS];
     });
     if(blackholes.length||this._hadBh){obj.blackholes=blackholes;this._hadBh=blackholes.length>0;}
     var bossShots=(G.bossShots||[]).map(function(sh){
@@ -8418,7 +8823,7 @@ var NET={
     pill.classList.remove("hidden");
     pill.textContent="房間 "+this.code+"・"+this.playerCount()+" 人"+(this.mode==="host"?"・房主":"");
     var sig=this.roster().map(function(p){
-      return p.id+":"+p.name+":"+(p.vip?1:0)+(p.vipVerified?1:0)+":"+(p.cls||"")+":"+Math.round(p.hp||0)+"/"+(p.maxHp||100)+":"+(p.downed?1:0)+":"+(p.offline?1:0);
+      return p.id+":"+p.name+":"+(p.vip?1:0)+(p.vipVerified?1:0)+":"+(p.cls||"")+(p.evo?"+":"")+":"+Math.round(p.hp||0)+"/"+(p.maxHp||100)+":"+(p.downed?1:0)+":"+(p.offline?1:0);
     }).join(",");
     if(sig===this._teamSig)return;
     this._teamSig=sig;
@@ -8429,11 +8834,12 @@ var NET={
       d.className="mate"+(p.downed?" down":"");
       var nm=document.createElement("div");nm.className="nm";
       var nameSpan=document.createElement("span");
-      var pCls=classById(p.cls);
+      var pCls=classDef(p.cls,p.evo);
+      var pTag=pCls?(pCls.icon+(pCls.evolved?"✦":"")+" "+pCls.name+"・"):"";
       if(isVipIdentity(p.name,p.vip,p)){
         nameSpan.className="vipName";
-        nameSpan.textContent="♛ "+(pCls?pCls.icon+" ":"")+p.name;
-      }else nameSpan.textContent=(pCls?pCls.icon+" ":"")+p.name;
+        nameSpan.textContent="♛ "+pTag+p.name;
+      }else nameSpan.textContent=pTag+p.name;
       nm.appendChild(nameSpan);
       if(p.downed)nm.appendChild(document.createTextNode("・倒地"));
       var bar=document.createElement("div");bar.className="bar";
@@ -8445,7 +8851,7 @@ var NET={
   renderLobby:function(){
     $("lobbyCode").textContent=this.code||"------";
     var sig=this.code+"|"+this.mode+"|"+this.roster().map(function(p){
-      return p.id+":"+p.name+":"+(p.host?1:0)+":"+(p.vip?1:0)+(p.vipVerified?1:0)+":"+(p.cls||"");}).join(",");
+      return p.id+":"+p.name+":"+(p.host?1:0)+":"+(p.vip?1:0)+(p.vipVerified?1:0)+":"+(p.cls||"")+(p.evo?"+":"");}).join(",");
     if(sig===this._lobbySig){this.syncHud();return;} // 心跳不重建名單，避免閃爍
     this._lobbySig=sig;
     var list=$("playerList");list.innerHTML="";
@@ -8454,11 +8860,12 @@ var NET={
       var li=document.createElement("li");
       var dot=document.createElement("span");dot.className="dot";
       var nm=document.createElement("span");
-      var lCls=classById(p.cls);
+      var lCls=classDef(p.cls,p.evo);
+      var lTag=lCls?(lCls.icon+(lCls.evolved?"✦":"")+" "+lCls.name+"・"):"";
       if(isVipIdentity(p.name,p.vip,p)){
         nm.className="vipName";
-        nm.textContent="♛ "+(lCls?lCls.icon+" ":"")+p.name;
-      }else nm.textContent=(lCls?lCls.icon+" ":"")+p.name;
+        nm.textContent="♛ "+lTag+p.name;
+      }else nm.textContent=lTag+p.name;
       li.appendChild(dot);li.appendChild(nm);
       if(isVipIdentity(p.name,p.vip,p)){
         var vb=document.createElement("span");vb.className="badge vip";
@@ -8644,7 +9051,7 @@ var NET={
     newGame();hideChestUi();resetInputs();shopOpen=false;pauseOpen=false;
     show("over",false);show("hud",false);show("sysBtns",false);
     show("pause",false);show("shop",false);
-    this.roster().forEach(function(p){p.kills=0;p.downed=false;p.hp=100;p.cls=null;p.invis=false;});
+    this.roster().forEach(function(p){p.kills=0;p.downed=false;p.hp=100;p.cls=null;p.evo=false;p.invis=false;});
     showScreen("lobby");this.renderLobby();this.sendState(true);updateMenuMusic();
     if(this.mode==="host")this.sendRoster();
   },
@@ -8722,6 +9129,7 @@ var NET={
             :self.ensurePlayer(p.id,p.name,p.host,p.vip,{sig:p.sig,sigTs:p.sigTs},p.vc);
           pl.lastSeen=now;
           if(p.cls!==undefined)pl.cls=normClsId(p.cls);
+          pl.evo=!!p.evo;
           if(p.host)self.hostId=p.id;
         });
         this.ensurePlayer(this.myId,myName(),false,amVip(),myIdentity(this.code),UPDATE.versionCode).lastSeen=now;
@@ -8748,6 +9156,7 @@ var NET={
             ?self.ensurePlayer(p.id,myName(),p.host,amVip(),myIdentity(self.code),UPDATE.versionCode)
             :self.ensurePlayer(p.id,p.name,p.host,p.vip,{sig:p.sig,sigTs:p.sigTs},p.vc);
           if(p.cls!==undefined)pl.cls=normClsId(p.cls);
+          pl.evo=!!p.evo;
           if(p.host)self.hostId=p.id;
         });
         this.order=(msg.players||[]).map(function(p){return p.id;});
@@ -8776,7 +9185,7 @@ var NET={
         pl2.hp=msg.hp;pl2.maxHp=msg.maxHp;pl2.gun=msg.gun;
         pl2.ads=!!msg.ads;pl2.reloading=!!msg.rel;
         pl2.kills=msg.kills||0;pl2.downed=!!msg.downed;
-        if(msg.cls!==undefined)pl2.cls=normClsId(msg.cls);
+        if(msg.cls!==undefined){pl2.cls=normClsId(msg.cls);pl2.evo=!!msg.evo;}
         pl2.invis=!!msg.inv;
         pl2.lastSeen=now;pl2.offline=false;
         if(msg.host)this.hostId=msg.from;
@@ -8818,7 +9227,7 @@ var NET={
           if(G.zombies[i].id===msg.zid&&G.zombies[i].dying<=0){z=G.zombies[i];break;}
         if(z){
           damageZombie(z,Math.max(0,Math.min(800,+msg.dmg||0)),!!msg.crit||!!msg.ck,msg.from,msg.ck?"暴擊!":null);
-          applyHitFxHost(z,msg.cls,msg.from);
+          applyHitFxHost(z,msg.cls,msg.from,!!msg.evo);
         }
         break;
       case "kill":
@@ -8826,10 +9235,14 @@ var NET={
         G.kills++;
         if(this.players[this.myId])this.players[this.myId].kills=G.kills;
         var gain=Math.round((msg.reward||0)*moneyMult());
-        if(isCls("gambler")&&Math.random()<0.35)gain+=Math.round(25*moneyMult());
+        if(isCls("gambler")&&Math.random()<(isEvo()?0.45:0.35))gain+=Math.round((isEvo()?40:25)*moneyMult());
         if(isCls("berserker")){
-          G.berserkStacks=Math.min(10,G.berserkStacks+1);G.berserkT=6;
-          if(!G.downed)G.hp=Math.min(G.maxHp,G.hp+5);
+          G.berserkStacks=Math.min(isEvo()?12:10,G.berserkStacks+1);G.berserkT=isEvo()?7:6;
+          if(!G.downed)G.hp=Math.min(G.maxHp,G.hp+(isEvo()?7:5));
+        }
+        if(isCls("assassin")&&isEvo()&&G.skillCd>0&&(G.assassinCdCut||0)<6){
+          var cut2=Math.min(3,6-(G.assassinCdCut||0),G.skillCd);
+          G.skillCd-=cut2;G.assassinCdCut=(G.assassinCdCut||0)+cut2;
         }
         G.coins+=gain;G.earned+=gain;
         addFloater(msg.x||G.px,msg.y||G.py,1.15,"+"+gain+" 金幣","#ffd76a",18);
@@ -8843,6 +9256,20 @@ var NET={
         break;
       case "hurt":
         if(msg.to===this.myId&&this.started)hurtPlayer(+msg.dmg||0);
+        break;
+      case "reflect": /* 聖盾守護者 guest 反傷：房主對其身邊最近殭屍判定 50 點 */
+        if(this.mode==="host"&&this.started){
+          var rp=this.players[msg.from];
+          if(rp){
+            var bestZ=null,bestD2=2.56;
+            G.zombies.forEach(function(rz){
+              if(rz.dying>0)return;
+              var dd=(rz.x-rp.x)*(rz.x-rp.x)+(rz.y-rp.y)*(rz.y-rp.y);
+              if(dd<bestD2){bestD2=dd;bestZ=rz;}
+            });
+            if(bestZ)damageZombie(bestZ,50,false,msg.from);
+          }
+        }
         break;
       case "burn": /* 狂暴王火焰彈灼燒（房主判定） */
         if(msg.to===this.myId&&this.started)applyBurn(+msg.dur||3);
@@ -8983,6 +9410,7 @@ var NET={
       if(flags&4)z.slowT=Math.max(z.slowT||0,0.35);
       if(flags&8)z.gravT=Math.max(z.gravT||0,0.35);
       if(flags&16)z.rageFxT=Math.max(z.rageFxT||0,0.4);
+      if(flags&32)z.vulnT=Math.max(z.vulnT||0,0.35);
       z.hopH=(a[9]||0)/100; /* 狗跳躍高度（舊版房主無此欄位 = 0） */
       z.castP=(a[11]||0)/100; /* 王蓄力前搖進度（舊版房主無此欄位 = 0） */
       var prevMeleeP=z.meleeP||0,prevMeleeKind=z.meleeKind||0;
@@ -9033,7 +9461,9 @@ var NET={
         var spin=Math.random()*6.28;
         for(var bi2=0;bi2<prevBh.length;bi2++)
           if(Math.hypot(prevBh[bi2].x-a[0],prevBh[bi2].y-a[1])<0.6){spin=prevBh[bi2].spin||spin;break;}
-        return {x:a[0],y:a[1],t:Math.max(0,BH_DUR-(a[2]||0)),dur:BH_DUR,spin:spin};
+        var bhDur=(a[3]&&a[3]>BH_RADIUS)?BH_EVO_DUR:BH_DUR;
+        return {x:a[0],y:a[1],t:Math.max(0,bhDur-(a[2]||0)),dur:bhDur,
+          radius:a[3]||BH_RADIUS,spin:spin};
       });
     }
     if(msg.players){
@@ -9051,6 +9481,7 @@ var NET={
         if(a[7])p.gun=a[7];
         p.invis=!!a[8];
         if(a[9])p.cls=normClsId(a[9]);
+        p.evo=!!a[14];
         p.ads=!!a[10];p.reloading=!!a[11];p.burn=!!a[12];p.slow=!!a[13]; /* 灼燒/減速旗標 */
         p.lastSeen=now;p.offline=false;p._snapAt=now;
         if(selfP.started&&p.downed&&!wasDown)
@@ -9208,20 +9639,32 @@ $("menuExtraBtn").addEventListener("click",function(){
 });
 /* ================= 職業圖鑑（主畫面職業介紹） =================
    直接讀 CLASSES 定義渲染，數值與遊戲內一致；開啟不開始遊戲、不連線。 */
+var guideTab="base";
 function renderClassGuide(){
   /* 「目前職業」只在本局進行中且玩家真的有職業時標示；
      回主菜單／重開遊戲／新的一局未抽職業前，一律不標示（不讀任何存檔）。 */
   var inGame=(typeof G!=="undefined"&&G&&
     (G.state==="playing"||G.state==="intermission"||G.state==="shop"||G.state==="pause"));
   var curId=inGame?normClsId(G.cls):null;
+  var curEvo=inGame&&!!G.evolved;
+  $("guideTabBase").className="tab"+(guideTab==="base"?" cur":"");
+  $("guideTabEvo").className="tab evoTab"+(guideTab==="evo"?" cur":"");
+  $("guideIntro").innerHTML=(guideTab==="evo")
+    ?"打敗<b>狂暴殭屍王</b>（第 20、40、60…波）掉落紫色的<b>一階進化寶箱</b>：把目前職業進化為一階版（新名稱＋✦標記），技能強化、冷卻縮短、缺點減輕，並各獲得一個<b>新機制</b>。<b>每場每位玩家限進化一次</b>；尚無職業時開啟進化寶箱，會先抽基礎職業再直接進化；已進化後再打狂暴王改掉一般職業抽獎箱，換職業會失去進化。主動技能手機點技能按鈕、電腦按 F 施放。"
+    :"打敗<b>第 10 波殭屍王</b>會掉落<b>職業抽獎箱</b>，開啟後隨機抽取 1 個職業；之後每再打敗一次普通殭屍王（第 30、50…波）可再抽一次換職業。每個職業都有被動效果、主動技能（手機點技能按鈕、電腦按 F 施放（空白鍵是跳躍））與一個缺點。打敗狂暴殭屍王（20、40…波）則是進化寶箱，見「一階進化」頁籤。";
   var html="";
-  CLASSES.forEach(function(c){
-    var cur=c.id===curId;
-    html+='<div class="guideCard'+(cur?" cur":"")+'" style="--cls-color:'+c.color+'">'
-      +'<div class="gcHead"><div class="gcIcon">'+c.icon+'</div>'
-      +'<div><div class="gcName">'+c.name+'</div>'
+  CLASSES.forEach(function(base){
+    var c=(guideTab==="evo")?classDef(base.id,true):base;
+    var cur=c.id===curId&&((guideTab==="evo")===curEvo);
+    var baseCur=guideTab==="base"&&c.id===curId&&curEvo;
+    html+='<div class="guideCard'+(guideTab==="evo"?" evo":"")+(cur?" cur":"")+'" style="--cls-color:'+c.color+'">'
+      +'<div class="gcHead"><div class="gcIcon">'+c.icon+(c.evolved?"✦":"")+'</div>'
+      +'<div><div class="gcName">'+c.name
+      +(c.evolved?' <span class="gcFrom">（'+base.name+'進化）</span>':"")
+      +'</div>'
       +'<div class="gcCd">主動技能冷卻 '+c.cd+' 秒</div></div>'
-      +(cur?'<span class="gcCur">目前職業</span>':"")
+      +(cur?'<span class="gcCur">目前職業'+(c.evolved?" ✦":"")+'</span>'
+        :(baseCur?'<span class="gcCur">已進化 ✦</span>':""))
       +'</div>'
       +'<div class="gcRow"><b>被動</b>　'+c.passive+'</div>'
       +'<div class="gcRow"><b>主動・'+c.activeName+'</b>　'+c.active+'</div>'
@@ -9230,6 +9673,12 @@ function renderClassGuide(){
   });
   $("classGuideGrid").innerHTML=html;
 }
+$("guideTabBase").addEventListener("click",function(){
+  audio();tone(660,0.06,"square",0.05,880);guideTab="base";renderClassGuide();
+});
+$("guideTabEvo").addEventListener("click",function(){
+  audio();tone(880,0.06,"square",0.05,1320);guideTab="evo";renderClassGuide();
+});
 function openClassGuide(){
   renderClassGuide();
   var el=$("classGuide");
@@ -9272,7 +9721,7 @@ var MONSTER_BOOK=[
  {type:"dog",wave:"第 15 波起（約佔每波 10–15%）",color:"#a9c184",
   ability:"體型小、四足<b>跳躍</b>前進撲咬，血量 <b>0.6x</b> 但咬人比普通殭屍痛，瞄準要跟著牠的跳躍高度。"},
  {type:"rageBoss",wave:"第 20 波（之後每 20 波取代殭屍王）",color:"#ff5340",
-  ability:"通體紅、火焰皇冠，血量 <b>98x</b>。左手紅色魔法球<b>三連發火焰彈</b>，每顆直傷 10% maxHp＋<b>灼燒</b>（火焰兵受到的灼燒傷害降低 20%）；右手劍招同殭屍王（豎劈 20%、橫掃 10%）。在場時每 20 秒<b>加速全體殭屍</b>（速度 +30%、傷害 +10%，可疊加），優先集火。"},
+  ability:"通體紅、火焰皇冠，血量 <b>98x</b>。左手紅色魔法球<b>三連發火焰彈</b>，每顆直傷 10% maxHp＋<b>灼燒</b>（火焰兵受到的灼燒傷害降低 20%）；右手劍招同殭屍王（豎劈 20%、橫掃 10%）。在場時每 20 秒<b>加速全體殭屍</b>（速度 +30%、傷害 +10%，可疊加），優先集火。打敗掉紫色的<b>一階進化寶箱</b>（每場每人限進化一次；已進化者改掉一般職業抽獎箱）。"},
  {type:"frost",wave:"第 25 波起（約佔每波 10%）",color:"#7ce7ff",
   ability:"冰藍皮膚、冰晶角，血量 <b>2.0x</b>。近戰命中附<b>減速</b>：移動速度 -35%＋開槍攻速 -10%，持續 2 秒（冰霜法師受到的移動減速效果降低 90%、免疫攻速降低）。"}
 ];

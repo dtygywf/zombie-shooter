@@ -1,7 +1,7 @@
 {
-  "version": "2.7.3",
-  "versionCode": 29,
+  "version": "2.8.0",
+  "versionCode": 31,
   "htmlUrl": "https://raw.githubusercontent.com/dtygywf/zombie-shooter/main/game.html",
-  "apkUrl": "https://github.com/dtygywf/zombie-shooter/releases/download/v2.7.3/zombie-shooter.apk",
-  "notes": "修復全新安裝冷啟動場景無法加載（首幀時間戳倒退導致主迴圈中斷）。"
+  "apkUrl": "https://github.com/dtygywf/zombie-shooter/releases/download/v2.8.0/zombie-shooter.apk",
+  "notes": "一階進化職業、進化寶箱、商店與職業介紹頁籤、護盾條下移。"
 }
