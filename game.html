@@ -14,7 +14,7 @@
    注入時會在新版 <head> 最前面塞入 __ZOMBIE_HOT_APPLIED__ 標記，
    被注入的新版開機時看到標記就不再重複注入，避免無限迴圈；
    下次冷啟動標記不存在，會再次套用已下載的熱更新。 */
-window.__ZOMBIE_BUILTIN_CODE__=31;
+window.__ZOMBIE_BUILTIN_CODE__=32;
 window.__ZOMBIE_HOT_KEY__="zombie-hot-update";
 window.__zombieHotValid=function(html){
   return typeof html==="string"&&html.length>20000&&
@@ -146,7 +146,10 @@ if(window.__ZOMBIE_HOT_APPLIED__){
   /* 職業抽獎 overlay */
   #chestOverlay{z-index:30;background:rgba(4,6,4,.72)}
   #chestOverlay .panel{text-align:center;width:min(620px,100%)}
-  .chestGraphic{width:150px;height:118px;margin:14px auto 6px;position:relative;
+  #chestTitle{margin:0;font-size:clamp(24px,6vw,34px);font-weight:900;color:#ffd76a;line-height:1.2;
+    position:relative;z-index:2}
+  #chestSub{text-align:center;margin-bottom:0;position:relative;z-index:2}
+  .chestGraphic{width:150px;height:118px;margin:20px auto 6px;position:relative;pointer-events:none;
     animation:chestDrop .7s cubic-bezier(.2,1.6,.3,1) both}
   @keyframes chestDrop{0%{transform:translateY(-130px) scale(.7);opacity:0}60%{opacity:1}100%{transform:translateY(0) scale(1);opacity:1}}
   .chestGraphic .lid{position:absolute;left:0;right:0;top:0;height:44px;border-radius:70px 70px 8px 8px;
@@ -206,8 +209,8 @@ if(window.__ZOMBIE_HOT_APPLIED__){
   .classCard .ccRow{font-size:14.5px;line-height:1.55;color:#d8ecdd;margin:6px 0}
   .classCard .ccRow b{color:#ffe9a8}
   .classCard .ccRow.bad b{color:#ffb3a7}
-  .chestBtnRow{display:flex;gap:10px;margin-top:12px}
-  .chestBtnRow .btn{flex:1}
+  .chestBtnRow{display:flex;gap:10px;margin-top:12px;position:relative;z-index:3}
+  .chestBtnRow .btn{flex:1;pointer-events:auto;touch-action:manipulation}
   /* 職業圖鑑（主畫面職業介紹） */
   #classGuide{z-index:30;background:rgba(3,7,6,.78)}
   #classGuide .panel{width:min(980px,100%)}
@@ -576,6 +579,27 @@ if(window.__ZOMBIE_HOT_APPLIED__){
     #over .panel,#pause .panel{width:min(560px,100%)}
     .resultGrid{margin:12px 0}
     .resultGrid .n{font-size:25px}
+    /* 寶箱彈窗在矮橫屏完整顯示：縮小標題/寶箱圖/結果卡，按鈕與技能說明不被裁切 */
+    #chestOverlay .panel{width:min(680px,100%);padding:10px 18px}
+    #chestTitle{font-size:clamp(20px,5.4vh,27px)}
+    #chestSub{font-size:13px;line-height:1.45;margin-top:4px}
+    .chestGraphic{width:118px;height:92px;margin:14px auto 2px}
+    .chestGraphic .lid{height:34px}
+    .chestGraphic .box{height:60px}
+    .chestGraphic .band{width:20px}
+    .chestGraphic .lock{top:30px;width:30px;height:30px;font-size:16px;line-height:28px}
+    .chestGlow{width:170px;height:170px}
+    .rouletteWrap{height:104px;margin:10px 0 4px}
+    .rouletteStrip{padding:9px 0}
+    .rouletteCard{height:86px}
+    .rouletteCard .rcIcon{font-size:30px}
+    .classCard{padding:10px 14px;margin:8px 0}
+    .classCard .ccHead{gap:10px;margin-bottom:6px}
+    .classCard .ccIcon{font-size:38px}
+    .classCard .ccName{font-size:23px}
+    .classCard .ccRow{font-size:13px;line-height:1.45;margin:4px 0}
+    .chestBtnRow{margin-top:8px}
+    .chestBtnRow .btn{min-height:44px;padding:9px 14px}
   }
   /* 桌面寬螢幕：HUD 貼邊、槍械欄置中下方 */
   @media (orientation:landscape) and (min-height:600px){
@@ -950,7 +974,7 @@ if(window.__ZOMBIE_HOT_APPLIED__){
           <p class="nameHint" id="nameHint" role="status"></p>
           <p class="fine" style="text-align:left;margin-top:6px">聯機支援 2–4 人合作打殭屍：開房後把邀請碼給朋友，對方在其他裝置輸入邀請碼即可加入同一房間。開遊戲會自動檢查 GitHub 上的新版本，有新版可在遊戲內直接下載套用，不用重裝。</p>
           <div class="versionRow">
-            <span id="versionTag">v2.8.0</span>
+            <span id="versionTag">v2.8.1</span>
             <button id="checkUpdateBtn" type="button">檢查更新</button>
             <span id="updateStatus" role="status"></span>
           </div>
@@ -1085,8 +1109,8 @@ if(window.__ZOMBIE_HOT_APPLIED__){
       </div>
       <p class="shopNote" id="shopNote"></p>
       <div class="tabs" role="tablist" aria-label="商店分類">
-        <button class="tab" id="tabUp" type="button" role="tab">提升</button>
         <button class="tab cur" id="tabGuns" type="button" role="tab">買槍</button>
+        <button class="tab" id="tabUp" type="button" role="tab">提升</button>
       </div>
       <div class="cards" id="shopCards"></div>
       <div class="shopFoot">
@@ -1147,8 +1171,8 @@ if(window.__ZOMBIE_HOT_APPLIED__){
   <!-- 職業抽獎箱 -->
   <div class="overlay hidden" id="chestOverlay" role="dialog" aria-modal="true" aria-labelledby="chestTitle">
     <div class="panel">
-      <h2 id="chestTitle" style="margin:0;font-size:clamp(24px,6vw,34px);font-weight:900;color:#ffd76a">殭屍王掉落了職業抽獎箱！</h2>
-      <p class="tagline" id="chestSub" style="text-align:center;margin-bottom:0">開啟寶箱，隨機抽取一個職業（被動＋主動技能＋一個缺點）。</p>
+      <h2 id="chestTitle">殭屍王掉落了職業抽獎箱！</h2>
+      <p class="tagline" id="chestSub">開啟寶箱，隨機抽取一個職業（被動＋主動技能＋一個缺點）。</p>
       <div id="chestStage">
         <div style="position:relative">
           <div class="chestGlow" id="chestGlow"></div>
@@ -1257,15 +1281,15 @@ window.__ZOMBIE_MAIN_RAN__=true;
       發版時 versionCode +1，並同步改三處：<head> 的 __ZOMBIE_BUILTIN_CODE__、
       這裡的 UPDATE.version / UPDATE.versionCode、主菜單 versionTag 預設字串。
    2. 更新 repo 根目錄的 version.json，格式：
-      {"version":"2.8.0","versionCode":31,
+      {"version":"2.8.1","versionCode":32,
        "htmlUrl":"https://raw.githubusercontent.com/dtygywf/zombie-shooter/main/game.html",
-       "apkUrl":"https://github.com/dtygywf/zombie-shooter/releases/download/v2.8.0/zombie-shooter.apk",
+       "apkUrl":"https://github.com/dtygywf/zombie-shooter/releases/download/v2.8.1/zombie-shooter.apk",
        "notes":"更新說明，一行一項"}
    3. 玩家開遊戲會自動讀 checkUrl 的 version.json；versionCode 比本機大就跳
       更新視窗，按「立即下載更新」下載 game.html 存入 localStorage 並重新
       載入套用（熱更新，不用重裝 APK）。沒有 htmlUrl 時改開 apkUrl 外部下載。
    版本比較用 versionCode 數字，不要只改 version 字串。 */
-var UPDATE={version:"2.8.0",versionCode:31,
+var UPDATE={version:"2.8.1",versionCode:32,
   checkUrl:"https://raw.githubusercontent.com/dtygywf/zombie-shooter/main/version.json",
   downloadUrl:"https://github.com/dtygywf/zombie-shooter/releases"};
 /* ================= 資料 ================= */
@@ -6317,6 +6341,10 @@ function openChestOverlay(){
   $("chestStage").classList.remove("hidden");
   $("rouletteStage").classList.add("hidden");
   $("classResultStage").classList.add("hidden");
+  $("chestOpenBtn").disabled=false;
+  $("chestLaterBtn").disabled=false;
+  var chestPanel=$("chestOverlay").querySelector(".panel");
+  if(chestPanel)chestPanel.scrollTop=0;
   var evo=G.chestKind==="evo";
   $("chestOverlay").classList.toggle("evo",evo);
   $("chestGraphic").classList.remove("open");
@@ -6349,6 +6377,8 @@ function closeChestLater(){
 }
 function startRoulette(){
   if(!G.chestPending||chestResult)return;
+  $("chestOpenBtn").disabled=true;
+  $("chestLaterBtn").disabled=true;
   audio();
   $("chestGraphic").classList.add("open");
   SFX.chestDrop();vibrate(30);
@@ -6403,8 +6433,13 @@ function startRoulette(){
 function showClassResult(){
   if(!chestResult)return;
   var c=chestResult,cur=myClass();
+  /* 進化直開不經轉盤，chestStage 還在：必須一併藏起，
+     否則結果卡被擠到開啟按鈕下方裁切、裝備按鈕在畫面外按不到 */
+  $("chestStage").classList.add("hidden");
   $("rouletteStage").classList.add("hidden");
   $("classResultStage").classList.remove("hidden");
+  var chestPanel=$("chestOverlay").querySelector(".panel");
+  if(chestPanel)chestPanel.scrollTop=0;
   var card=$("classCard");
   card.style.setProperty("--cls-color",c.color);
   card.classList.toggle("evo",!!c.evolved);

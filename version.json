@@ -1,7 +1,7 @@
 {
-  "version": "2.8.0",
-  "versionCode": 31,
+  "version": "2.8.1",
+  "versionCode": 32,
   "htmlUrl": "https://raw.githubusercontent.com/dtygywf/zombie-shooter/main/game.html",
-  "apkUrl": "https://github.com/dtygywf/zombie-shooter/releases/download/v2.8.0/zombie-shooter.apk",
-  "notes": "一階進化職業、進化寶箱、商店與職業介紹頁籤、護盾條下移。"
+  "apkUrl": "https://github.com/dtygywf/zombie-shooter/releases/download/v2.8.1/zombie-shooter.apk",
+  "notes": "修復進化寶箱按鈕與彈窗顯示、商店頁籤交換。"
 }
