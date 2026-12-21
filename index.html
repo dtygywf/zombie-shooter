@@ -14,7 +14,7 @@
    注入時會在新版 <head> 最前面塞入 __ZOMBIE_HOT_APPLIED__ 標記，
    被注入的新版開機時看到標記就不再重複注入，避免無限迴圈；
    下次冷啟動標記不存在，會再次套用已下載的熱更新。 */
-window.__ZOMBIE_BUILTIN_CODE__=28;
+window.__ZOMBIE_BUILTIN_CODE__=29;
 window.__ZOMBIE_HOT_KEY__="zombie-hot-update";
 window.__zombieHotValid=function(html){
   return typeof html==="string"&&html.length>20000&&
@@ -918,7 +918,7 @@ if(window.__ZOMBIE_HOT_APPLIED__){
           <p class="nameHint" id="nameHint" role="status"></p>
           <p class="fine" style="text-align:left;margin-top:6px">聯機支援 2–4 人合作打殭屍：開房後把邀請碼給朋友，對方在其他裝置輸入邀請碼即可加入同一房間。開遊戲會自動檢查 GitHub 上的新版本，有新版可在遊戲內直接下載套用，不用重裝。</p>
           <div class="versionRow">
-            <span id="versionTag">v2.7.2</span>
+            <span id="versionTag">v2.7.3</span>
             <button id="checkUpdateBtn" type="button">檢查更新</button>
             <span id="updateStatus" role="status"></span>
           </div>
@@ -1221,15 +1221,15 @@ window.__ZOMBIE_MAIN_RAN__=true;
       發版時 versionCode +1，並同步改三處：<head> 的 __ZOMBIE_BUILTIN_CODE__、
       這裡的 UPDATE.version / UPDATE.versionCode、主菜單 versionTag 預設字串。
    2. 更新 repo 根目錄的 version.json，格式：
-      {"version":"2.7.2","versionCode":28,
+      {"version":"2.7.3","versionCode":29,
        "htmlUrl":"https://raw.githubusercontent.com/dtygywf/zombie-shooter/main/game.html",
-       "apkUrl":"https://github.com/dtygywf/zombie-shooter/releases/download/v2.7.2/zombie-shooter.apk",
+       "apkUrl":"https://github.com/dtygywf/zombie-shooter/releases/download/v2.7.3/zombie-shooter.apk",
        "notes":"更新說明，一行一項"}
    3. 玩家開遊戲會自動讀 checkUrl 的 version.json；versionCode 比本機大就跳
       更新視窗，按「立即下載更新」下載 game.html 存入 localStorage 並重新
       載入套用（熱更新，不用重裝 APK）。沒有 htmlUrl 時改開 apkUrl 外部下載。
    版本比較用 versionCode 數字，不要只改 version 字串。 */
-var UPDATE={version:"2.7.2",versionCode:28,
+var UPDATE={version:"2.7.3",versionCode:29,
   checkUrl:"https://raw.githubusercontent.com/dtygywf/zombie-shooter/main/version.json",
   downloadUrl:"https://github.com/dtygywf/zombie-shooter/releases"};
 /* ================= 資料 ================= */
@@ -2927,7 +2927,7 @@ function render(now){
     var sy=H/2-Math.tan(elev-viewPitch())*focal;
     if(sy<0||sy>H)return;
     ctx.globalAlpha=0.35+0.5*Math.abs(Math.sin(now*0.001+s.a*7));
-    ctx.beginPath();ctx.arc(sx,sy,s.r*(0.7+G.zoom*0.3),0,6.29);ctx.fill();
+    ctx.beginPath();ctx.arc(sx,sy,Math.max(0.1,s.r*(0.7+G.zoom*0.3)),0,6.29);ctx.fill();
   });
   ctx.globalAlpha=1;
   var moonDa=angleDiff(-2.2,viewAngle());
@@ -5347,7 +5347,8 @@ function update(dt,now){
   var adsRate=G.aiming?(G.cur==="sniper"?4.2:7.5):9;
   G.adsT=Math.max(0,Math.min(1,G.adsT+(G.aiming?dt*adsRate:-dt*adsRate)));
   var desiredZoom=1+(weapon().zoom-1)*easeOut(G.adsT);
-  G.zoom+=(desiredZoom-G.zoom)*Math.min(1,dt*16);
+  /* zoom 夾在合理範圍：異常 dt 或數值漂移都不能讓 focal 變負、渲染拋錯 */
+  G.zoom=Math.max(0.5,Math.min(3.5,G.zoom+(desiredZoom-G.zoom)*Math.min(1,dt*16)));
   focal=focalBase*G.zoom;
   /* 後座回正：開火中回正較慢（視角上爬），停火後平滑回正 */
   var kickRecover=firing?2.6:7.5;
@@ -9419,10 +9420,15 @@ window.addEventListener("beforeunload",function(){
 /* ================= 主迴圈 ================= */
 var lastT=performance.now(),frameEma=16,frameCount=0;
 function frame(now){
-  var rawMs=now-lastT;
-  var dt=Math.min(0.034,rawMs/1000);lastT=now;
+  requestAnimationFrame(frame); /* 先排下一幀：單幀例外不能讓主迴圈永久停擺（場景凍結） */
+  var rawMs=now-lastT;lastT=now;
+  /* rAF 時間戳是該幀的 vsync 時間；冷啟動（全新安裝）解析大檔時，
+     首幀時間戳可比 lastT 早數百毫秒，rawMs 為負。dt 必須夾在 [0,0.034]：
+     負 dt 會把 adsT 推到 1、zoom 推成負值，星星 arc 負半徑拋錯，
+     整個場景只剩天空、地面與牆壁永遠畫不出來（v2.7.3 修）。 */
+  var dt=Math.max(0,Math.min(0.034,rawMs/1000));
   // 幀率不穩時自動降低渲染解析度，避免螺旋卡頓；順暢時慢慢恢復
-  frameEma=frameEma*0.95+Math.min(rawMs,100)*0.05;
+  frameEma=frameEma*0.95+Math.max(0,Math.min(rawMs,100))*0.05;
   if(++frameCount>=180){
     frameCount=0;
     if(frameEma>21&&renderScale>0.7){renderScale=Math.max(0.7,renderScale-0.15);resize();}
@@ -9432,10 +9438,10 @@ function frame(now){
   if(frameCount%20===0)updateMenuMusic(); /* 音樂依主介面覆蓋層自動淡入淡出 */
   update(dt,now);
   ctx.save();
-  if(G.shake>0.1)ctx.translate((Math.random()-0.5)*G.shake,(Math.random()-0.5)*G.shake);
-  render(now);
-  ctx.restore();
-  requestAnimationFrame(frame);
+  try{
+    if(G.shake>0.1)ctx.translate((Math.random()-0.5)*G.shake,(Math.random()-0.5)*G.shake);
+    render(now);
+  }finally{ctx.restore();}
 }
 updateHUD();renderSlots();
 requestAnimationFrame(frame);

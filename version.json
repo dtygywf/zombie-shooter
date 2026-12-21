@@ -1,7 +1,7 @@
 {
-  "version": "2.7.2",
-  "versionCode": 28,
+  "version": "2.7.3",
+  "versionCode": 29,
   "htmlUrl": "https://raw.githubusercontent.com/dtygywf/zombie-shooter/main/game.html",
-  "apkUrl": "https://github.com/dtygywf/zombie-shooter/releases/download/v2.7.2/zombie-shooter.apk",
-  "notes": "殭屍王持劍握法照參考圖重做、橫砍豎劈差異加大。"
+  "apkUrl": "https://github.com/dtygywf/zombie-shooter/releases/download/v2.7.3/zombie-shooter.apk",
+  "notes": "修復全新安裝冷啟動場景無法加載（首幀時間戳倒退導致主迴圈中斷）。"
 }

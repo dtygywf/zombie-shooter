@@ -12,4 +12,4 @@ A funny game that made by Muse. And It's pseudo-3D.
 ## 版本更新
 遊戲開啟時會檢查本 repo 的 `version.json`，有新版會在遊戲內提示並直接下載更新（熱更新 `game.html`，不用重裝 APK）。
 
-目前版本：v2.7.2
+目前版本：v2.7.3
