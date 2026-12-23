@@ -1,7 +1,7 @@
 {
-  "version": "2.8.1",
-  "versionCode": 32,
+  "version": "2.8.3",
+  "versionCode": 34,
   "htmlUrl": "https://raw.githubusercontent.com/dtygywf/zombie-shooter/main/game.html",
-  "apkUrl": "https://github.com/dtygywf/zombie-shooter/releases/download/v2.8.1/zombie-shooter.apk",
-  "notes": "修復進化寶箱按鈕與彈窗顯示、商店頁籤交換。"
+  "apkUrl": "https://github.com/dtygywf/zombie-shooter/releases/download/v2.8.3/zombie-shooter.apk",
+  "notes": "新增專屬暱稱「賽飛兒」與「Dadi0u0」（🧪 測試人員徽章），各自一把私鑰、金色顯示，其他人無法冒用。"
 }

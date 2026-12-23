@@ -14,7 +14,7 @@
    注入時會在新版 <head> 最前面塞入 __ZOMBIE_HOT_APPLIED__ 標記，
    被注入的新版開機時看到標記就不再重複注入，避免無限迴圈；
    下次冷啟動標記不存在，會再次套用已下載的熱更新。 */
-window.__ZOMBIE_BUILTIN_CODE__=32;
+window.__ZOMBIE_BUILTIN_CODE__=34;
 window.__ZOMBIE_HOT_KEY__="zombie-hot-update";
 window.__zombieHotValid=function(html){
   return typeof html==="string"&&html.length>20000&&
@@ -974,7 +974,7 @@ if(window.__ZOMBIE_HOT_APPLIED__){
           <p class="nameHint" id="nameHint" role="status"></p>
           <p class="fine" style="text-align:left;margin-top:6px">聯機支援 2–4 人合作打殭屍：開房後把邀請碼給朋友，對方在其他裝置輸入邀請碼即可加入同一房間。開遊戲會自動檢查 GitHub 上的新版本，有新版可在遊戲內直接下載套用，不用重裝。</p>
           <div class="versionRow">
-            <span id="versionTag">v2.8.1</span>
+            <span id="versionTag">v2.8.3</span>
             <button id="checkUpdateBtn" type="button">檢查更新</button>
             <span id="updateStatus" role="status"></span>
           </div>
@@ -1044,7 +1044,7 @@ if(window.__ZOMBIE_HOT_APPLIED__){
               <label for="ownerKeyIn">專屬暱稱私鑰</label>
               <span>擁有者復原</span>
             </div>
-            <p>只有「嗚嗚嗚巫」擁有者需要匯入。私鑰只存在這台裝置，進房時用來簽名證明身分；換手機時貼上同一串即可復原。</p>
+            <p>「嗚嗚嗚巫」「賽飛兒」「Dadi0u0」三位專屬暱稱擁有者，各自匯入自己的私鑰，系統會自動配對並鎖定對應暱稱。私鑰只存在這台裝置，進房時用來簽名證明身分；換手機時貼上同一串即可復原。</p>
             <div class="ownerKeyRow">
               <input class="textIn ownerKeyIn" id="ownerKeyIn" type="password" autocomplete="off"
                      autocapitalize="off" spellcheck="false" placeholder="貼上 43 字元私鑰" aria-label="專屬暱稱私鑰">
@@ -1281,16 +1281,17 @@ window.__ZOMBIE_MAIN_RAN__=true;
       發版時 versionCode +1，並同步改三處：<head> 的 __ZOMBIE_BUILTIN_CODE__、
       這裡的 UPDATE.version / UPDATE.versionCode、主菜單 versionTag 預設字串。
    2. 更新 repo 根目錄的 version.json，格式：
-      {"version":"2.8.1","versionCode":32,
+      {"version":"2.8.3","versionCode":34,
        "htmlUrl":"https://raw.githubusercontent.com/dtygywf/zombie-shooter/main/game.html",
-       "apkUrl":"https://github.com/dtygywf/zombie-shooter/releases/download/v2.8.1/zombie-shooter.apk",
+       "apkUrl":"https://github.com/dtygywf/zombie-shooter/releases/download/v2.8.3/zombie-shooter.apk",
        "notes":"更新說明，一行一項"}
    3. 玩家開遊戲會自動讀 checkUrl 的 version.json；versionCode 比本機大就跳
       更新視窗，按「立即下載更新」下載 game.html 存入 localStorage 並重新
       載入套用（熱更新，不用重裝 APK）。沒有 htmlUrl 時改開 apkUrl 外部下載。
    版本比較用 versionCode 數字，不要只改 version 字串。 */
-var UPDATE={version:"2.8.1",versionCode:32,
+var UPDATE={version:"2.8.3",versionCode:34,
   checkUrl:"https://raw.githubusercontent.com/dtygywf/zombie-shooter/main/version.json",
+  apkUrl:"https://github.com/dtygywf/zombie-shooter/releases/download/v2.8.3/zombie-shooter.apk",
   downloadUrl:"https://github.com/dtygywf/zombie-shooter/releases"};
 /* ================= 資料 ================= */
 var WEAPONS=[
@@ -3032,7 +3033,7 @@ function gameOver(){
       var rCls=classDef(pl.cls,pl.evo);
       if(isVipIdentity(pl.name,pl.vip,pl)){
         nameSpan.className="vipName";
-        nameSpan.textContent="♛ "+(rCls?rCls.icon+(rCls.evolved?"✦":"")+" "+rCls.name+"・":"")+pl.name;
+        nameSpan.textContent=vipPrefix(pl.name,pl.vip,pl)+(rCls?rCls.icon+(rCls.evolved?"✦":"")+" "+rCls.name+"・":"")+pl.name;
       }else nameSpan.textContent=(rCls?rCls.icon+(rCls.evolved?"✦":"")+" "+rCls.name+"・":"")+pl.name;
       nm.appendChild(nameSpan);
       nm.appendChild(document.createTextNode(
@@ -5000,7 +5001,7 @@ function drawRemotePlayers(now){
     ctx.font="900 "+Math.max(11,Math.min(16,size*0.085))+"px 'Noto Sans TC',sans-serif";
     var vip=isVipIdentity(pl.name,pl.vip,pl);
     var plCls=classDef(pl.cls,pl.evo);
-    var label=(vip?"♛ ":"")+(plCls?plCls.icon+(plCls.evolved?"✦":"")+" ":"")+pl.name,suffix=down?"（倒地）":((pl.burn?"（灼燒）":"")+(pl.slow?"（減速）":""));
+    var label=vipPrefix(pl.name,pl.vip,pl)+(plCls?plCls.icon+(plCls.evolved?"✦":"")+" ":"")+pl.name,suffix=down?"（倒地）":((pl.burn?"（灼燒）":"")+(pl.slow?"（減速）":""));
     var nameW=ctx.measureText(label).width;
     var suffixW=suffix?ctx.measureText(suffix).width:0;
     var tw=nameW+suffixW;
@@ -7497,27 +7498,42 @@ function genCode(){
   for(var i=0;i<6;i++)c+=CODE_CHARS[(Math.random()*CODE_CHARS.length)|0];
   return c;
 }
-/* ================= 專屬暱稱「嗚嗚嗚巫」私鑰簽名驗證 =================
-   專屬暱稱已完成登記：其他裝置輸入相同字樣（含簡體/異體、空白、符號、
-   零寬字元繞過）一律擋下；claim.json 的 claimed 登記仍會查詢，用來確認
-   全域登記狀態。擁有者身分改以 ECDSA P-256 私鑰簽名證明：公鑰內嵌於
-   遊戲（並同步登記於 claim.json），私鑰只存在擁有者裝置的 localStorage，
-   永遠不送出；進房/加入時簽名內容綁定暱稱、playerId、邀請碼與時間戳，
-   join/state/roster 只帶簽名結果，隊友端驗簽通過才顯示金色專屬暱稱，
-   驗不過（含舊版客戶端送來的舊證明欄位）一律顯示「倖存者」非金色。
-   舊綁定紀錄只保留本機鎖名用途：沒匯入私鑰時本機仍鎖定專屬暱稱，
-   但隊友端不會給金色，設定頁會提示匯入私鑰。 */
-var RESERVED_NAME="嗚嗚嗚巫";
+/* ================= 專屬暱稱私鑰簽名驗證（三把獨立金鑰） =================
+   專屬暱稱共三個：「嗚嗚嗚巫」「賽飛兒」「Dadi0u0」，各自一把獨立的
+   ECDSA P-256 金鑰，公鑰內嵌於遊戲（嗚嗚嗚巫公鑰同步登記於
+   claim.json），私鑰只存在擁有者裝置的 localStorage，永遠不送出，
+   也不寫進程式碼。其他裝置輸入任一專屬字樣（含簡體/異體、大小寫、
+   全形、空白/符號/零寬字元插入，Dadi0u0 的字母 o 視同數字 0）一律
+   擋下；claim.json 的 claimed 登記仍會查詢，只用來確認全域登記狀態。
+   設定頁同一個匯入框貼上任一把私鑰，逐一與三把公鑰配對，配對成功
+   就鎖定對應暱稱。進房/加入時簽名內容綁定自己的專屬暱稱、playerId、
+   邀請碼與時間戳，join/state/roster 只帶簽名結果，隊友端以該暱稱
+   對應的公鑰驗簽，通過才顯示金色專屬暱稱，驗不過（含舊版客戶端
+   送來的舊證明欄位）一律顯示「倖存者」非金色。舊綁定紀錄（legacy）
+   只屬於「嗚嗚嗚巫」：沒匯入私鑰時本機仍鎖定該暱稱，但隊友端不會
+   給金色，設定頁會提示匯入私鑰。 */
+var RESERVED_NAME="嗚嗚嗚巫"; /* 舊綁定紀錄與 claim.json 對應的暱稱 */
+var RESERVED_IDENTITIES=[
+  {name:"嗚嗚嗚巫",jwk:{"kty":"EC","x":"XPbyr-sr8KhiFb4usV6T_6QSUO5sb6JYFJmjNIK4nms","y":"rZVSgcLzIkn5xljcZ09En7zIi-y_WmpYb7ELWZEeQUs","crv":"P-256"}},
+  {name:"賽飛兒",jwk:{"kty":"EC","x":"zDPJ_2Ln9uU4GtGkeBgYfkoqCbZ7bZ7kxUzF9NuAlNQ","y":"d_QhkeIu8BAPOCc2kE4zA55h0ZrLEKhycaeZSYS0v78","crv":"P-256"}},
+  {name:"Dadi0u0",jwk:{"kty":"EC","x":"paKAnRGBNgPAKx8lbIpLbKC4GCWnI2QOhdcroqkpOeg","y":"2rVf6lGoOx7XWObZO4diPG5MfIX9TfuYAgnZtWlT25k","crv":"P-256"}}
+];
+function reservedIdentityByName(name){
+  for(var i=0;i<RESERVED_IDENTITIES.length;i++)
+    if(RESERVED_IDENTITIES[i].name===name)return RESERVED_IDENTITIES[i];
+  return null;
+}
+function isExactReservedName(name){return !!reservedIdentityByName(name);}
 var CLAIM_JSON_URL="https://raw.githubusercontent.com/dtygywf/zombie-shooter/main/claim.json";
-var OWNER_PUBLIC_JWK={"kty":"EC","x":"XPbyr-sr8KhiFb4usV6T_6QSUO5sb6JYFJmjNIK4nms","y":"rZVSgcLzIkn5xljcZ09En7zIi-y_WmpYb7ELWZEeQUs","crv":"P-256"};
 var OWNER_KEY_STORAGE="zombie-owner-key";
+var OWNER_NAME_STORAGE="zombie-owner-name"; /* 已驗證私鑰對應的專屬暱稱：開機先鎖名，背景驗簽再確認 */
 var OWNER_SIG_MAX_AGE_MS=2*60*1000;    /* 驗簽接受的時間窗（含時鐘誤差），縮短重放機會 */
 var OWNER_SIG_REFRESH_MS=30*1000;      /* 在房內定期重簽，避免簽名過期 */
-var claimState={local:false,legacy:false,remote:"unknown",remoteClaim:null,
+var claimState={local:false,name:"",legacy:false,remote:"unknown",remoteClaim:null,
   checking:false,checkPromise:null,claimedAt:0};
-var ownerState={stored:false,verified:false,checking:false,busy:false,
-  privateKey:null,publicKeyPromise:null,publicKeyId:"",
-  sig:"",sigTs:0,sigCode:"",sigPlayerId:"",signPromise:null,signKey:"",
+var ownerState={stored:false,verified:false,checking:false,busy:false,name:"",
+  privateKey:null,publicKeyPromises:{},checkPromise:null,
+  sig:"",sigTs:0,sigCode:"",sigPlayerId:"",sigName:"",signPromise:null,signKey:"",
   status:"",statusKind:""};
 var lastValidName="";
 function lsGet(k){try{return localStorage.getItem(k);}catch(e){return null;}}
@@ -7549,15 +7565,14 @@ function base64UrlDecodeBytes(text){
 function ownerIdentityMessage(name,playerId,code,ts){
   return "zombie-owner-v1\n"+name+"\n"+playerId+"\n"+code+"\n"+ts;
 }
-function getOwnerPublicKey(){
+function getOwnerPublicKey(name){
   if(!ownerCryptoAvailable())return Promise.reject(new Error("crypto unavailable"));
-  var id=OWNER_PUBLIC_JWK.x+"."+OWNER_PUBLIC_JWK.y;
-  if(ownerState.publicKeyPromise&&ownerState.publicKeyId===id)
-    return ownerState.publicKeyPromise;
-  ownerState.publicKeyId=id;
-  ownerState.publicKeyPromise=crypto.subtle.importKey("jwk",OWNER_PUBLIC_JWK,
-    {name:"ECDSA",namedCurve:"P-256"},false,["verify"]);
-  return ownerState.publicKeyPromise;
+  var identity=reservedIdentityByName(name);
+  if(!identity)return Promise.reject(new Error("unknown reserved name"));
+  if(!ownerState.publicKeyPromises[name])
+    ownerState.publicKeyPromises[name]=crypto.subtle.importKey("jwk",identity.jwk,
+      {name:"ECDSA",namedCurve:"P-256"},false,["verify"]);
+  return ownerState.publicKeyPromises[name];
 }
 function normalizeOwnerKeyInput(value){
   return String(value||"").replace(/\s+/g,"");
@@ -7565,25 +7580,34 @@ function normalizeOwnerKeyInput(value){
 function isOwnerKeyFormat(value){
   return /^[A-Za-z0-9_-]{43}$/.test(value||"");
 }
-/* 用候選私鑰簽一筆測試訊息，再以內嵌公鑰驗簽；配對成功才回傳私鑰物件。
+/* 用候選私鑰逐一與三把內嵌公鑰配對：簽一筆測試訊息再驗簽，
+   哪把配對成功就回傳 {privateKey,name}；三把都不配對才拒絕。
    私鑰字串只在本函式與 localStorage 之間流動，不寫入任何訊息或 log。 */
 function validateOwnerPrivateKey(d){
   if(!ownerCryptoAvailable())return Promise.reject(new Error("crypto unavailable"));
   if(!isOwnerKeyFormat(d))return Promise.reject(new Error("bad key format"));
-  var jwk={kty:"EC",crv:"P-256",x:OWNER_PUBLIC_JWK.x,y:OWNER_PUBLIC_JWK.y,d:d};
-  var testMsg=new TextEncoder().encode("zombie-owner-key-check-v1\n"+RESERVED_NAME);
-  return crypto.subtle.importKey("jwk",jwk,{name:"ECDSA",namedCurve:"P-256"},false,["sign"])
-    .then(function(privateKey){
-      return crypto.subtle.sign({name:"ECDSA",hash:"SHA-256"},privateKey,testMsg)
-        .then(function(sig){
-          return getOwnerPublicKey().then(function(publicKey){
-            return crypto.subtle.verify({name:"ECDSA",hash:"SHA-256"},publicKey,sig,testMsg);
+  function tryIdentity(index){
+    if(index>=RESERVED_IDENTITIES.length)
+      return Promise.reject(new Error("key mismatch"));
+    var identity=RESERVED_IDENTITIES[index];
+    var jwk={kty:"EC",crv:"P-256",x:identity.jwk.x,y:identity.jwk.y,d:d};
+    var testMsg=new TextEncoder().encode("zombie-owner-key-check-v1\n"+identity.name);
+    return crypto.subtle.importKey("jwk",jwk,{name:"ECDSA",namedCurve:"P-256"},false,["sign"])
+      .then(function(privateKey){
+        return crypto.subtle.sign({name:"ECDSA",hash:"SHA-256"},privateKey,testMsg)
+          .then(function(sig){
+            return getOwnerPublicKey(identity.name).then(function(publicKey){
+              return crypto.subtle.verify({name:"ECDSA",hash:"SHA-256"},publicKey,sig,testMsg);
+            });
           }).then(function(ok){
             if(!ok)throw new Error("key mismatch");
-            return privateKey;
+            return {privateKey:privateKey,name:identity.name};
           });
-        });
-    });
+      }).then(function(result){return result;},function(){
+        return tryIdentity(index+1); /* 這把不配對（含匯入被拒）就試下一把 */
+      });
+  }
+  return tryIdentity(0);
 }
 function randomToken(){
   try{
@@ -7616,10 +7640,17 @@ function loadClaimLocal(){
     ownerState.stored=true;
   }else if(storedKey){
     lsRemove(OWNER_KEY_STORAGE); /* 格式明顯不對的殘留值直接清掉 */
+    lsRemove(OWNER_NAME_STORAGE);
   }
   /* 舊綁定紀錄或已存私鑰都先鎖定本機暱稱；私鑰配對在背景驗證，
-     驗證失敗且無舊紀錄時會解除鎖定（見 validateStoredOwnerKey）。 */
+     驗證失敗且無舊紀錄時會解除鎖定（見 validateStoredOwnerKey）。
+     已存私鑰先用上次驗證成功的暱稱鎖名；沒有暱稱紀錄的舊安裝
+     （只有嗚嗚嗚巫一把金鑰的年代）先鎖「嗚嗚嗚巫」，驗證後校正。 */
   claimState.local=claimState.legacy||ownerState.stored;
+  var storedName=lsGet(OWNER_NAME_STORAGE)||"";
+  if(claimState.local)
+    claimState.name=(ownerState.stored&&isExactReservedName(storedName))
+      ?storedName:RESERVED_NAME;
 }
 function hasOwnerKey(){
   return !!(ownerState.verified&&ownerState.privateKey&&ownerCryptoAvailable());
@@ -7629,23 +7660,26 @@ function myIdentity(code){
   var playerId=(typeof NET!=="undefined"&&NET)?NET.myId:"";
   if(hasOwnerKey()&&ownerState.sig&&ownerState.sigCode===roomCode&&
      ownerState.sigPlayerId===playerId&&
+     ownerState.sigName===(ownerState.name||claimState.name)&&
      Math.abs(Date.now()-ownerState.sigTs)<=OWNER_SIG_MAX_AGE_MS)
     return {sig:ownerState.sig,sigTs:ownerState.sigTs};
   return {sig:"",sigTs:0};
 }
 function prepareOwnerSignature(code){
   if(!hasOwnerKey()||!code)return Promise.resolve(false);
+  var name=ownerState.name||claimState.name;
+  if(!isExactReservedName(name))return Promise.resolve(false);
   var playerId=(typeof NET!=="undefined"&&NET)?NET.myId:"";
   if(!playerId)return Promise.resolve(false);
   var age=Date.now()-ownerState.sigTs;
   if(ownerState.sig&&ownerState.sigCode===code&&ownerState.sigPlayerId===playerId&&
-     age>=0&&age<OWNER_SIG_REFRESH_MS)
+     ownerState.sigName===name&&age>=0&&age<OWNER_SIG_REFRESH_MS)
     return Promise.resolve(true);
-  var signKey=code+"|"+playerId;
+  var signKey=name+"|"+code+"|"+playerId;
   if(ownerState.signPromise&&ownerState.signKey===signKey)
     return ownerState.signPromise;
   var ts=Date.now();
-  var msg=new TextEncoder().encode(ownerIdentityMessage(RESERVED_NAME,playerId,code,ts));
+  var msg=new TextEncoder().encode(ownerIdentityMessage(name,playerId,code,ts));
   ownerState.signKey=signKey;
   ownerState.signPromise=crypto.subtle.sign({name:"ECDSA",hash:"SHA-256"},
       ownerState.privateKey,msg)
@@ -7654,6 +7688,7 @@ function prepareOwnerSignature(code){
       ownerState.sigTs=ts;
       ownerState.sigCode=code;
       ownerState.sigPlayerId=playerId;
+      ownerState.sigName=name;
       syncSelfPlayerName();
       if(typeof NET!=="undefined"&&NET&&NET.inRoom&&NET.code===code){
         NET.sendState(true);
@@ -7661,7 +7696,7 @@ function prepareOwnerSignature(code){
       }
       return true;
     },function(){
-      ownerState.sig="";ownerState.sigTs=0;ownerState.sigCode="";ownerState.sigPlayerId="";
+      ownerState.sig="";ownerState.sigTs=0;ownerState.sigCode="";ownerState.sigPlayerId="";ownerState.sigName="";
       return false;
     })
     .then(function(ok){
@@ -7685,7 +7720,7 @@ function ensureOwnerReady(code){
   })]);
 }
 function verifyOwnerSignature(name,playerId,code,ts,sig){
-  if(name!==RESERVED_NAME||!playerId||!code)return Promise.resolve(false);
+  if(!isExactReservedName(name)||!playerId||!code)return Promise.resolve(false);
   ts=+ts||0;
   if(!ts||Math.abs(Date.now()-ts)>OWNER_SIG_MAX_AGE_MS)return Promise.resolve(false);
   if(typeof sig!=="string"||!/^[A-Za-z0-9_-]{86}$/.test(sig))return Promise.resolve(false);
@@ -7693,7 +7728,7 @@ function verifyOwnerSignature(name,playerId,code,ts,sig){
   if(!sigBytes||sigBytes.length!==64)return Promise.resolve(false);
   if(!ownerCryptoAvailable())return Promise.resolve(false);
   var msg=new TextEncoder().encode(ownerIdentityMessage(name,playerId,code,ts));
-  return getOwnerPublicKey().then(function(publicKey){
+  return getOwnerPublicKey(name).then(function(publicKey){
     return crypto.subtle.verify({name:"ECDSA",hash:"SHA-256"},publicKey,sigBytes,msg);
   }).then(function(ok){return !!ok;},function(){return false;});
 }
@@ -7709,9 +7744,9 @@ function queueRemoteIdentityVerification(pl){
   verifyOwnerSignature(pl.rawName,pl.id,NET.code,pl.vipTs,pl.vipSig)
     .then(function(ok){
       if(!NET.players||NET.players[pl.id]!==pl||pl.vipVerifyKey!==key)return;
-      if(ok&&pl.vip&&pl.rawName===RESERVED_NAME){
+      if(ok&&pl.vip&&isExactReservedName(pl.rawName)){
         pl.vipVerified=true;
-        pl.name=RESERVED_NAME;
+        pl.name=pl.rawName;
       }else{
         pl.vipVerified=false;
         pl.name="倖存者";
@@ -7722,30 +7757,47 @@ function queueRemoteIdentityVerification(pl){
       }
     },function(){});
 }
-/* 正規化後比對：NFKC（全形轉半形）、簡體/異體字映射、去除空白/標點/
-   符號/零寬字元與其他插入字元，再檢查是否包含專屬暱稱字串。 */
+/* 正規化後比對：NFKC（全形轉半形）、大小寫、簡體/異體字映射
+   （呜/誣/诬、赛/飞/儿）、Dadi0u0 的字母 o 視同數字 0、去除空白/
+   標點/符號/零寬字元與其他插入字元，再檢查是否包含任一專屬暱稱。 */
 function normalizeReservedName(s){
   var t=String(s||"");
   try{t=t.normalize("NFKC");}catch(e){}
   t=t.toLowerCase();
   t=t.replace(/呜/g,"嗚").replace(/[誣诬]/g,"巫");
+  t=t.replace(/赛/g,"賽").replace(/飞/g,"飛").replace(/儿/g,"兒");
+  t=t.replace(/o/g,"0"); /* Dadi0u0：字母 o/O 視同數字 0 一併擋下 */
   t=t.replace(/[^0-9a-z\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff]/g,"");
   return t;
 }
+var RESERVED_NORMALIZED=RESERVED_IDENTITIES.map(function(identity){
+  return normalizeReservedName(identity.name);
+});
 function isReservedName(s){
-  return normalizeReservedName(s).indexOf(RESERVED_NAME)>=0;
+  var t=normalizeReservedName(s);
+  for(var i=0;i<RESERVED_NORMALIZED.length;i++)
+    if(t.indexOf(RESERVED_NORMALIZED[i])>=0)return true;
+  return false;
 }
 /* identity 可為玩家物件（看 vipVerified；本人看本機鎖定）或布林值。
    舊版證明字串不在此列：沒有驗簽通過的玩家物件就不是專屬身分。 */
 function isVipIdentity(name,vip,identity){
-  if(!vip||name!==RESERVED_NAME)return false;
-  if(identity===true)return true;
+  if(!vip||!isExactReservedName(name))return false;
+  if(identity===true)
+    return claimState.local===true&&claimState.name===name;
   if(identity&&typeof identity==="object"){
     if(typeof NET!=="undefined"&&NET&&identity.id===NET.myId)
-      return claimState.local===true;
-    return identity.vipVerified===true;
+      return claimState.local===true&&claimState.name===name;
+    return identity.vipVerified===true&&identity.rawName===name;
   }
   return false;
+}
+/* 徽章稱謂：嗚嗚嗚巫「♛ 專屬」；賽飛兒／Dadi0u0「🧪 測試人員」，名字同樣金色 */
+function isTesterName(name){return name==="賽飛兒"||name==="Dadi0u0";}
+function vipBadgeLabel(name){return isTesterName(name)?"🧪 測試人員":"♛ 專屬";}
+function vipPrefixForName(name){return isTesterName(name)?"🧪[測試人員] ":"♛ ";}
+function vipPrefix(name,vip,identity){
+  return isVipIdentity(name,vip,identity)?vipPrefixForName(name):"";
 }
 /* 遠端玩家若送來專屬字樣但未驗簽通過，顯示時改成一般暱稱，
    不給金色、也不讓他冒充專屬暱稱。 */
@@ -7759,7 +7811,7 @@ function rawName(){
   return (($("nameIn").value||$("lobbyNameIn").value||"").trim().slice(0,10));
 }
 function myName(){
-  if(claimState.local)return RESERVED_NAME;
+  if(claimState.local)return claimState.name||RESERVED_NAME;
   var n=rawName();
   if(!n||isReservedName(n))return lastValidName||"倖存者";
   return n;
@@ -7776,12 +7828,12 @@ function ownerKeyDefaultStatus(){
       :"此裝置不支援 WebCrypto，無法匯入或驗證私鑰；專屬暱稱仍會擋下其他人使用。";
   if(ownerState.checking)return "正在驗證已儲存的私鑰…";
   if(hasOwnerKey())
-    return "私鑰已匯入並驗證通過；進房時會自動簽名，隊友端會顯示金色專屬暱稱。";
+    return "私鑰已匯入並驗證通過（"+vipPrefixForName(ownerState.name||claimState.name)+(ownerState.name||claimState.name)+"）；進房時會自動簽名，隊友端會顯示金色專屬暱稱。";
   if(claimState.legacy&&!ownerState.stored)
-    return "目前只有舊綁定紀錄：暱稱仍鎖定，請匯入私鑰，隊友端才會顯示金色。";
+    return "目前只有舊綁定紀錄：暱稱仍鎖定為「嗚嗚嗚巫」，請匯入私鑰，隊友端才會顯示金色。";
   if(ownerState.stored)
     return "私鑰已儲存但尚未驗證通過，請重新匯入正確私鑰。";
-  return "只有專屬暱稱擁有者需要匯入；換手機時貼上同一串私鑰即可復原。";
+  return "只有專屬暱稱（嗚嗚嗚巫／賽飛兒／Dadi0u0）擁有者需要匯入自己的私鑰；換手機時貼上同一串即可復原。";
 }
 function updateOwnerKeyUi(){
   var input=$("ownerKeyIn"),importBtn=$("ownerKeyImportBtn"),
@@ -7807,14 +7859,15 @@ function applyClaimUi(){
     var el=$(id);if(!el)return;
     el.classList.toggle("vipName",vip);
     if(vip){
-      el.value=RESERVED_NAME;
+      el.value=claimState.name||RESERVED_NAME;
       el.readOnly=true;
       el.classList.remove("reservedInvalid");
     }else el.readOnly=false;
   });
   var badge=$("vipBadge"),lobbyBadge=$("lobbyVipBadge");
-  if(badge)badge.classList.toggle("hidden",!vip);
-  if(lobbyBadge)lobbyBadge.classList.toggle("hidden",!vip);
+  var badgeText=vipBadgeLabel(claimState.name||RESERVED_NAME);
+  if(badge){badge.textContent=badgeText;badge.classList.toggle("hidden",!vip);}
+  if(lobbyBadge){lobbyBadge.textContent=badgeText;lobbyBadge.classList.toggle("hidden",!vip);}
   if(vip){
     if(hasOwnerKey())setNameHints("");
     else if(!ownerCryptoAvailable())
@@ -7866,7 +7919,7 @@ function validateNameInput(announce){
 function saveName(){
   var n;
   if(claimState.local){
-    n=RESERVED_NAME;lastValidName=n;
+    n=claimState.name||RESERVED_NAME;lastValidName=n;
   }else if(!validateNameInput(false)){
     n=lastValidName||"倖存者"; // 專屬字樣不存檔，退回上一個合法暱稱
   }else{
@@ -7889,16 +7942,18 @@ function ensurePlayableName(){
   saveName();
   return true;
 }
-function lockReservedNameLocally(){
+function lockReservedNameLocally(name){
   claimState.local=true;
-  lastValidName=RESERVED_NAME;
-  $("nameIn").value=RESERVED_NAME;$("lobbyNameIn").value=RESERVED_NAME;
-  lsSet("zombie-fps-name",RESERVED_NAME);
+  claimState.name=isExactReservedName(name)?name:RESERVED_NAME;
+  lastValidName=claimState.name;
+  $("nameIn").value=claimState.name;$("lobbyNameIn").value=claimState.name;
+  lsSet("zombie-fps-name",claimState.name);
   applyClaimUi();
   syncSelfPlayerName();
 }
 function unlockReservedNameLocally(){
   claimState.local=false;
+  claimState.name="";
   lastValidName="倖存者"+(10+((Math.random()*90)|0));
   $("nameIn").value=lastValidName;$("lobbyNameIn").value=lastValidName;
   lsSet("zombie-fps-name",lastValidName);
@@ -7929,6 +7984,7 @@ function validateStoredOwnerKey(){
   if(!ownerCryptoAvailable()){
     ownerState.verified=false;
     ownerState.privateKey=null;
+    ownerState.name="";
     applyClaimUi();
     return Promise.resolve(false);
   }
@@ -7936,21 +7992,25 @@ function validateStoredOwnerKey(){
   ownerState.checking=true;
   applyClaimUi();
   var d=normalizeOwnerKeyInput(lsGet(OWNER_KEY_STORAGE)||"");
-  ownerState.checkPromise=validateOwnerPrivateKey(d).then(function(privateKey){
-    ownerState.privateKey=privateKey;
+  ownerState.checkPromise=validateOwnerPrivateKey(d).then(function(result){
+    ownerState.privateKey=result.privateKey;
+    ownerState.name=result.name;
     ownerState.verified=true;
-    lockReservedNameLocally();
+    lsSet(OWNER_NAME_STORAGE,result.name);
+    lockReservedNameLocally(result.name);
     return true;
   },function(){
     /* 已存私鑰與公鑰不配對：清除它；有舊紀錄仍鎖名並提示重新匯入，
        沒有舊紀錄就解除本機鎖定，避免假身分殘留。 */
     lsRemove(OWNER_KEY_STORAGE);
+    lsRemove(OWNER_NAME_STORAGE);
     ownerState.stored=false;
     ownerState.verified=false;
     ownerState.privateKey=null;
-    ownerState.sig="";ownerState.sigTs=0;ownerState.sigCode="";ownerState.sigPlayerId="";
+    ownerState.name="";
+    ownerState.sig="";ownerState.sigTs=0;ownerState.sigCode="";ownerState.sigPlayerId="";ownerState.sigName="";
     setOwnerKeyStatus("已儲存的私鑰無法驗證，已清除；請重新匯入正確私鑰。","err");
-    if(claimState.legacy)lockReservedNameLocally();
+    if(claimState.legacy)lockReservedNameLocally(RESERVED_NAME);
     else unlockReservedNameLocally();
     return false;
   }).then(function(ok){
@@ -7977,22 +8037,24 @@ function importOwnerKey(){
     return;
   }
   ownerState.busy=true;
-  setOwnerKeyStatus("正在驗證私鑰與專屬暱稱公鑰是否配對…","");
-  validateOwnerPrivateKey(d).then(function(privateKey){
+  setOwnerKeyStatus("正在逐一配對三把專屬暱稱公鑰…","");
+  validateOwnerPrivateKey(d).then(function(result){
     lsSet(OWNER_KEY_STORAGE,d);
+    lsSet(OWNER_NAME_STORAGE,result.name);
     ownerState.stored=true;
     ownerState.verified=true;
-    ownerState.privateKey=privateKey;
-    ownerState.sig="";ownerState.sigTs=0;ownerState.sigCode="";ownerState.sigPlayerId="";
-    lockReservedNameLocally();
-    setOwnerKeyStatus("私鑰匯入成功並驗證通過；暱稱已鎖定為金色專屬暱稱，進房時會自動簽名。","ok");
-    toast("專屬暱稱私鑰匯入成功：♛ "+RESERVED_NAME,4800);
+    ownerState.privateKey=result.privateKey;
+    ownerState.name=result.name;
+    ownerState.sig="";ownerState.sigTs=0;ownerState.sigCode="";ownerState.sigPlayerId="";ownerState.sigName="";
+    lockReservedNameLocally(result.name);
+    setOwnerKeyStatus("私鑰匯入成功並驗證通過；暱稱已鎖定為金色專屬暱稱「"+result.name+"」，進房時會自動簽名。","ok");
+    toast("專屬暱稱私鑰匯入成功："+vipPrefixForName(result.name)+result.name,4800);
     tone(880,0.12,"sine",0.12);tone(1318,0.18,"sine",0.12,null,0.1);
     vibrate([24,40,24]);
     afterOwnerIdentityChanged();
   },function(){
     /* 錯誤私鑰不儲存，也不動原本已匯入的正確私鑰。 */
-    setOwnerKeyStatus("私鑰與專屬暱稱公鑰不配對，未儲存。請確認貼上的是正確私鑰。","err");
+    setOwnerKeyStatus("私鑰與三把專屬暱稱公鑰都不配對，未儲存。請確認貼上的是正確私鑰。","err");
     toast("私鑰不正確，未儲存",4200);
     SFX.deny();vibrate(28);
   }).then(function(){
@@ -8003,13 +8065,15 @@ function importOwnerKey(){
 function clearOwnerKey(){
   if(ownerState.busy||ownerState.checking||!ownerState.stored)return;
   lsRemove(OWNER_KEY_STORAGE);
+  lsRemove(OWNER_NAME_STORAGE);
   ownerState.stored=false;
   ownerState.verified=false;
   ownerState.privateKey=null;
-  ownerState.sig="";ownerState.sigTs=0;ownerState.sigCode="";ownerState.sigPlayerId="";
+  ownerState.name="";
+  ownerState.sig="";ownerState.sigTs=0;ownerState.sigCode="";ownerState.sigPlayerId="";ownerState.sigName="";
   if(claimState.legacy){
-    lockReservedNameLocally();
-    setOwnerKeyStatus("已清除此裝置的私鑰；舊綁定紀錄仍鎖定暱稱，重新匯入私鑰後隊友端才會顯示金色。","");
+    lockReservedNameLocally(RESERVED_NAME);
+    setOwnerKeyStatus("已清除此裝置的私鑰；舊綁定紀錄仍鎖定暱稱「嗚嗚嗚巫」，重新匯入私鑰後隊友端才會顯示金色。","");
   }else{
     unlockReservedNameLocally();
     setOwnerKeyStatus("已清除此裝置的私鑰；專屬暱稱鎖定已解除。","");
@@ -8021,9 +8085,9 @@ function clearOwnerKey(){
   loadClaimLocal();
   var saved=lsGet("zombie-fps-name");
   if(claimState.local){
-    lastValidName=RESERVED_NAME;
-    $("nameIn").value=RESERVED_NAME;$("lobbyNameIn").value=RESERVED_NAME;
-    lsSet("zombie-fps-name",RESERVED_NAME);
+    lastValidName=claimState.name||RESERVED_NAME;
+    $("nameIn").value=lastValidName;$("lobbyNameIn").value=lastValidName;
+    lsSet("zombie-fps-name",lastValidName);
   }else if(saved&&saved.trim()&&!isReservedName(saved)){
     lastValidName=saved.trim().slice(0,10);
     $("nameIn").value=lastValidName;$("lobbyNameIn").value=lastValidName;
@@ -8125,7 +8189,7 @@ function showChatBubble(name,text,isMe,vip,identity){
   var who=document.createElement("span");who.className="who";
   if(isVipIdentity(name,vip,identity)){
     who.classList.add("vipName");
-    who.textContent="♛ "+name+"：";
+    who.textContent=vipPrefix(name,vip,identity)+name+"：";
   }else who.textContent=(name||"玩家")+"：";
   var body=document.createElement("span");body.textContent=text;
   d.appendChild(who);d.appendChild(body);
@@ -8530,12 +8594,12 @@ var NET={
       pl.vipVerified=claimState.local===true;
       var mine=myIdentity(this.code);
       pl.vipSig=mine.sig;pl.vipTs=mine.sigTs;
-    }else if(pl.vip&&pl.rawName===RESERVED_NAME){
+    }else if(pl.vip&&isExactReservedName(pl.rawName)){
       /* 專屬暱稱主張一律先顯示「倖存者」，私鑰簽名驗證通過才恢復金色；
          舊版客戶端送來的舊證明欄位不讀取、不信任。 */
       var key=this.code+"|"+pl.id+"|"+(pl.vipTs||0)+"|"+(pl.vipSig||"");
       if(pl.vipVerified&&pl.vipVerifyKey===key){
-        pl.name=RESERVED_NAME;
+        pl.name=pl.rawName;
       }else{
         pl.vipVerified=false;
         pl.name="倖存者";
@@ -8873,7 +8937,7 @@ var NET={
       var pTag=pCls?(pCls.icon+(pCls.evolved?"✦":"")+" "+pCls.name+"・"):"";
       if(isVipIdentity(p.name,p.vip,p)){
         nameSpan.className="vipName";
-        nameSpan.textContent="♛ "+pTag+p.name;
+        nameSpan.textContent=vipPrefix(p.name,p.vip,p)+pTag+p.name;
       }else nameSpan.textContent=pTag+p.name;
       nm.appendChild(nameSpan);
       if(p.downed)nm.appendChild(document.createTextNode("・倒地"));
@@ -8899,12 +8963,12 @@ var NET={
       var lTag=lCls?(lCls.icon+(lCls.evolved?"✦":"")+" "+lCls.name+"・"):"";
       if(isVipIdentity(p.name,p.vip,p)){
         nm.className="vipName";
-        nm.textContent="♛ "+lTag+p.name;
+        nm.textContent=vipPrefix(p.name,p.vip,p)+lTag+p.name;
       }else nm.textContent=lTag+p.name;
       li.appendChild(dot);li.appendChild(nm);
       if(isVipIdentity(p.name,p.vip,p)){
         var vb=document.createElement("span");vb.className="badge vip";
-        vb.textContent="專屬";li.appendChild(vb);
+        vb.textContent=vipBadgeLabel(p.name);li.appendChild(vb);
       }
       if(p.host){var b=document.createElement("span");b.className="badge";b.textContent="房主";li.appendChild(b);}
       if(p.id===self.myId){var b2=document.createElement("span");b2.className="badge me";b2.textContent="你";li.appendChild(b2);}
@@ -9151,7 +9215,7 @@ var NET={
           players:this.roster().map(function(p){return self.rosterPayloadPlayer(p);})},1);
         this.sendRoster();this.renderLobby();
         this.rtcOffer(msg.from); /* 直連快車道（失敗自動退回 MQTT） */
-        toast((isVipIdentity(jp.name,jp.vip,jp)?"♛ ":"")+jp.name+" 加入了房間");
+        toast(vipPrefix(jp.name,jp.vip,jp)+jp.name+" 加入了房間");
         tone(1046,0.1,"sine",0.1);tone(1568,0.14,"sine",0.1,null,0.08);
         break;
       case "welcome":
@@ -9225,11 +9289,11 @@ var NET={
         pl2.lastSeen=now;pl2.offline=false;
         if(msg.host)this.hostId=msg.from;
         if(this.started&&pl2.downed&&!wasDown){
-          toast((isVipIdentity(pl2.name,pl2.vip,pl2)?"♛ ":"")+pl2.name+" 倒下了！撐到下一波他會復活");
+          toast(vipPrefix(pl2.name,pl2.vip,pl2)+pl2.name+" 倒下了！撐到下一波他會復活");
           if(this.mode==="host")this.checkAllDowned();
         }
         if(this.started&&wasDown&&!pl2.downed)
-          toast((isVipIdentity(pl2.name,pl2.vip,pl2)?"♛ ":"")+pl2.name+" 復活了");
+          toast(vipPrefix(pl2.name,pl2.vip,pl2)+pl2.name+" 復活了");
         if(!this.started&&this.inRoom)this.renderLobby();
         break;
       }
@@ -9359,7 +9423,7 @@ var NET={
         var lp=this.players[msg.from];
         var lvip=(lp&&lp.vip)||msg.vip;
         var lname=sanitizeRemoteName((lp&&lp.name)||msg.name||"玩家",lvip,lp);
-        if(isVipIdentity(lname,lvip,lp))lname="♛ "+lname;
+        lname=vipPrefix(lname,lvip,lp)+lname;
         if(msg.from===this.hostId&&this.mode==="guest"&&this.inRoom){
           this.hostLeft();return;
         }
@@ -9520,9 +9584,9 @@ var NET={
         p.ads=!!a[10];p.reloading=!!a[11];p.burn=!!a[12];p.slow=!!a[13]; /* 灼燒/減速旗標 */
         p.lastSeen=now;p.offline=false;p._snapAt=now;
         if(selfP.started&&p.downed&&!wasDown)
-          toast((isVipIdentity(p.name,p.vip,p)?"♛ ":"")+p.name+" 倒下了！撐到下一波他會復活");
+          toast(vipPrefix(p.name,p.vip,p)+p.name+" 倒下了！撐到下一波他會復活");
         if(selfP.started&&wasDown&&!p.downed)
-          toast((isVipIdentity(p.name,p.vip,p)?"♛ ":"")+p.name+" 復活了");
+          toast(vipPrefix(p.name,p.vip,p)+p.name+" 復活了");
       });
     }
     if(msg.stats){
@@ -9585,11 +9649,11 @@ var NET={
         }
         if(self.started){
           p.offline=true;
-          toast((isVipIdentity(p.name,p.vip,p)?"♛ ":"")+p.name+" 已離線");
+          toast(vipPrefix(p.name,p.vip,p)+p.name+" 已離線");
         }else{
           delete self.players[p.id];
           self.order=self.order.filter(function(id){return id!==p.id;});
-          toast((isVipIdentity(p.name,p.vip,p)?"♛ ":"")+p.name+" 已離線");
+          toast(vipPrefix(p.name,p.vip,p)+p.name+" 已離線");
         }
         changed=true;
       }

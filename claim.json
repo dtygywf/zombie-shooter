@@ -7,5 +7,34 @@
     "x": "XPbyr-sr8KhiFb4usV6T_6QSUO5sb6JYFJmjNIK4nms",
     "y": "rZVSgcLzIkn5xljcZ09En7zIi-y_WmpYb7ELWZEeQUs",
     "crv": "P-256"
-  }
+  },
+  "identities": [
+    {
+      "name": "嗚嗚嗚巫",
+      "publicKey": {
+        "kty": "EC",
+        "x": "XPbyr-sr8KhiFb4usV6T_6QSUO5sb6JYFJmjNIK4nms",
+        "y": "rZVSgcLzIkn5xljcZ09En7zIi-y_WmpYb7ELWZEeQUs",
+        "crv": "P-256"
+      }
+    },
+    {
+      "name": "賽飛兒",
+      "publicKey": {
+        "kty": "EC",
+        "x": "zDPJ_2Ln9uU4GtGkeBgYfkoqCbZ7bZ7kxUzF9NuAlNQ",
+        "y": "d_QhkeIu8BAPOCc2kE4zA55h0ZrLEKhycaeZSYS0v78",
+        "crv": "P-256"
+      }
+    },
+    {
+      "name": "Dadi0u0",
+      "publicKey": {
+        "kty": "EC",
+        "x": "paKAnRGBNgPAKx8lbIpLbKC4GCWnI2QOhdcroqkpOeg",
+        "y": "2rVf6lGoOx7XWObZO4diPG5MfIX9TfuYAgnZtWlT25k",
+        "crv": "P-256"
+      }
+    }
+  ]
 }
